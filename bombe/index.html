@@ -165,8 +165,8 @@ dp.onpointerdown=e=>{e.preventDefault();did=e.pointerId;dp.setPointerCapture(did
 let sw=null;cv.onpointerdown=e=>{e.preventDefault();sw={x:e.clientX,y:e.clientY,id:e.pointerId};cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!sw||e.pointerId!==sw.id)return;const x=e.clientX-sw.x,y=e.clientY-sw.y;if(Math.max(Math.abs(x),Math.abs(y))<26)return;go(Math.abs(x)>Math.abs(y)?(x>0?1:3):(y>0?2:0));sw.x=e.clientX;sw.y=e.clientY};cv.onpointerup=cv.onpointercancel=()=>sw=null;
 addEventListener('contextmenu',e=>{if(mode==='play')e.preventDefault()});const auto=()=>{if(mode==='play'&&run)pause()};addEventListener('blur',auto);document.addEventListener('visibilitychange',()=>{if(document.hidden)auto()});
 
-/* iPhone Safari zooms the page on two quick taps even with touch-action:none, so the game controls cancel the touch itself; pointer events still arrive */
-document.addEventListener('touchstart',e=>{if(e.cancelable&&e.target.closest?.('#dp,#c'))e.preventDefault()},{passive:false});
+/* iPhone Safari zooms the page on two quick taps even with touch-action:none, so every touch outside buttons and menus is cancelled; pointer events still arrive */
+document.addEventListener('touchstart',e=>{if(e.cancelable&&!e.target.closest?.('#ov,#bp,#re,#re2'))e.preventDefault()},{passive:false});
 for(const n of['gesturestart','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
 function fit(){const innerWidth=document.documentElement.clientWidth,innerHeight=document.documentElement.clientHeight;const co=matchMedia('(pointer:coarse)').matches,la=innerWidth>innerHeight,w=la&&co?innerWidth-190-124-60:innerWidth-36,hh=innerHeight-(co?(la?36:62+20+222):96),s=Math.max(220,Math.min(w,hh*VW/VH,900)),d=Math.min(3,devicePixelRatio||1);cv.style.width=s+'px';cv.style.height=s*VH/VW+'px';cv.width=Math.round(s*d);cv.height=Math.round(s*VH/VW*d);k=cv.width/VW}
 addEventListener('resize',fit);let last=0;

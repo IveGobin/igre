@@ -238,8 +238,8 @@ fb.onpointerdown=e=>{e.preventDefault();fb.setPointerCapture(e.pointerId);tfire=
 addEventListener('contextmenu',e=>{if(mode==='play')e.preventDefault()});
 const auto=()=>{if(mode==='play')pause()};addEventListener('blur',auto);document.addEventListener('visibilitychange',()=>{if(document.hidden)auto()});
 
-/* iPhone Safari zooms the page on two quick taps even with touch-action:none, so the game controls cancel the touch itself; pointer events still arrive */
-document.addEventListener('touchstart',e=>{if(e.cancelable&&e.target.closest?.('#dp,#fb,#mb,#c'))e.preventDefault()},{passive:false});
+/* iPhone Safari zooms the page on two quick taps even with touch-action:none, so every touch outside buttons and menus is cancelled; pointer events still arrive */
+document.addEventListener('touchstart',e=>{if(e.cancelable&&!e.target.closest?.('#ov,#bp'))e.preventDefault()},{passive:false});
 for(const n of['gesturestart','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
 function fit(){const innerWidth=document.documentElement.clientWidth,innerHeight=document.documentElement.clientHeight;const co=matchMedia('(pointer:coarse)').matches,la=innerWidth>innerHeight,dpr=devicePixelRatio||1,w=la&&co?innerWidth-346:innerWidth-36,h=innerHeight-(co?(la?36:62+20+206):96);let s=Math.max(180,Math.min(w,h));const k=Math.floor(s*dpr/S);if(k>=2)s=k*S/dpr>s*.9?k*S/dpr:s;cv.style.width=cv.style.height=s+'px'}
 addEventListener('resize',fit);
