@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Potapanje brodova</title>
+<meta name="claude:search" content="Potapanje brodova na hrvatskom, u stilu ručnih konzola s kraja osamdesetih, nadahnuto klasikom Battleship. Igrač razmjesti pet brodova i gađa protivničko more. Tri težine, klasična pravila, salva ili posebna oružja, četiri nijanse, dodir, miš i tipkovnica. Sea battle, naval strategy.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&display=swap">
+<style>
+:root{color-scheme:dark;--shell:#2d4a63;--deep:#1c3042;--on:#f1efe2;--soft:#b9cad6;--red:#d9483b;--p0:#dbe8b0;--p1:#9db765;--p2:#4f7a3f;--p3:#17301f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;background:var(--shell);color:var(--on);font-synthesis:none;font:400 21px/1.2 "Jersey 15","Courier New",monospace;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;min-height:44px;padding:6px 14px;background:var(--deep);border-radius:8px}
+button[aria-pressed=true]{background:var(--on);color:var(--deep)}button:disabled{opacity:.4;cursor:default}
+.go{background:var(--red);color:#fff;font-weight:700}a{color:inherit}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px}[hidden]{display:none!important}
+h1,h2,p{margin:0}h1{font-size:clamp(38px,11vw,64px);line-height:.95;font-weight:700}h2{font-size:20px;font-weight:400;color:var(--soft)}
+#title,#game{min-height:100dvh;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#title{display:grid;align-content:center;justify-content:center;gap:18px;grid-template-columns:minmax(0,440px)}
+#title canvas{width:100%;image-rendering:pixelated;border:10px solid var(--deep);border-radius:10px 10px 26px 10px}
+.set{display:grid;gap:6px}.row{display:flex;gap:8px;flex-wrap:wrap}.set .row>*{flex:1}.set p{color:var(--soft);min-height:2.6em}
+#play{font-size:30px;min-height:56px}
+#game{--b:min(100vw - 24px,100dvh - 300px,560px);display:grid;grid-template:"top" auto "big" auto "say" auto "ctl" auto "side" auto/minmax(0,var(--b));justify-content:center;align-content:start;gap:8px}
+#top{grid-area:top;display:flex;align-items:center;gap:10px;justify-content:space-between}#top b{font-size:26px}
+#big{grid-area:big;width:100%;aspect-ratio:1;image-rendering:pixelated;background:var(--p0);border:6px solid var(--deep);border-radius:8px;touch-action:none;cursor:crosshair}
+#say{grid-area:say;min-height:2.6em;display:flex;align-items:center;justify-content:center;text-align:center}
+#ctl{grid-area:ctl;display:flex;gap:8px;flex-wrap:wrap}#ctl button{flex:1 0 auto;white-space:nowrap;padding:6px 10px}
+#t1{grid-area:t1}#t2{grid-area:t2}#small{grid-area:sm}#fleet{grid-area:fl}
+#side{grid-area:side;display:grid;grid-template:"t1 t2" auto "sm fl" auto/minmax(0,160px) 1fr;gap:4px 14px;align-items:start}
+#small{width:100%;aspect-ratio:1;image-rendering:pixelated;background:var(--p0);border:4px solid var(--deep);border-radius:6px}
+#fleet{display:grid;gap:5px;font-size:19px;line-height:1}#fleet div{display:flex;align-items:center;gap:8px;justify-content:space-between}#fleet i{display:flex;gap:2px}#fleet i s{width:9px;height:9px;background:var(--on)}#fleet .x{color:var(--soft);text-decoration:line-through}#fleet .x s{background:#0005}
+@media(min-aspect-ratio:1/1){#game{--b:min(100dvh - 90px,620px,56vw);grid-template:"top top" auto "big say" auto "big ctl" auto "big side" 1fr/var(--b) minmax(200px,340px);column-gap:18px}#say{justify-content:flex-start;text-align:left}#side{grid-template:"t1" auto "sm" auto "t2" auto "fl" auto/minmax(0,1fr)}#small{max-width:min(300px,46vh)}}
+@media(min-aspect-ratio:1/1) and (max-height:520px){#game{--b:calc(100dvh - 66px)}#side{grid-template:"t1 t2" auto "sm fl" auto/minmax(0,140px) 1fr}#say{min-height:1.3em}#top button{min-height:38px}}
+</style></head><body>
+<main id="title">
+ <canvas id="art" width="160" height="72" aria-hidden="true"></canvas>
+ <h1>Potapanje brodova</h1>
+ <div class="set"><h2>Protivnik</h2><div class="row" id="s-dif"></div></div>
+ <div class="set"><h2>Pravila</h2><div class="row" id="s-rul"></div><p id="s-txt"></p></div>
+ <button class="go" id="play">Razmjesti flotu</button>
+ <div class="row"><button id="snd"></button><button id="pal"></button><a href="../index.html" style="padding:10px">Sve igre</a></div>
+ <p id="stat"></p>
+</main>
+<main id="game" hidden>
+ <div id="top"><b id="who"></b><button id="quit">Izbornik</button></div>
+ <canvas id="big" width="170" height="170" tabindex="0" aria-label="Ploča, strelice pomiču nišan"></canvas>
+ <div id="say" role="status"></div><div id="ctl"></div>
+ <div id="side"><h2 id="t1">Tvoja flota</h2><h2 id="t2">Protivnička flota</h2><canvas id="small" width="170" height="170" aria-label="Tvoja flota"></canvas><div id="fleet"></div></div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),rnd=n=>Math.floor(Math.random()*n),KEY='brodovi-1',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let st={dif:1,rul:0,snd:true,pal:0,w:[0,0,0],l:[0,0,0]};try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const PALS=[['Zelena','#dbe8b0','#9db765','#4f7a3f','#17301f'],['Siva','#eceade','#b3b1a6','#6d6c68','#1d1d22'],['Jantar','#ffe9b8','#e8ae55','#a55a25','#3a1712']];let P=PALS[st.pal]||PALS[0];
+const DIF=['Mornar','Kapetan','Admiral'],RUL=[['Klasično','Svatko puca jednom, pa je na redu drugi.'],['Salva','Imaš onoliko hitaca koliko ti brodova još plovi.'],['Oružja','Jedan hitac po potezu, a tri broda nose i posebno oružje.']];
+const FLEET=[[5,'Nosač','Nosač je potopljen'],[4,'Bojni brod','Bojni brod je potopljen'],[3,'Krstarica','Krstarica je potopljena'],[3,'Podmornica','Podmornica je potopljena'],[2,'Razarač','Razarač je potopljen']];
+/* weapon: carried by ship i, usable while that ship floats */
+const WEP={raf:{s:1,n:'Rafal',c:2,h:'Rafal gađa pet polja u križ.'},tor:{s:3,n:'Torpedo',c:2,h:'Torpedo ide stupcem odozdo i pogađa prvi brod.'},izv:{s:0,n:'Izviđač',c:1,h:'Izviđač otkriva devet polja, ali ne puca.'}};
+
+/* ---------- rules ---------- */
+const cells=s=>Array.from({length:s.n},(_,i)=>s.v?s.x+(s.y+i)*10:s.x+i+s.y*10);
+const fits=(ships,s)=>s.x>=0&&s.y>=0&&(s.v?s.x<10&&s.y+s.n<=10:s.y<10&&s.x+s.n<=10)&&!ships.some(o=>o!==s&&o.i!==s.i&&cells(o).some(c=>cells(s).includes(c)));
+function randomFleet(){const a=[];for(let i=0;i<5;i++){let s;do s={i,n:FLEET[i][0],x:rnd(10),y:rnd(10),v:rnd(2),h:0};while(!fits(a,s));a.push(s)}return a}
+const board=()=>({ships:randomFleet(),shot:Array(100).fill(0),seen:Array(100).fill(0),w:{raf:WEP.raf.c,tor:WEP.tor.c,izv:WEP.izv.c}});
+const at=(b,c)=>b.ships.find(s=>cells(s).includes(c)),alive=b=>b.ships.filter(s=>s.h<s.n).length;
+/* shot: 1 miss, 2 hit, 3 sunk */
+function hit(b,c){if(b.shot[c])return null;const s=at(b,c);if(!s){b.shot[c]=1;return{c,r:1}}s.h++;b.shot[c]=2;if(s.h===s.n){for(const k of cells(s))b.shot[k]=3;return{c,r:3,s}}return{c,r:2}}
+const near=(c,full)=>{const x=c%10,y=c/10|0,o=[];for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if((full||!i||!j)&&x+i>=0&&x+i<10&&y+j>=0&&y+j<10)o.push(x+i+(y+j)*10);return o};
+function torPath(b,x){const p=[];for(let y=9;y>=0;y--){const c=x+y*10;p.push(c);if(at(b,c)&&!b.shot[c])break}return p}
+
+/* ---------- computer: counts how many ways the remaining ships could cover each square ---------- */
+function density(b){const d=Array(100).fill(0),open=b.shot.some(v=>v===2);for(const s of b.ships){if(s.h===s.n)continue;for(let v=0;v<2;v++)for(let y=0;y<10;y++)for(let x=0;x<10;x++){if(v?y+s.n>10:x+s.n>10)continue;let k=0,ok=1;const q=cells({x,y,v,n:s.n});for(const c of q){if(b.shot[c]===1||b.shot[c]===3||(b.seen[c]===1&&!b.shot[c])){ok=0;break}if(b.shot[c]===2)k+=2;else if(b.seen[c]===2)k+=1}if(!ok)continue;const w=k?20**Math.min(4,k):open?.01:1;for(const c of q)if(!b.shot[c])d[c]+=w}}return d}
+function pick(b,dif){const fr=[...Array(100).keys()].filter(c=>!b.shot[c]&&b.seen[c]!==1),any=fr.length?fr:[...Array(100).keys()].filter(c=>!b.shot[c]);
+ const nx=any.filter(c=>near(c).some(k=>b.shot[k]===2));if(dif===0)return nx.length&&Math.random()<.55?nx[rnd(nx.length)]:any[rnd(any.length)];
+ if(dif===1&&!b.shot.includes(2)&&!any.some(c=>b.seen[c]===2)){const e=any.filter(c=>(c%10+(c/10|0))%2===0),q=e.length?e:any;return q[rnd(q.length)]}
+ const d=density(b),m=Math.max(...any.map(c=>d[c])),q=any.filter(c=>d[c]>=m*.999);return q[rnd(q.length)]}
+function aiWeapon(){const b=mine,own=foe;if(st.rul!==2||b.shot.includes(2)||Math.random()>[.12,.25,.4][st.dif])return null;const u=Object.keys(WEP).filter(k=>own.w[k]&&own.ships[WEP[k].s].h<own.ships[WEP[k].s].n);if(!u.length)return null;const k=u[rnd(u.length)],d=density(b);
+ if(k==='tor'){let best=0,v=-1;for(let x=0;x<10;x++){let q=0;for(let y=0;y<10;y++)q+=d[x+y*10];if(q>v){v=q;best=x}}return[k,best]}
+ let best=0,v=-1;for(let c=0;c<100;c++){const q=near(c,k==='izv').reduce((a,n)=>a+d[n],0);if(q>v){v=q;best=c}}return[k,best]}
+
+/* ---------- pixel art ---------- */
+const R=(g,k,x,y,w,h)=>{g.fillStyle=P[k+1];g.fillRect(x,y,w,h)};
+const FONT={0:'757577',A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',J:'11152',1:'26227',2:'61247',3:'61216',4:'55711',5:'74616',6:'34652',7:'71222',8:'25252',9:'25316'};FONT[0]='75557';
+const glyph=(g,ch,x,y,k)=>{g.fillStyle=P[k+1];[...FONT[ch]].forEach((r,j)=>{for(let i=0;i<3;i++)if(r>>(2-i)&1)g.fillRect(x+i,y+j,1,1)})};
+function shipArt(g,s){const L=s.n*16;/* pointing right, 16 px high */R(g,3,2,4,L-8,9);R(g,3,L-6,5,3,7);R(g,3,L-3,7,2,3);R(g,2,3,5,L-10,7);R(g,2,L-7,6,3,5);
+ if(s.i===0){R(g,1,4,6,L-12,5);for(let x=8;x<L-14;x+=8)R(g,0,x,8,4,1);R(g,3,L/2,4,10,3);R(g,0,L/2+2,5,3,1)}
+ else if(s.i===3){R(g,1,6,6,L-16,1);R(g,3,L/2-5,5,10,7);R(g,1,L/2-3,7,5,3);R(g,3,L/2+5,8,6,1)}
+ else{for(let x=8;x<L-10;x+=s.i===1?14:12){R(g,3,x-2,6,7,5);R(g,0,x,7,3,3);R(g,3,x+5,8,5,1)}if(s.n>2){R(g,3,L/2-4,5,8,7);R(g,1,L/2-3,6,6,5);R(g,3,L/2-1,7,2,3)}}}
+function drawShip(g,s,x,y){g.save();g.translate(x,y);if(s.v){g.translate(16,0);g.rotate(Math.PI/2)}shipArt(g,s);g.restore()}
+let T=0;
+function drawBoard(g,b,o){R(g,0,0,0,170,170);for(let i=0;i<10;i++){glyph(g,'ABCDEFGHIJ'[i],16+i*16,2,3);if(i<9)glyph(g,i+1,4,16+i*16,3);else{glyph(g,1,1,160,3);glyph(g,0,5,160,3)}}
+ g.save();g.translate(10,10);R(g,1,0,0,160,160);const w=T>>5;for(let c=0;c<100;c++){const x=c%10*16,y=(c/10|0)*16;if((c*7+w)%5===0)R(g,0,x+3+(w%2)*2,y+6,5,1);if((c*3+w)%7===0)R(g,2,x+8,y+11,4,1)}
+ for(let i=0;i<=10;i++){R(g,2,i*16,0,1,160);R(g,2,0,i*16,160,1)}
+ for(const s of b.ships)if(o.all||s.h===s.n)if(!(o.drag&&o.drag.s===s))drawShip(g,s,s.x*16,s.y*16);
+ if(o.sel){const s=o.sel;frameR(g,s.x*16,s.y*16,(s.v?1:s.n)*16,(s.v?s.n:1)*16)}
+ for(let c=0;c<100;c++){const x=c%10*16,y=(c/10|0)*16,v=b.shot[c];if(v===1){R(g,0,x+6,y+5,5,7);R(g,0,x+5,y+6,7,5);R(g,2,x+7,y+7,3,3)}
+  if(v>1){const f=(T>>3)+c&1;if(v===3){for(let i=0;i<10;i++){R(g,0,x+3+i,y+3+i,2,1);R(g,0,x+12-i,y+3+i,2,1)}}else{R(g,3,x+3,y+4,11,10);R(g,0,x+5,y+5+f,7,8-f);R(g,2,x+7,y+8-f,3,5+f);R(g,0,x+6+f*3,y+2,2,3)}}
+  else if(!v&&b.seen[c]){if(b.seen[c]===2){frameR(g,x+3,y+3,11,11);R(g,3,x+7,y+7,3,3)}else R(g,0,x+7,y+7,3,3)}}
+ if(o.drag){const s=o.drag.g;R(g,o.drag.ok?0:3,s.x*16+1,s.y*16+1,(s.v?1:s.n)*16-1,(s.v?s.n:1)*16-1);if(o.drag.ok)drawShip(g,s,s.x*16,s.y*16);else frameR(g,s.x*16+2,s.y*16+2,(s.v?1:s.n)*16-3,(s.v?s.n:1)*16-3,0)}
+ for(const c of o.aim||[]){const x=c%10*16,y=(c/10|0)*16,q=T%40<20?0:1;for(const[a,d,i,j]of[[q,q,5,2],[q,q,2,5],[12-q,q,5,2],[15-q,q,2,5],[q,15-q,5,2],[q,12-q,2,5],[12-q,15-q,5,2],[15-q,12-q,2,5]])R(g,3,x+a,y+d,i,j)}
+ for(const a of anim)if(a.b===b){const x=a.c%10*16+8,y=(a.c/10|0)*16+8,u=a.t/a.l;if(u<0)continue;if(a.k==='fall'){const r=Math.round(22*(1-u))+3;frameR(g,x-r,y-r,r*2,r*2);R(g,3,x-2,y-2-(1-u)*30,4,5)}
+  else{const big=a.k==='boom';for(let i=0;i<(big?14:8);i++){const q=i*2.4,r=(big?14:9)*Math.sin(u*2)*(.4+i%4/5),z=Math.max(1,Math.round((1-u)*(big?6:4)));R(g,big?[3,0,2][i%3]:0,Math.round(x+Math.cos(q)*r-z/2),Math.round(y+Math.sin(q)*r-z/2),z,z)}}}
+ g.restore()}
+const frameR=(g,x,y,w,h,k=3)=>{R(g,k,x,y,w+1,1);R(g,k,x,y+h,w+1,1);R(g,k,x,y,1,h+1);R(g,k,x+w,y,1,h+1)};
+function art(){const g=$('art').getContext('2d');R(g,0,0,0,160,72);R(g,1,112,10,18,18);R(g,1,110,12,22,14);R(g,1,0,44,160,28);
+ for(let i=0;i<26;i++)R(g,i%3?2:0,(i*37+(T>>4)*(i%2?1:2))%170-8,46+i*13%25,6+i%4,1);const y=(T>>5)%2;
+ R(g,3,18,40+y,92,8);R(g,3,22,48+y,82,3);R(g,3,110,39+y,8,5);R(g,2,22,42+y,84,2);R(g,3,48,30+y,30,10);R(g,2,50,32+y,26,3);R(g,3,58,20+y,10,10);R(g,3,62,10+y,2,10);R(g,3,56,14+y,14,1);
+ for(const x of[28,84]){R(g,3,x,35+y,13,5);R(g,3,x+13,35+y,10,2)}for(let i=0;i<6;i++)R(g,0,52+i*4,37+y,2,1);R(g,0,14,52,100,1);
+ const u=T%240;if(u<70){R(g,3,108+u*.7,30+y-Math.sin(u/70*3)*16,3,2)}else if(u<95){const h=(u-70);R(g,3,152,44-h*.8,3,h*.8);R(g,0,149,46-h*.5,2,h*.4);R(g,0,156,46-h*.6,2,h*.4)}}
+
+/* ---------- sound ---------- */
+/* iPhone: "playback" is heard in silent mode too; a paused or interrupted context may only be resumed from a tap */
+let ac,nb;const sess=()=>{try{navigator.audioSession.type=st.snd?'playback':'auto'}catch{}};
+function wake(){if(!st.snd)return;try{if(!ac){sess();ac=new(window.AudioContext||window.webkitAudioContext)();nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){if(i%6===0)v=Math.random()*2-1;d[i]=v}}if(ac.state!=='running')ac.resume()}catch{}}
+for(const n of['touchend','pointerup','click','keydown'])addEventListener(n,wake,true);
+function osc(f,f2,t,d,v=.1,type='square'){const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+d)}
+function nz(t,d,v,f,f2){const s=ac.createBufferSource(),a=ac.createGain(),q=ac.createBiquadFilter();s.buffer=nb;q.type='lowpass';q.frequency.setValueAtTime(f,t);q.frequency.exponentialRampToValueAtTime(f2,t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(q).connect(a).connect(ac.destination);s.start(t);s.stop(t+d)}
+function sfx(k){if(!st.snd||!ac||ac.state!=='running')return;const t=ac.currentTime,sq=(a,s)=>a.forEach((f,i)=>osc(f,f,t+i*s,s*1.2,.09));
+ ({fall:()=>osc(1500,350,t,.42,.07),miss:()=>nz(t,.35,.25,700,3000),boom:()=>{nz(t,.5,.6,1800,120);osc(180,45,t,.4,.2,'triangle')},sunk:()=>{nz(t,1.1,.7,1500,90);osc(300,40,t+.1,.9,.12)},ping:()=>{osc(1200,1180,t,.5,.1,'sine');osc(1200,1180,t+.4,.5,.04,'sine')},tick:()=>osc(700,700,t,.03,.05),win:()=>sq([523,659,784,1047,784,1047],.12),lose:()=>sq([392,349,311,262],.2)})[k]?.()}
+
+/* ---------- game flow ---------- */
+let phase='title',mine,foe,cur=44,wep=null,left=1,drag=null,sel=null,anim=[],busy=false,gid=0,res='';
+const wait=t=>new Promise(r=>setTimeout(r,window.brodovi.fast?0:t)),say=s=>$('say').textContent=s,nm=c=>'ABCDEFGHIJ'[c%10]+((c/10|0)+1);
+const usable=k=>st.rul===2&&mine.w[k]>0&&mine.ships[WEP[k].s].h<mine.ships[WEP[k].s].n;
+const aimAt=()=>wep==='raf'?near(cur):wep==='izv'?near(cur,1):wep==='tor'?Array.from({length:10},(_,y)=>cur%10+y*10):[cur];
+function place(){gid++;mine=board();foe=board();phase='place';wep=null;sel=null;anim=[];busy=false;$('title').hidden=true;$('game').hidden=false;say('Povuci brod da ga pomakneš, dodirni ga da ga okreneš.');ui();scrollTo(0,0)}
+function start(){phase='me';sel=null;cur=44;newTurn();ui()}
+function newTurn(){left=st.rul===1?alive(mine):1;wep=null;say(left>1?`Na redu si, imaš ${left} ${left<5?'hica':'hitaca'}.`:'Na redu si. Odaberi polje i pali.')}
+async function volley(b,list,quick){const id=gid,out=[];for(const c of list.filter(c=>!b.shot[c])){const f=calm?6:quick?10:24;sfx('fall');anim.push({k:'fall',b,c,t:0,l:f});await wait(f*17);if(id!==gid)return out;
+  const r=hit(b,c);if(!r)continue;out.push(r);anim.push({k:r.r>1?'boom':'splash',b,c,t:0,l:26});sfx(r.r===3?'sunk':r.r===2?'boom':'miss');ui();await wait(quick?90:150);if(id!==gid)return out}return out}
+const tell=(o,who)=>{const sunk=o.filter(r=>r.r===3).map(r=>FLEET[r.s.i][2]),h=o.filter(r=>r.r>1).length;if(sunk.length)return sunk.join(', ')+'!';if(o.length===1)return`${who}${nm(o[0].c)}: ${h?'pogodak!':'promašaj.'}`;return h?`${who}${h} ${h===1?'pogodak':h<5?'pogotka':'pogodaka'}!`:who+'sve promašeno.'};
+function scan(b,c){for(const k of near(c,1))if(!b.shot[k])b.seen[k]=at(b,k)?2:1;sfx('ping')}
+async function useWep(b,own,k,c){own.w[k]--;if(k==='izv'){scan(b,c);const n=near(c,1).filter(q=>b.seen[q]===2&&!b.shot[q]).length;return{t:n?`Izviđač javlja: ${n} ${n===1?'polje':n<5?'polja':'polja'} s brodom.`:'Izviđač javlja: ovdje nema ničega.'}}
+ const l=k==='raf'?near(c):torPath(b,c%10);const o=await volley(b,l,1);return{o,t:tell(o,k==='raf'?'Rafal: ':'Torpedo: ')}}
+async function fire(){if(phase!=='me'||busy)return;const id=gid;if(!wep&&foe.shot[cur]){say('To si polje već gađao.');return}
+ if(wep==='raf'&&near(cur).every(c=>foe.shot[c])||wep==='tor'&&aimAt().every(c=>foe.shot[c])){say('Tu više nema što gađati.');return}
+ busy=true;ui();let t;if(wep){const k=wep;wep=null;t=(await useWep(foe,mine,k,cur)).t}else t=tell(await volley(foe,[cur]),'');
+ if(id!==gid)return;left--;if(!alive(foe))return end(1);say(left>0?`${t} Još ${left}.`:t);
+ if(left>0){busy=false;ui();return}await wait(1100);if(id===gid)ai()}
+async function ai(){const id=gid;phase='ai';ui();let n=st.rul===1?alive(foe):1;
+ while(n-->0){await wait(350);if(id!==gid)return;const w=aiWeapon();let t;if(w)t=(await useWep(mine,foe,...w)).t;else t=tell(await volley(mine,[pick(mine,st.dif)]),'');if(id!==gid)return;say('Protivnik: '+t);ui();if(!alive(mine))return end(0);await wait(n?450:1100);if(id!==gid)return}
+ phase='me';busy=false;newTurn();ui()}
+function end(w){phase='over';busy=false;(w?st.w:st.l)[st.dif]++;save();res=w?'Pobjeda!':'Poraz';sfx(w?'win':'lose');say(w?`Cijela protivnička flota je na dnu, a tebi ${plov(alive(mine))}.`:`Tvoja je flota potopljena. Protivniku ${plov(alive(foe))}.`);ui()}
+const plov=n=>n===1?'plovi još jedan brod':n<5?`plove još ${n} broda`:'plovi svih 5 brodova';
+
+/* ---------- interface ---------- */
+function btn(id,t,cls='',dis=0,pr){return`<button data-a="${id}" class="${cls}" ${dis?'disabled':''} ${pr===undefined?'':`aria-pressed="${pr}"`}>${t}</button>`}
+function ui(){const p=phase==='place';$('who').textContent=p?'Tvoja flota':phase==='me'?'Protivničko more':phase==='ai'?'Protivnik gađa':res;$('side').hidden=p;
+ $('ctl').innerHTML=p?btn('mix','Promiješaj')+btn('go','U boj','go'):phase==='over'?btn('again','Nova bitka','go'):(st.rul===2?Object.keys(WEP).map(k=>btn(k,`${WEP[k].n} ${mine.w[k]}`,'',!usable(k)||phase!=='me'||busy,wep===k)).join(''):'')+btn('fire','Pali','go',phase!=='me'||busy);
+ if(!p)$('fleet').innerHTML=foe.ships.map(s=>`<div class="${s.h===s.n?'x':''}">${FLEET[s.i][1]}<i>${'<s></s>'.repeat(s.n)}</i></div>`).join('')}
+function menu(){gid++;phase='title';$('title').hidden=false;$('game').hidden=true;busy=false;
+ $('s-dif').innerHTML=DIF.map((d,i)=>btn(i,d,'',0,st.dif===i)).join('');$('s-rul').innerHTML=RUL.map((d,i)=>btn(i,d[0],'',0,st.rul===i)).join('');$('s-txt').textContent=RUL[st.rul][1];
+ $('snd').textContent='Zvuk: '+(st.snd?'da':'ne');$('pal').textContent='Ekran: '+P[0].toLowerCase();const w=st.w[st.dif],l=st.l[st.dif];$('stat').textContent=w+l?`${DIF[st.dif]}: pobjede ${w}, porazi ${l}.`:''}
+function setPal(){P=PALS[st.pal]||PALS[0];for(let i=0;i<4;i++)document.documentElement.style.setProperty('--p'+i,P[i+1])}
+for(const[id,k]of[['s-dif','dif'],['s-rul','rul']])$(id).onclick=e=>{const b=e.target.closest('button');if(b){st[k]=+b.dataset.a;save();menu();$(id).children[st[k]].focus()}};
+$('snd').onclick=()=>{st.snd=!st.snd;save();sess();if(st.snd)wake();else ac?.suspend();menu()};$('pal').onclick=()=>{st.pal=(st.pal+1)%3;save();setPal();menu()};
+$('play').onclick=place;$('quit').onclick=menu;
+$('ctl').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;if(a==='mix'){mine.ships=randomFleet();sel=null;sfx('tick')}else if(a==='go')start();else if(a==='again')place();else if(a==='fire')fire();else if(WEP[a]){wep=wep===a?null:a;say(wep?WEP[a].h:'Odaberi polje i pali.');ui()}};
+
+const big=$('big'),cellAt=e=>{const r=big.getBoundingClientRect(),b=big.clientLeft,k=170/big.clientWidth,x=Math.floor(((e.clientX-r.x-b)*k-10)/16),y=Math.floor(((e.clientY-r.y-b)*k-10)/16);return[x,y]},cl=v=>Math.max(0,Math.min(9,v));
+function rotate(s,c){const k=cells(s).indexOf(c),o={...s,v:s.v?0:1};if(k>0){if(s.v){o.x=s.x-k;o.y=s.y+k}else{o.x=s.x+k;o.y=s.y-k}}
+ o.x=Math.max(0,Math.min(o.v?9:10-o.n,o.x));o.y=Math.max(0,Math.min(o.v?10-o.n:9,o.y));for(const d of[0,1,-1,2,-2,3,-3,4,-4])for(const a of['x','y']){const q={...o,[a]:o[a]+d};if(fits(mine.ships,q)){Object.assign(s,q);sfx('tick');return}}say('Ovdje nema mjesta za okretanje.')}
+let down=null;
+big.onpointerdown=e=>{const[x,y]=cellAt(e);if(phase==='place'){const c=x+y*10,s=x>=0&&y>=0&&x<10&&y<10&&at(mine,c);if(!s)return;big.setPointerCapture(e.pointerId);sel=s;drag={s,dx:x-s.x,dy:y-s.y,c,g:{...s},ok:true,mv:false};return}
+ if(phase!=='me'||busy)return;const c=cl(x)+cl(y)*10;down={c,same:c===cur&&down?.seen,seen:1};cur=c;if(e.pointerType==='touch')big.setPointerCapture(e.pointerId)};
+big.onpointermove=e=>{const[x,y]=cellAt(e);if(drag){const s=drag.s,g=drag.g;g.x=Math.max(0,Math.min(s.v?9:10-s.n,x-drag.dx));g.y=Math.max(0,Math.min(s.v?10-s.n:9,y-drag.dy));if(g.x!==s.x||g.y!==s.y)drag.mv=true;drag.ok=fits(mine.ships,g);return}
+ if(phase==='me'&&!busy&&(e.pointerType==='mouse'||e.buttons)){if(e.pointerType==='mouse'&&(x<0||y<0||x>9||y>9))return;cur=cl(x)+cl(y)*10}};
+big.onpointerup=e=>{if(drag){const d=drag;drag=null;if(!d.mv)rotate(d.s,d.c);else if(d.ok){d.s.x=d.g.x;d.s.y=d.g.y;sfx('tick')}else say('Brodovi se ne smiju preklapati.');return}
+ if(phase==='me'&&!busy&&down){const mouse=e.pointerType==='mouse';if(mouse||(down.same&&cur===down.c))fire();else{sfx('tick');if(!wep)say(`Nišan je na ${nm(cur)}. Dodirni još jednom ili stisni Pali.`)}}};
+big.onpointercancel=()=>{drag=null;down=null};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||phase==='title')return;const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+ if(d){e.preventDefault();if(phase==='me'){cur=cl(cur%10+d[0])+cl((cur/10|0)+d[1])*10}else if(phase==='place'){sel??=mine.ships[0];for(let k=1;k<10;k++){const q={...sel,x:sel.x+d[0]*k,y:sel.y+d[1]*k};if(fits(mine.ships,q)){Object.assign(sel,q);break}}}return}
+ if(phase==='place'&&sel&&e.key.toLowerCase()==='r')rotate(sel,cells(sel)[0]);if(phase==='place'&&e.key.toLowerCase()==='n')sel=mine.ships[((sel?.i??-1)+1)%5];
+ if((e.key===' '||e.key==='Enter')&&document.activeElement?.tagName!=='BUTTON'&&phase==='me'&&!e.repeat){e.preventDefault();fire()}});
+
+const G=big.getContext('2d'),g2=$('small').getContext('2d');let last=0,acc=0;
+function draw(){if(phase==='title'){art();return}if(phase==='place')drawBoard(G,mine,{all:1,drag,sel:drag?null:sel});else{drawBoard(G,foe,{all:phase==='over',aim:phase==='me'&&!busy?aimAt():null});drawBoard(g2,mine,{all:1})}}
+function frame(t){requestAnimationFrame(frame);acc+=Math.min(100,t-last||0);last=t;while(acc>=16.6){acc-=16.667;T++;for(const a of anim)a.t++;anim=anim.filter(a=>a.t<a.l)}draw()}
+/* console handle, also used for automated play-testing */
+window.brodovi={board,hit,pick,density,alive,near,cells,fits,place,start,fire,draw,aim(c,w){cur=c;wep=w||null},st,get s(){return{phase,mine,foe,busy,left}}};
+setPal();menu();requestAnimationFrame(frame);
+}
+</script></body></html>
