@@ -2,7 +2,7 @@
 <html lang="hr"><head><meta charset="utf-8">
 <title>Potapanje brodova</title>
 <meta name="claude:search" content="Potapanje brodova na hrvatskom, u stilu ručnih konzola s kraja osamdesetih, nadahnuto klasikom Battleship. Igrač razmjesti pet brodova i gađa protivničko more. Kampanja od 40 razina s deset posebnih oružja, brza bitka s tri težine i troje pravila, četiri nijanse, dodir, miš i tipkovnica. Sea battle, naval strategy.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&display=swap">
 <style>
@@ -200,6 +200,9 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||phase==='title
  if(phase==='place'&&sel&&e.key.toLowerCase()==='r')rotate(sel,cells(sel)[0]);if(phase==='place'&&e.key.toLowerCase()==='n')sel=mine.ships[((sel?.k??-1)+1)%5];
  if((e.key===' '||e.key==='Enter')&&document.activeElement?.tagName!=='BUTTON'&&phase==='me'&&!e.repeat){e.preventDefault();fire()}});
 
+/* iPhone Safari zooms the page on two quick taps even with touch-action:none, so the game controls cancel the touch itself; pointer events still arrive */
+document.addEventListener('touchstart',e=>{if(e.cancelable&&e.target.closest?.('#big'))e.preventDefault()},{passive:false});
+for(const n of['gesturestart','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
 const G=big.getContext('2d'),g2=$('small').getContext('2d');let last=0,acc=0;
 function draw(){if(phase==='title'){art();return}if(phase==='place')drawBoard(G,mine,{all:1,drag,sel:drag?null:sel});else{drawBoard(G,foe,{all:phase==='over',aim:phase==='me'&&!busy?aimAt():null});drawBoard(g2,mine,{all:1})}}
 function frame(t){requestAnimationFrame(frame);acc+=Math.min(100,t-last||0);last=t;while(acc>=16.6){acc-=16.667;T++;for(const a of anim)a.t++;anim=anim.filter(a=>a.t<a.l)}draw()}

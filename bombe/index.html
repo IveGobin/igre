@@ -2,7 +2,7 @@
 <html lang="hr"><head><meta charset="utf-8">
 <title>Bombe u kanalu</title>
 <meta name="claude:search" content="Hrvatska logička igra u stilu džepnih LCD igara iz osamdesetih, nadahnuta igrom Bomb Sweeper. Igrač trči kanalizacijom, gura tanke zidove i mora stići do bombe prije nego što fitilj izgori. Četrdeset razina, tuneli koji se urušavaju i brzi način. Maze puzzle, wall pushing.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700&display=swap">
 <style>
@@ -165,7 +165,10 @@ dp.onpointerdown=e=>{e.preventDefault();did=e.pointerId;dp.setPointerCapture(did
 let sw=null;cv.onpointerdown=e=>{e.preventDefault();sw={x:e.clientX,y:e.clientY,id:e.pointerId};cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!sw||e.pointerId!==sw.id)return;const x=e.clientX-sw.x,y=e.clientY-sw.y;if(Math.max(Math.abs(x),Math.abs(y))<26)return;go(Math.abs(x)>Math.abs(y)?(x>0?1:3):(y>0?2:0));sw.x=e.clientX;sw.y=e.clientY};cv.onpointerup=cv.onpointercancel=()=>sw=null;
 addEventListener('contextmenu',e=>{if(mode==='play')e.preventDefault()});const auto=()=>{if(mode==='play'&&run)pause()};addEventListener('blur',auto);document.addEventListener('visibilitychange',()=>{if(document.hidden)auto()});
 
-function fit(){const co=matchMedia('(pointer:coarse)').matches,la=innerWidth>innerHeight,w=la&&co?innerWidth-190-124-60:innerWidth-36,hh=innerHeight-(co?(la?36:62+20+222):96),s=Math.max(220,Math.min(w,hh*VW/VH,900)),d=Math.min(3,devicePixelRatio||1);cv.style.width=s+'px';cv.style.height=s*VH/VW+'px';cv.width=Math.round(s*d);cv.height=Math.round(s*VH/VW*d);k=cv.width/VW}
+/* iPhone Safari zooms the page on two quick taps even with touch-action:none, so the game controls cancel the touch itself; pointer events still arrive */
+document.addEventListener('touchstart',e=>{if(e.cancelable&&e.target.closest?.('#dp,#c'))e.preventDefault()},{passive:false});
+for(const n of['gesturestart','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+function fit(){const innerWidth=document.documentElement.clientWidth,innerHeight=document.documentElement.clientHeight;const co=matchMedia('(pointer:coarse)').matches,la=innerWidth>innerHeight,w=la&&co?innerWidth-190-124-60:innerWidth-36,hh=innerHeight-(co?(la?36:62+20+222):96),s=Math.max(220,Math.min(w,hh*VW/VH,900)),d=Math.min(3,devicePixelRatio||1);cv.style.width=s+'px';cv.style.height=s*VH/VW+'px';cv.width=Math.round(s*d);cv.height=Math.round(s*VH/VW*d);k=cv.width/VW}
 addEventListener('resize',fit);let last=0;
 function frame(t){requestAnimationFrame(frame);if(window.bombe.manual)return;const dt=Math.min(.1,(t-last)/1000||0);last=t;tick(dt);if(dir>=0&&mode==='play'&&(rep-=dt)<=0){rep=.13;go(dir)}draw()}
 /* console handle, also used for automated play-testing */

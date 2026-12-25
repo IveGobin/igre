@@ -2,7 +2,7 @@
 <html lang="hr"><head><meta charset="utf-8">
 <title>Tenkovi</title>
 <meta name="claude:search" content="Hrvatska tenkovska igra u stilu ručnih konzola s kraja osamdesetih, nadahnuta klasikom Battle City. Igrač brani zastavu, razbija cigle i uništava dvadeset neprijateljskih tenkova po razini. Četrdeset razina kroz pet područja, veliki tenkovi, deset pojačanja, četiri nijanse, upravljanje tipkovnicom i dodirom. Retro tank shooter.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&display=swap">
 <style>
@@ -238,7 +238,10 @@ fb.onpointerdown=e=>{e.preventDefault();fb.setPointerCapture(e.pointerId);tfire=
 addEventListener('contextmenu',e=>{if(mode==='play')e.preventDefault()});
 const auto=()=>{if(mode==='play')pause()};addEventListener('blur',auto);document.addEventListener('visibilitychange',()=>{if(document.hidden)auto()});
 
-function fit(){const co=matchMedia('(pointer:coarse)').matches,la=innerWidth>innerHeight,dpr=devicePixelRatio||1,w=la&&co?innerWidth-346:innerWidth-36,h=innerHeight-(co?(la?36:62+20+206):96);let s=Math.max(180,Math.min(w,h));const k=Math.floor(s*dpr/S);if(k>=2)s=k*S/dpr>s*.9?k*S/dpr:s;cv.style.width=cv.style.height=s+'px'}
+/* iPhone Safari zooms the page on two quick taps even with touch-action:none, so the game controls cancel the touch itself; pointer events still arrive */
+document.addEventListener('touchstart',e=>{if(e.cancelable&&e.target.closest?.('#dp,#fb,#mb,#c'))e.preventDefault()},{passive:false});
+for(const n of['gesturestart','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+function fit(){const innerWidth=document.documentElement.clientWidth,innerHeight=document.documentElement.clientHeight;const co=matchMedia('(pointer:coarse)').matches,la=innerWidth>innerHeight,dpr=devicePixelRatio||1,w=la&&co?innerWidth-346:innerWidth-36,h=innerHeight-(co?(la?36:62+20+206):96);let s=Math.max(180,Math.min(w,h));const k=Math.floor(s*dpr/S);if(k>=2)s=k*S/dpr>s*.9?k*S/dpr:s;cv.style.width=cv.style.height=s+'px'}
 addEventListener('resize',fit);
 let last=0,acc=0;
 function frame(t){requestAnimationFrame(frame);if(window.tenkovi.manual)return;acc+=Math.min(80,t-last||0);last=t;while(acc>=16.6){acc-=16.667;if(mode==='play')step();else T0++}draw()}
