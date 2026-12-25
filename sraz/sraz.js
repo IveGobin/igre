@@ -107,7 +107,7 @@ function pitaj(cat,br){return new Promise(done=>{
  const my=gen,p=G.pl[G.turn],ai=p.ai;let q,ord,gotovo=false,tm,kr;
  const end=v=>{clearInterval(tm);$('dq').close();document.onkeydown=null;done(my==gen?v:null)};
  const show=()=>{gotovo=false;q=uzmi(cat);ord=shuf([3,4,5,6]);
-  const C=CAT[q[0]];$('dh').style.background=C[1];$('dh').innerHTML=ico(q[0])+`<span>${C[0]}</span><span>${esc(p.ime)}${br?'<br>Napad, '+br+'. od 2':''}</span>`;
+  const C=CAT[q[0]];$('dh').style.background=C[1];$('dh').innerHTML=ico(q[0])+`<span>${C[0]}</span><span>${esc(p.ime)}${br?'<br>Napad, '+br+'. od 2':''}</span><button aria-label="Izlaz, partija se sprema">✕</button>`;$('dh').querySelector('button').onclick=()=>{gen++;end(null);izlaz()};
   $('qt').textContent=q[2];$('ans').innerHTML=ord.map((x,i)=>`<button data-x="${x}" data-l="${i+1}" ${ai?'disabled':''}></button>`).join('');
   [...$('ans').children].forEach((b,i)=>{b.textContent=q[ord[i]];b.onclick=()=>odg(b)});
   $('qr').textContent=ai?'Razmišlja…':'';$('qn').hidden=true;gumbi();
@@ -122,7 +122,7 @@ function pitaj(cat,br){return new Promise(done=>{
  $('j50').onclick=()=>{if(!p.j50||gotovo)return;p.j50--;shuf([...$('ans').children].filter(b=>b.dataset.x!='3')).slice(0,2).forEach(b=>b.classList.add('off'));gumbi()};
  $('jnew').onclick=()=>{if(!p.jn||gotovo)return;p.jn--;show()};
  document.onkeydown=e=>{const i='1234'.indexOf(e.key);if(!ai&&!gotovo&&i>=0&&e.key){const b=$('ans').children[i];if(!b.classList.contains('off'))odg(b)}};
- show();if(!$('dq').open)$('dq').showModal();
+ show();if(!$('dq').open)$('dq').showModal();$('dq').focus();
  if(ai)setTimeout(()=>{if(my!=gen||!$('dq').open)return;const ok=Math.random()<AI[ai][1]+(q[1]==1?.07:q[1]==3?-.12:0),B=[...$('ans').children];odg(ok?B.find(b=>b.dataset.x=='3'):shuf(B.filter(b=>b.dataset.x!='3'))[0])},1100)})}
 $('dq').addEventListener('cancel',e=>e.preventDefault());
 

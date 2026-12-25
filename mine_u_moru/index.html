@@ -13,7 +13,8 @@ button{font:inherit;border:0;border-radius:10px;min-height:44px;padding:4px 12px
 button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 h1,h2,p{margin:0}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><style>.bk{display:inline-grid;place-items:center;width:40px;height:44px;margin:-5px 8px -5px 0;border-radius:10px;background:#ffffff2b;color:inherit;text-decoration:none;vertical-align:middle}.bk svg{width:22px}</style>
+</head><body>
 <style>
 main{max-width:660px;margin:auto;padding:12px 12px 22px;display:grid;gap:10px;justify-items:center}
 header{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}h1{font-size:clamp(28px,6.5vw,38px);line-height:1.05;font-weight:700;margin-right:auto}
@@ -35,7 +36,7 @@ header{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}h1
 <symbol id="buoy" viewBox="0 0 32 32"><path d="M16 2v8" stroke="#2b2b2b" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="4" r="3" fill="#f6c667"/><path d="M12 9h8l4 14H8Z" fill="var(--buoy)"/><path d="M10.900 13h10.200l1.400 5H9.500Z" fill="#fff"/><path d="M4 23h24c-1 5-5 7-12 7S5 28 4 23Z" fill="#3a3f42"/><path d="M4 23h24l-.6 2.200H4.600Z" fill="#6b7478"/></symbol>
 <symbol id="mine" viewBox="0 0 32 32"><g stroke="#20282c" stroke-width="3" stroke-linecap="round"><path d="M16 3v26M3 16h26M6.800 6.800l18.400 18.400M25.200 6.800L6.800 25.200"/></g><circle cx="16" cy="16" r="9.500" fill="#39454b"/><circle cx="16" cy="16" r="9.500" fill="none" stroke="#20282c" stroke-width="1.500"/><circle cx="12.700" cy="12.500" r="2.800" fill="#a9b7bd"/></symbol></svg>
 <main>
-<header><h1>Mine u moru</h1><div class="seg" id="lev" role="group" aria-label="Težina"><button data-l="0">Lako</button><button data-l="1">Srednje</button><button data-l="2">Teško</button></div></header>
+<header><h1><a class="bk" href="../index.html" aria-label="Sve igre" title="Sve igre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></a>Mine u moru</h1><div class="seg" id="lev" role="group" aria-label="Težina"><button data-l="0">Lako</button><button data-l="1">Srednje</button><button data-l="2">Teško</button></div></header>
 <div class="bar"><span class="st" title="Preostalo mina"><svg><use href="#mine"/></svg><span id="left"></span></span><span class="st" id="time" aria-label="Vrijeme"></span>
 <div class="seg"><button id="mode" aria-pressed="false">Stavljaj bove</button><button id="hint">Savjet</button><button id="re">Nova</button></div></div>
 <div id="msg" role="status"></div>

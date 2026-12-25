@@ -13,7 +13,8 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:44px;
 button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 h1,h2,p{margin:0}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><style>.bk{display:inline-grid;place-items:center;width:40px;height:44px;margin:-3px 8px -3px 0;border-radius:10px;background:#ffffff2b;color:inherit;text-decoration:none;vertical-align:middle}.bk svg{width:22px}</style>
+</head><body>
 <style>
 main{max-width:800px;margin:auto;padding:10px clamp(6px,1.6vw,14px) 20px;display:grid;gap:8px}
 header,.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}h1{font:700 clamp(28px,6vw,38px)/1.05 Alegreya,Georgia,serif;margin-right:auto}
@@ -41,7 +42,7 @@ header,.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}h1{font:7
 <symbol id="p11" viewBox="0 0 100 106"><path d="M25 34C14 60 18 84 26 92H74C82 84 86 60 75 34Z" fill="#6f4330"/><path d="M8 106C10 84 32 76 50 76S90 84 92 106Z" fill="currentColor"/><path d="M34 77Q50 98 66 77" fill="none" stroke="#e0a850" stroke-width="5"/><path d="M34 36H66V54C66 68 58 76 50 76S34 68 34 54Z" fill="#f4d2ae"/><path d="M33 48C34 34 44 32 50 32S66 34 67 48C60 44 54 40 50 36 46 40 40 44 33 48Z" fill="#6f4330"/><path d="M28 32L25 12 38 22 50 6 62 22 75 12 72 32Z" fill="#e0a850"/><circle cx="50" cy="24" r="4" fill="currentColor"/><g fill="#2b2d40"><circle cx="43" cy="55" r="2.400"/><circle cx="57" cy="55" r="2.400"/></g><path d="M45 65Q50 69 55 65" fill="none" stroke="#b03a35" stroke-width="2.800" stroke-linecap="round"/></symbol>
 <symbol id="p12" viewBox="0 0 100 106"><path d="M6 106C8 80 30 72 50 72S92 80 94 106Z" fill="currentColor"/><path d="M42 80H58V106H42Z" fill="#e0a850"/><path d="M33 36H67V58H33Z" fill="#eec49b"/><path d="M29 44C28 76 40 90 50 90S72 76 71 44C68 56 62 60 50 60S32 56 29 44Z" fill="#8c8a93"/><path d="M39 62Q50 54 61 62 50 68 39 62Z" fill="#a5a3ac"/><path d="M26 36V12L38 22H44V8H56V22H62L74 12V36Z" fill="#e0a850"/><path d="M26 30H74V37H26Z" fill="currentColor"/><path d="M47 0H53V5H58V10H53V15H47V10H42V5H47Z" fill="#c98d35"/><g fill="#2b2d40"><circle cx="43" cy="48" r="2.400"/><circle cx="57" cy="48" r="2.400"/></g></symbol></svg>
 <main>
-<header><h1>Solitaire</h1><button data-n="1">Okreći 1</button><button data-n="3">Okreći 3</button></header>
+<header><h1><a class="bk" href="../index.html" aria-label="Sve igre" title="Sve igre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></a>Solitaire</h1><button data-n="1">Okreći 1</button><button data-n="3">Okreći 3</button></header>
 <div class="bar"><button id="undo">Vrati</button><button id="hint">Savjet</button><button id="again">Ispočetka</button><button id="new">Nova</button><button id="fin" hidden>Završi</button><span id="info"></span></div>
 <div id="msg" role="status"></div>
 <section id="end" hidden><h2>Složeno!</h2><p id="stat"></p><button id="new2">Nova igra</button></section>
