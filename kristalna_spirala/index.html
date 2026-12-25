@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Kristalna spirala</title>
+<meta name="claude:search" content="Tower defense igra na hrvatskom za preglednik. Igrač gradi i nadograđuje tornjeve (strijela, top, vatra, voda, zemlja, munja) uz dugu vijugavu stazu, skuplja kamate na zlato i kristalima otključava elemente kroz 40 valova čudovišta. Pogled odozgo na gustu travu s ukopanom zemljanom stazom. An element tower defense browser game in the style of classic Flash TD games.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#123329;--deep:#0b241d;--panel:#1c4a3b;--line:#2f6a55;--ink:#f6f1dc;--soft:#b9d3bf;--sand:#ecd49a;--hot:#ff7a52}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.35 "Baloo 2","Trebuchet MS",sans-serif;overflow-x:clip}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--panel);border:0;border-radius:10px;min-height:44px;padding:4px 12px;cursor:pointer;box-shadow:inset 0 -3px 0 #0003,inset 0 1px 0 #fff2;touch-action:manipulation}
+button:hover:not(:disabled){filter:brightness(1.15)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+button.go{background:var(--hot);color:#2b0d03;font-weight:800}button.on{background:var(--sand);color:#2c2410}
+h1,h2,p{margin:0}h2{font-size:18px;font-weight:800;line-height:1.2}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.game{--b:min(100vw - 332px,100dvh - 90px,860px);width:max-content;max-width:100%;margin:auto;padding:10px 12px;display:grid;grid-template-columns:max(var(--b),340px) 288px;gap:10px 14px}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}
+h1{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.05;margin-right:auto}
+.st{display:flex;align-items:baseline;gap:6px;color:var(--soft);font-size:14px}.st b{font-size:22px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+#gold{color:#ffd65c}#lives{color:#ff9c8a}#cry{color:#8fe9ff}
+.board{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;box-shadow:0 0 0 5px var(--deep),0 0 0 7px var(--line);margin:7px;align-self:start}
+#cv{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+#pop{position:absolute;width:156px;transform:translate(-50%,-100%);background:var(--hot);color:#2b0d03;font-weight:800;line-height:1.15;padding:6px 8px;box-shadow:0 0 0 2px #2b0d03,0 5px 0 #0005}#pop.low{transform:translate(-50%,0)}#pop:disabled{opacity:1;background:#d9c9a8;color:#5a4d36}#pop small{display:block;font-size:13px;font-weight:600}
+.over{position:absolute;inset:0;display:grid;place-items:center;background:#0b241daa;padding:14px}
+.card{background:var(--deep);border-radius:18px;padding:20px 22px;width:min(400px,100%);max-height:100%;overflow:auto;display:grid;gap:12px;box-shadow:0 10px 0 #0004}
+.card h2{font-size:28px}.row{display:flex;gap:8px}.row>*{flex:1}
+aside{display:grid;gap:12px;align-content:start;padding-top:2px}
+#build{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+#build button{padding:4px 2px 6px;display:grid;justify-items:center;line-height:1.15;font-size:14px}
+#build canvas{width:46px;height:46px}#build small{font-size:13px;color:#ffd65c}#build .on small{color:#6b4a00}
+.info{background:var(--deep);border-radius:14px;padding:12px 14px;display:grid;gap:8px;min-height:150px;align-content:start;font-size:15px}
+.info p{color:var(--soft)}dl{display:grid;grid-template-columns:auto 1fr;gap:1px 12px;margin:0}dt{color:var(--soft)}dd{margin:0;font-weight:600;text-align:right}dd i{font-style:normal;color:#a4ec8c}
+#lab{background:#15546a;border-radius:14px;padding:12px;display:grid;gap:8px}#lab div{display:grid;grid-template-columns:1fr 1fr;gap:6px}#lab button{background:#0c3646;font-size:14px;line-height:1.15}#lab button:last-child{grid-column:1/-1}
+#log{color:var(--soft);font-size:14px}
+@media(max-width:699px){.game{width:auto;grid-template-columns:minmax(0,1fr);padding:8px}header{gap:2px 14px}h1{width:100%}aside{padding:0 7px}#build{grid-template-columns:repeat(3,1fr)}.card{padding:14px 16px;gap:9px}.card h2{font-size:23px}}
+</style>
+<main class="game">
+<header><h1>Kristalna spirala</h1>
+<span class="st"><b id="gold">0</b>zlata</span><span class="st"><b id="lives">0</b>života</span><span class="st"><b id="cry">0</b>kristala</span><span class="st">val<b id="wave">0</b></span><span class="st">bodovi<b id="score">0</b></span></header>
+<div class="board"><canvas id="cv" tabindex="0" aria-label="Ploča za igru. Strelicama biraš polje, Enter gradi ili odabire toranj."></canvas>
+<button id="pop" hidden></button>
+<div class="over" id="over"><div class="card" id="card"></div></div></div>
+<aside>
+<div class="row"><button class="go" id="next" style="flex:2">Pokreni val</button><button id="pause">Pauza</button><button id="speed" aria-label="Brzina igre">1×</button></div>
+<div id="preview" style="font-size:15px"></div>
+<section id="lab" hidden><h2>Potroši kristal</h2><div id="labs"></div></section>
+<div id="build"></div>
+<section class="info" id="info"></section>
+<div class="row"><button id="auto" aria-pressed="false" title="Sam pokreće sljedeći val">Auto</button><button id="snd" aria-pressed="false">Zvuk</button><button id="reset" style="flex:1.5">Nova igra</button></div>
+<div id="log" aria-live="polite"></div>
+</aside></main>
+<script>
+/*LOGIC*/
+// Sva pravila igre su ovdje, bez crtanja, pa se mogu testirati zasebno. Udaljenosti su u poljima (ploča 18×18).
+const N=18, WP=[[10,-1],[10,2],[16,2],[16,16],[2,16],[2,12],[12,12],[12,6],[6,6],[6,9],[2,9],[2,2],[6,2],[6,-1]],END=WP[WP.length-1];
+const SEG=[];let PLEN=0;
+for(let i=1;i<WP.length;i++){const[a,b]=[WP[i-1],WP[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);SEG.push({a,b,l,s:PLEN,ang:Math.atan2(b[1]-a[1],b[0]-a[0])});PLEN+=l}
+const onPath=(x,y)=>SEG.some(({a,b})=>x+.5>Math.min(a[0],b[0])-1&&x+.5<Math.max(a[0],b[0])+1&&y+.5>Math.min(a[1],b[1])-1&&y+.5<Math.max(a[1],b[1])+1);
+function at(d,off=0){let s=SEG[0];for(const q of SEG)if(d>=q.s)s=q;const k=Math.min(d-s.s,s.l),c=Math.cos(s.ang),n=Math.sin(s.ang);return{x:s.a[0]+c*k-n*off,y:s.a[1]+n*k+c*off,ang:s.ang}}
+const T={
+ arrow:{n:'Strijela',cost:[25,30,60,120],dmg:[9,24,58,140],cd:.65,range:[2.9,3.2,3.5,3.9],txt:'Jeftina i brza. Gađa i leteće.'},
+ cannon:{n:'Top',cost:[40,50,95,190],dmg:[13,34,80,185],cd:1.5,range:[3,3.3,3.6,3.9],splash:1.05,ground:1,txt:'Eksplozija pogađa skupinu. Ne gađa leteće.'},
+ fire:{n:'Vatra',el:1,cost:[65,85,150,290],dmg:[24,58,138,330],cd:1.1,range:[3.1,3.2,3.4,3.6],splash:.6,burn:.35,txt:'Zapali mete, koje zatim gore dvije sekunde.'},
+ water:{n:'Voda',el:1,cost:[55,70,125,240],dmg:[12,29,66,150],cd:.6,range:[3.2,3.3,3.5,3.7],slow:[.3,.36,.42,.5],txt:'Usporava svaku metu koju pogodi.'},
+ earth:{n:'Zemlja',el:1,cost:[80,105,180,340],dmg:[62,150,350,820],cd:2.2,range:[2.9,3,3.2,3.4],pierce:1,stun:.25,txt:'Težak udarac koji probija oklop i ponekad omami.'},
+ air:{n:'Munja',el:1,cost:[75,95,165,310],dmg:[19,45,104,240],cd:.95,range:[3.3,3.4,3.6,3.9],chain:[3,3,4,5],txt:'Trenutačan udar koji preskače s mete na metu.'}};
+const TK=Object.keys(T),EL=['fire','water','earth','air'];
+const WEAK={fire:'water',water:'air',air:'earth',earth:'fire'};
+const K={
+ norm:{n:'Kukci',hp:1,sp:1.25,c:14,gap:.75,r:.36},
+ fast:{n:'Trkači',hp:.62,sp:2.3,c:14,gap:.6,r:.32,tag:'brzi'},
+ swarm:{n:'Roj',hp:.42,sp:1.45,c:28,gap:.32,r:.25,tag:'mnogobrojni'},
+ armor:{n:'Oklopnjaci',hp:1.05,sp:1.05,c:12,gap:.95,r:.42,armor:.4,tag:'oklop upija 40 % štete'},
+ regen:{n:'Puževi',hp:1,sp:1.1,c:12,gap:.9,r:.4,regen:.02,tag:'obnavljaju zdravlje'},
+ fly:{n:'Leptirice',hp:.75,sp:1.5,c:14,gap:.75,r:.38,fly:1,tag:'lete, top ih ne gađa'},
+ boss:{n:'Golem',hp:9,sp:.85,c:1,gap:1,r:.8,boss:1,tag:'uzima 5 života'}};
+const ORDER=['norm','norm','fast','swarm','fly','armor','norm','regen','fast'];
+const DIFF={easy:{n:'Lako',hp:.97,lives:30},mid:{n:'Normalno',hp:1.23,lives:20},hard:{n:'Teško',hp:1.74,lives:15}};
+const LAST=40,CAP=150,MAXL=2,MAXR=16;// MAXL: najviša razina brojeći od 0; MAXR: najveća kamata u %
+function waveInfo(w,diff){const k=w%10==0?'boss':ORDER[(w-1)%10],q=K[k];
+ const el=w<6?null:[null,'fire','water','earth','air'][(w*3+Math.floor(w/5))%5];
+ const base=24*Math.pow(1.115,w-1)*(1+w*.035)*DIFF[diff].hp;
+ const bounty=1+Math.floor(w/5);
+ return{w,k,el,hp:Math.round(base*q.hp),count:q.c+(k=='boss'&&w>=30?1:0),worth:k=='boss'?bounty*14:k=='swarm'?Math.max(1,Math.ceil(bounty*.55)):bounty+(w<5?1:0)}}
+function newGame(diff='mid'){return{diff,gold:90,lives:DIFF[diff].lives,crystals:1,wave:0,score:0,rate:6,pow:{fire:0,water:0,earth:0,air:0},towers:[],en:[],shots:[],spawn:[],ev:[],t:0,id:1,over:null,endless:false}}
+const idle=g=>!g.en.length&&!g.spawn.length;
+const can=(g,x,y)=>x>=0&&y>=0&&x<N&&y<N&&!onPath(x,y)&&!g.towers.some(t=>t.x==x&&t.y==y);
+function stat(g,k,l){const t=T[k];return{dmg:Math.round(t.dmg[l]*(g.pow[k]>1?1.3:1)),range:t.range[l],cd:t.cd}}
+function build(g,k,x,y){const c=T[k].cost[0];if(g.gold<c||!can(g,x,y)||(T[k].el&&!g.pow[k]))return null;g.gold-=c;const t={k,x,y,l:0,spent:c,cd:0,ang:-1.57,mode:'first',kills:0,fresh:idle(g)};g.towers.push(t);return t}
+const upCost=t=>t.l<MAXL?T[t.k].cost[t.l+1]:0;
+function upgrade(g,t){const c=upCost(t);if(!c||g.gold<c)return false;g.gold-=c;t.spent+=c;t.l++;return true}
+const sellVal=t=>Math.floor(t.spent*(t.fresh?1:.75));
+function sell(g,t){g.gold+=sellVal(t);g.towers.splice(g.towers.indexOf(t),1)}
+function crystal(g,k){if(!g.crystals||(k=='rate'?g.rate>=MAXR:g.pow[k]>1))return false;g.crystals--;if(k=='rate')g.rate=Math.min(MAXR,g.rate+2);else g.pow[k]++;return true}
+function nextWave(g){if(g.spawn.length||g.over||(g.wave>=LAST&&!g.endless))return null;
+ const int=Math.min(CAP,Math.floor(g.gold*g.rate/100));g.gold+=int;g.wave++;for(const t of g.towers)t.fresh=false;
+ const i=waveInfo(g.wave,g.diff);for(let n=0;n<i.count;n++)g.spawn.push({t:g.t+.3+n*(i.k=='boss'?3:K[i.k].gap),i});return int}
+function hurt(g,e,d,src,pierce){if(e.hp<=0)return;const q=K[e.k],k=src&&src.k;if(e.el&&k){if(WEAK[e.el]==k)d*=1.5;else if(e.el==k)d*=.5}
+ if(q.armor&&!pierce)d*=1-q.armor;e.hp-=d;
+ if(e.hp<=0){g.gold+=e.worth;g.score+=e.worth*10+g.wave;if(src)src.kills++;g.ev.push({e:'die',x:e.x,y:e.y,k:e.k,el:e.el,worth:e.worth})}}
+function impact(g,s,e){const t=T[s.k],l=s.l,hit=t.splash?g.en.filter(o=>!(t.ground&&K[o.k].fly)&&Math.hypot(o.x-s.x,o.y-s.y)<=t.splash+K[o.k].r):e&&e.hp>0?[e]:[];
+ for(const o of hit){hurt(g,o,o==e?s.dmg:s.dmg*.7,s.src,t.pierce);
+  if(t.burn){o.burn=Math.max(o.burnT>0?o.burn:0,s.dmg*t.burn);o.burnT=2;o.burnBy=s.src}
+  if(t.slow){o.slow=Math.max(o.slowT>0?o.slow:0,t.slow[l]*(K[o.k].boss?.5:1));o.slowT=1.6}
+  if(t.stun&&!K[o.k].boss&&Math.random()<t.stun)o.stun=.8}
+ g.ev.push({e:'hit',k:s.k,x:s.x,y:s.y,l})}
+function step(g,dt){if(g.over)return;g.t+=dt;
+ while(g.spawn.length&&g.spawn[0].t<=g.t){const{i}=g.spawn.shift();g.en.push({id:g.id++,k:i.k,el:i.el,hp:i.hp,max:i.hp,worth:i.worth,d:0,off:(Math.random()-.5)*(K[i.k].boss?0:.9),x:WP[0][0],y:-1,ang:1.57,slow:0,slowT:0,burn:0,burnT:0,stun:0})}
+ for(const e of g.en){const q=K[e.k];
+  if(e.burnT>0){e.burnT-=dt;hurt(g,e,e.burn*dt,e.burnBy,true);if(e.hp<=0)continue}
+  if(q.regen)e.hp=Math.min(e.max,e.hp+e.max*q.regen*dt);
+  if(e.slowT>0)e.slowT-=dt;if(e.stun>0)e.stun-=dt;else e.d+=q.sp*(e.slowT>0?1-e.slow:1)*dt;
+  const p=at(e.d,e.off);e.x=p.x;e.y=p.y;let da=p.ang-e.ang;da=Math.atan2(Math.sin(da),Math.cos(da));e.ang+=da*Math.min(1,dt*9);
+  if(e.d>=PLEN){e.gone=1;g.lives=Math.max(0,g.lives-(q.boss?5:1));g.ev.push({e:'leak',n:q.boss?5:1,x:e.x,y:e.y})}}
+ g.en=g.en.filter(e=>e.hp>0&&!e.gone);
+ for(const t of g.towers){t.cd-=dt;const q=T[t.k],s=stat(g,t.k,t.l),cx=t.x+.5,cy=t.y+.5;let b=null,bv=-1e9;
+  for(const e of g.en){if(q.ground&&K[e.k].fly)continue;const D=Math.hypot(e.x-cx,e.y-cy);if(D>s.range+K[e.k].r*.5||e.y<-.3)continue;const v=t.mode=='first'?e.d:t.mode=='strong'?e.hp+e.d*.001:-D;if(v>bv){bv=v;b=e}}
+  if(!b)continue;t.ang=Math.atan2(b.y-cy,b.x-cx);if(t.cd>0)continue;t.cd=s.cd;g.ev.push({e:'fire',k:t.k});
+  if(q.chain){const pts=[[cx,cy]],seen=new Set;let c=b,d=s.dmg;for(let n=0;n<q.chain[t.l]&&c;n++){seen.add(c);pts.push([c.x,c.y]);const px=c.x,py=c.y;hurt(g,c,d,t);d*=.8;c=null;let m=2;for(const e of g.en)if(!seen.has(e)&&e.hp>0){const D=Math.hypot(e.x-px,e.y-py);if(D<m){m=D;c=e}}}g.ev.push({e:'bolt',pts})}
+  else g.shots.push({k:t.k,l:t.l,x:cx+Math.cos(t.ang)*.4,y:cy+Math.sin(t.ang)*.4,e:b,tx:b.x,ty:b.y,dmg:s.dmg,src:t,ang:t.ang})}
+ for(const s of g.shots){if(s.e.hp>0&&!s.e.gone){s.tx=s.e.x;s.ty=s.e.y}const v={arrow:13,cannon:8,fire:8.5,water:10,earth:7}[s.k]*dt,D=Math.hypot(s.tx-s.x,s.ty-s.y);s.ang=Math.atan2(s.ty-s.y,s.tx-s.x);
+  if(D<=v){s.x=s.tx;s.y=s.ty;s.done=1;impact(g,s,s.e)}else{s.x+=Math.cos(s.ang)*v;s.y+=Math.sin(s.ang)*v}}
+ g.shots=g.shots.filter(s=>!s.done);g.en=g.en.filter(e=>e.hp>0);
+ if(g.lives<=0){g.over='lose';return}
+ if(idle(g)&&g.wave&&g.cleared!=g.wave){g.cleared=g.wave;if(g.wave%4==3){g.crystals++;g.ev.push({e:'crystal'})}g.gold+=4+Math.floor(g.wave/2);g.ev.push({e:'clear'});if(g.wave==LAST&&!g.endless){g.score+=g.lives*200;g.over='win'}}}
+/*END*/
+</script>
+<script>{
+const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d'),C=40,TAU=Math.PI*2;
+const HUE={fire:'#f0562b',water:'#2f9be0',earth:'#a8743d',air:'#f4cf3d',arrow:'#d2453c',cannon:'#59636e'};
+const NAME={fire:'Vatra',water:'Voda',earth:'Zemlja',air:'Munja'},ACC={fire:'vatru',water:'vodu',earth:'zemlju',air:'munju'};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let g=newGame(),pick='arrow',sel=null,hov=null,paused=false,speed=1,auto=false,snd=false,started=false,fx=[],clock=0,saved=null,best=0,diff='mid',dirty=true;
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+best=ls('spirala-best')||0;
+// spremanje: uvijek zadnje stanje između valova
+function pack(){return{map:2,r6:1,k2:1,diff:g.diff,gold:g.gold,lives:g.lives,crystals:g.crystals,wave:g.wave,cleared:g.cleared,score:g.score,rate:g.rate,pow:g.pow,endless:g.endless,towers:g.towers.map(({k,x,y,l,spent,mode,kills,fresh})=>({k,x,y,l,spent,mode,kills,fresh}))}}
+function save(){if(started&&!g.over&&idle(g)){saved=pack();ls('spirala-save',saved)}}
+function load(s){if(!s.r6)s={...s,r6:1,rate:s.rate-2};if(!s.k2)s={...s,k2:1,rate:6+(s.rate-6)/2};s={...s,rate:Math.min(MAXR,s.rate)};
+ for(const t of s.towers)if(t.l>MAXL){const c=T[t.k].cost[t.l];s.gold+=c;t.spent-=c;t.l=MAXL}// ukinuta 4. razina: zlato natrag
+ // osnovna kamata spuštena s 8 na 6 %
+ if(s.map!=2)s={...s,map:2,gold:s.gold+s.towers.reduce((a,t)=>a+t.spent,0),towers:[]};// stara ploča: tornjevi se vraćaju u zlato
+ g=Object.assign(newGame(s.diff),s,{pow:{...s.pow},towers:s.towers.map(t=>({...t,cd:0,ang:-1.57}))});sel=null;fx=[];started=true;paused=false;$('over').hidden=true;dirty=true}
+self.claude?.hot?.snapshot?.(()=>started&&saved?{save:saved,speed,auto}:{});
+
+// ---------- crtanje ----------
+const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(4711);
+const disc=(x,y,r,f,q=c)=>{q.fillStyle=f;q.beginPath();q.arc(x,y,r,0,TAU);q.fill()};
+const oval=(x,y,a,b,f,q=c,r=0)=>{q.fillStyle=f;q.beginPath();q.ellipse(x,y,a,b,r,0,TAU);q.fill()};
+const poly=(p,f,q=c)=>{q.fillStyle=f;q.beginPath();p.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.closePath();q.fill()};
+const line=(p,w,s,q=c)=>{q.strokeStyle=s;q.lineWidth=w;q.beginPath();p.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.stroke()};
+const bg=document.createElement('canvas');let px=0;
+function size(){const w=Math.max(300,Math.round(cv.clientWidth*Math.min(2,devicePixelRatio||1)));if(w==px)return;px=w;cv.width=cv.height=bg.width=bg.height=w;paintBg()}
+// teren: trava i ukopana staza, računa se jednom po pikselu
+let land=null;
+function terrain(){const M=1080,u=M/18,o=document.createElement('canvas');o.width=o.height=M;const q=o.getContext('2d'),im=q.createImageData(M,M),D=im.data;let s=4711;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+ const G=256,tab=Float32Array.from({length:G*G},R),val=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,h=(m,n)=>tab[((n&255)<<8)|(m&255)],A=a*a*(3-2*a),B=b*b*(3-2*b);return(h(i,j)*(1-A)+h(i+1,j)*A)*(1-B)+(h(i,j+1)*(1-A)+h(i+1,j+1)*A)*B};
+ const box=SEG.map(({a,b})=>[Math.min(a[0],b[0])-1,Math.max(a[0],b[0])+1,Math.min(a[1],b[1])-1,Math.max(a[1],b[1])+1]);box[0][2]=-9;box[box.length-1][2]=-9;
+ const H=new Float32Array(M*M);// dubina u stazi, u poljima; negativno je trava
+ for(let y=0,i=0;y<M;y++)for(let x=0;x<M;x++,i++){const X=x/u,Y=y/u;let d=-9;for(const k of box)d=Math.max(d,Math.min(X-k[0],k[1]-X,Y-k[2],k[3]-Y));H[i]=d-.03+(val(x/9,y/9)-.5)*.1+(val(x/3,y/3)-.5)*.07}
+ for(let y=0,i=0;y<M;y++)for(let x=0;x<M;x++,i++){const d=H[i],n1=val(x/70,y/70),n2=val(x/16+40,y/16),n3=val(x/3.2,y/3.2+90),n4=tab[(i*31+y*7)%65536];let r,g,b;
+  if(d<0){const m=.7+n1*.22+n2*.2+(n3-.5)*.34+(n4-.5)*.16;r=52*m;g=112*m;b=30*m;if(d>-.07){r+=26;g+=30;b+=10}}
+  else{const m=.74+n1*.2+n2*.18+(n3-.5)*.2+(n4-.5)*.14;r=176*m;g=145*m;b=98*m;
+   const e=6,gx=(H[y*M+Math.min(M-1,x+e)]-H[y*M+Math.max(0,x-e)]),gy=(H[Math.min(M-1,y+e)*M+x]-H[Math.max(0,y-e)*M+x]);
+   const lit=Math.max(-1,Math.min(1,(gx+gy)*4)),w=Math.max(0,1-d/.42),k=1-w*(.34+.3*lit)-(d<.09?.22:0);r*=k;g*=k*.985;b*=k*.95}
+  const j=i*4;D[j]=r;D[j+1]=g;D[j+2]=b;D[j+3]=255}
+ q.putImageData(im,0,0);q.lineCap='round';
+ for(let i=0;i<9000;i++){const x=R()*M,y=R()*M;if(H[(y|0)*M+(x|0)]>-.02)continue;const l=4+R()*6;line([[x,y],[x+(R()-.5)*5,y-l]],1.3,i%3?'#1c4a1266':'#7fb24655',q)}
+ for(let i=0;i<420;i++){const x=R()*M,y=R()*M;if(H[(y|0)*M+(x|0)]<.16)continue;const z=1.2+R()*3.6;oval(x+1,y+1.5,z,z*.7,'#3a2a1466',q);oval(x,y,z,z*.7,i%2?'#9c8a6c':'#c9b48a',q)}
+ return o}
+function paintBg(){const q=bg.getContext('2d');land??=terrain();q.setTransform(px/720,0,0,px/720,0,0);q.drawImage(land,0,0,720,720);}
+function drawTower(q,k,l,ang,t){const h=HUE[k];q.save();q.lineCap=q.lineJoin='round';
+ const oct=(r,dy)=>Array.from({length:8},(_,i)=>[Math.cos((i+.5)*TAU/8)*r,Math.sin((i+.5)*TAU/8)*r+dy]);
+ oval(3,6,19,17,'#0004',q);poly(oct(18.5,2.5),'#5c625c',q);poly(oct(18.5,-1),'#aeb2a2',q);poly(oct(14.5,-1),l>=MAXL?'#d9b545':'#858b80',q);
+ for(let i=0;i<=l;i++){const a=2.36-(i-l/2)*.42;disc(Math.cos(a)*16.4,Math.sin(a)*16.4-1,2.1,l>=MAXL?'#fff1a8':h,q)}
+ q.translate(0,-2);const z=.86+l*.06;q.scale(z,z);
+ if(k=='arrow'){disc(0,0,11,'#8f2a26',q);disc(-1,-1,9.5,h,q);q.rotate(ang);line([[3,-12],[7,-6],[8,0],[7,6],[3,12]],3.4,'#5b3a1e',q);line([[3,-12],[-5,0],[3,12]],1,'#f6ecd0',q);line([[-8,0],[13,0]],2.6,'#f6ecd0',q);poly([[18,0],[11,-4],[11,4]],'#e9eef0',q);if(l>1)line([[-1,-9],[-1,9]],2,'#ffd65c',q)}
+ if(k=='cannon'){disc(0,0,12,'#343b44',q);disc(-1,-1,10.5,h,q);q.rotate(ang);q.fillStyle='#23282f';q.fillRect(-7,-6.5,24,13);q.fillStyle='#4a535e';q.fillRect(-7,-5.5,24,5);q.fillStyle=l>1?'#d9b545':'#7b8792';q.fillRect(12,-8,5,16);disc(-6,0,6.5,'#23282f',q)}
+ if(k=='fire'){disc(0,0,12,'#6b2414',q);disc(0,0,9.5,'#ffb13d',q);const f=Math.sin(t*9)*1.5;for(const[r,s,w]of[['#f0562b',1,0],['#ff9a35',.7,1],['#fff0a0',.4,2]]){q.fillStyle=r;q.beginPath();q.moveTo(-9*s,4);q.bezierCurveTo(-11*s,-6*s,-3*s,-8*s,(f-w)*s,-20*s);q.bezierCurveTo(5*s,-9*s,12*s,-5*s,9*s,4);q.quadraticCurveTo(0,10*s+3,-9*s,4);q.fill()}}
+ if(k=='water'){disc(0,0,13,'#15517c',q);disc(0,0,11,h,q);q.strokeStyle='#a9e6ff';q.lineWidth=2;for(let i=0;i<3;i++){q.beginPath();q.arc(0,0,4+i*2.8,t*2.2+i*2,t*2.2+i*2+2.4);q.stroke()}disc(0,Math.sin(t*3)*1.5-2,4.6,'#dff7ff',q);disc(-1.5,Math.sin(t*3)*1.5-3.5,1.6,'#fff',q)}
+ if(k=='earth'){disc(0,0,12.5,'#57371a',q);for(const[x,y,s]of[[-6,3,1],[6,2,1.05],[0,6,.8],[0,-3,1.35]]){poly([[x-6*s,y+4*s],[x,y-11*s],[x+1*s,y+6*s]],'#c99354',q);poly([[x+6*s,y+4*s],[x,y-11*s],[x+1*s,y+6*s]],'#7f5429',q)}if(l>1)disc(0,-1,3,'#8dea6a',q)}
+ if(k=='air'){disc(0,0,12,'#5a4a8a',q);disc(0,0,9,'#8a78c4',q);for(let i=0;i<3;i++)oval(0,-2-i*4.5,8-i*2,3.4-i*.6,i%2?'#5a4a8a':'#d8cdf5',q);disc(0,-16,4.8+Math.sin(t*12)*.6,h,q);disc(-1,-17,2,'#fff',q);line([[4,-15],[8,-18+Math.sin(t*20)*2],[11,-13]],1.4,h,q)}
+ q.restore()}
+function eyes(x,y,s=1){disc(x,-y,3*s,'#fff');disc(x,y,3*s,'#fff');disc(x+1.2*s,-y,1.5*s,'#1d1512');disc(x+1.2*s,y,1.5*s,'#1d1512')}
+const TINT={fire:['#c93a1c','#ff8a4c'],water:['#1f6fb3','#6cc6f5'],earth:['#73491f','#c08a4c'],air:['#b9921a','#ffe36b'],none:['#6a3d7d','#a96fc0']};
+function drawEnemy(e){const x=e.x*C,y=e.y*C,[a,b]=TINT[e.el||'none'],w=Math.sin(clock*K[e.k].sp*9+e.id),k=e.k,r=K[k].r*C;
+ const up=K[k].fly?14:0;c.lineCap='round';oval(x+3,y+5+up,r,r*.7,'#0004');c.save();c.translate(x,y);c.rotate(e.ang);
+ if(k=='norm'||k=='swarm'||k=='fast'){if(k=='swarm')c.scale(.66,.66);const L=k=='fast'?1.25:1;for(const s of[-1,1])for(let i=-1;i<2;i++)line([[i*6*L,s*6],[i*7*L+w*s*(i?1:-1)*3,s*(13+i)]],2.4,'#2b1a24');
+  if(k=='fast'){oval(-2,0,16,7.5,a);oval(-3,-1,12,5,b);poly([[-15,-3],[-24,w*4],[-15,3]],a);oval(12,0,7,6,a);eyes(14,3.4,.9)}
+  else{oval(0,0,13,11,a);oval(-2,-1.5,10,8,b);line([[-12,0],[7,0]],1.6,a);disc(-4,-5,1.9,a);disc(-4,5,1.9,a);disc(2,-5,1.5,a);disc(2,5,1.5,a);disc(11,0,6.2,'#3a2531');eyes(13,3.2);line([[15,-3],[20,-7+w]],1.4,'#3a2531');line([[15,3],[20,7-w]],1.4,'#3a2531')}}
+ if(k=='armor'){for(const s of[-1,1])for(const i of[-1,1])oval(i*10+w*i*s*2,s*12,5,4,b);oval(17,0,7,6,b);eyes(20,3);oval(0,0,17,15,'#4c5358');oval(-1,-1,15,13,'#8d979c');for(let i=0;i<6;i++){const q=i*TAU/6;line([[Math.cos(q)*6,Math.sin(q)*5],[Math.cos(q)*15,Math.sin(q)*13]],1.8,'#4c5358')}oval(0,0,7,6,a);oval(-1,-1,5,4,b)}
+ if(k=='regen'){oval(2+w,0,20,7,'#d9c48e');line([[17,-3],[25,-6+w]],2.4,'#d9c48e');line([[17,3],[25,6+w]],2.4,'#d9c48e');disc(25,-6+w,2,'#1d1512');disc(25,6+w,2,'#1d1512');disc(-4,0,13,a);c.strokeStyle=b;c.lineWidth=3.4;c.beginPath();for(let i=0;i<26;i++){const q=i*.5,R=i*.42;c.lineTo(-4+Math.cos(q)*R,Math.sin(q)*R)}c.stroke()}
+ if(k=='fly'){const f=.55+Math.abs(Math.sin(clock*11+e.id))*.45;for(const s of[-1,1]){oval(3,s*11*f,9,11*f,a,c,s*.3);oval(-7,s*9*f,7,8*f,b,c,-s*.3);disc(4,s*12*f,3,'#fff8')}oval(0,0,12,3.6,'#33212c');disc(11,0,4,'#33212c');line([[13,-1],[20,-5]],1.3,'#33212c');line([[13,1],[20,5]],1.3,'#33212c')}
+ if(k=='boss'){for(const s of[-1,1]){oval(8+w*s*7,s*27,11,8,'#4b4f4c');oval(8+w*s*7,s*27-1,8,5.5,'#8b918a')}poly([[-24,-16],[-8,-27],[14,-24],[24,-8],[24,8],[14,24],[-8,27],[-24,16]],'#4b4f4c');poly([[-20,-13],[-6,-22],[12,-20],[19,-6],[19,6],[12,20],[-6,22],[-20,13]],'#8b918a');line([[-16,-8],[-4,-3],[-9,8],[3,14]],3,b);line([[-4,-3],[6,-13]],3,b);disc(17,0,11,'#5f6560');disc(21,-4.5,3.2,b);disc(21,4.5,3.2,b)}
+ c.restore();
+ if(e.slowT>0){c.strokeStyle='#8fdcff';c.lineWidth=2;c.beginPath();c.arc(x,y,r+3,0,TAU);c.stroke()}
+ if(e.burnT>0&&!calm)disc(x+Math.sin(clock*20+e.id)*6,y-r*.5-Math.abs(Math.sin(clock*8+e.id))*8,3,'#ffa63d');
+ if(e.stun>0)for(let i=0;i<3;i++)disc(x+Math.cos(clock*6+i*2.1)*10,y-r-4+Math.sin(clock*6+i*2.1)*3,2.2,'#ffe36b');
+ const bw=K[k].boss?56:k=='swarm'?18:28,by=y-r-10;c.fillStyle='#1a1410';c.fillRect(x-bw/2-1,by-1,bw+2,6);const f=e.hp/e.max;c.fillStyle=f>.5?'#7be04c':f>.25?'#ffc93d':'#ff5b3d';c.fillRect(x-bw/2,by,bw*f,4)}
+function ring(x,y,r,ok=true){c.beginPath();c.arc(x,y,r*C,0,TAU);c.fillStyle=ok?'#ffffff22':'#ff3b2022';c.fill();c.strokeStyle=ok?'#fffbe0':'#ff6a4c';c.lineWidth=2;c.stroke()}
+function draw(){size();c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);c.setTransform(px/720,0,0,px/720,0,0);
+ for(const t of g.towers){c.save();c.translate(t.x*C+20,t.y*C+20);drawTower(c,t.k,t.l,t.ang,calm?0:clock);c.restore()}
+ if(sel){ring(sel.x*C+20,sel.y*C+20,stat(g,sel.k,sel.l).range);c.strokeStyle='#fffbe0';c.lineWidth=3;c.strokeRect(sel.x*C+1,sel.y*C+1,38,38)}
+ for(const e of g.en)if(!K[e.k].fly)drawEnemy(e);for(const e of g.en)if(K[e.k].fly)drawEnemy(e);
+ for(const s of g.shots){c.save();c.translate(s.x*C,s.y*C);c.rotate(s.ang);if(s.k=='arrow'){line([[-9,0],[6,0]],2.4,'#fff4d6');poly([[10,0],[4,-3.5],[4,3.5]],'#dfe6e8')}else if(s.k=='cannon'){disc(0,0,5+s.l*.7,'#23282f');disc(-1,-2,1.6,'#98a4ae')}else if(s.k=='fire'){oval(-6,0,10,4.5,'#f0562b');disc(0,0,5.5,'#ffb13d');disc(1,0,3,'#fff0a0')}else if(s.k=='water'){oval(-3,0,8,4,'#2f9be0');disc(1,0,4.4,'#a9e6ff')}else{c.rotate(clock*8);poly([[-8,-4],[0,-8],[8,-3],[6,6],[-5,7]],'#7f5429');poly([[-6,-3],[0,-6],[5,-2],[0,3]],'#c99354')}c.restore()}
+ for(const f of fx){const p=f.t/f.d;c.globalAlpha=1-p;if(f.y0=='bolt'){c.lineJoin='round';line(f.p,6,'#f4cf3d88');line(f.p,2.2,'#fffbe0')}else if(f.y0=='boom'){c.strokeStyle=f.c;c.lineWidth=5*(1-p)+1;c.beginPath();c.arc(f.x,f.y,f.r*(.3+p*.7),0,TAU);c.stroke()}else if(f.y0=='txt'){c.font='800 17px "Baloo 2",sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#2b2008';c.strokeText(f.s,f.x,f.y-p*22);c.fillStyle=f.c;c.fillText(f.s,f.x,f.y-p*22)}else disc(f.x+f.vx*f.t,f.y+f.vy*f.t,f.r*(1-p),f.c);c.globalAlpha=1}
+ if(hov&&pick&&!sel&&started&&!g.over){const[x,y]=hov,ok=can(g,x,y)&&g.gold>=T[pick].cost[0];if(!g.towers.some(t=>t.x==x&&t.y==y)){ring(x*C+20,y*C+20,T[pick].range[0],ok);c.globalAlpha=.7;c.save();c.translate(x*C+20,y*C+20);drawTower(c,pick,0,-1.57,0);c.restore();c.globalAlpha=1}}
+ else if(hov&&!sel){c.strokeStyle='#fffbe0aa';c.lineWidth=2;c.strokeRect(hov[0]*C+1,hov[1]*C+1,38,38)}}
+
+// ---------- zvuk ----------
+let ac=null,lastS={};
+function tone(k,f,f2,d,type='square',v=.05){if(!snd)return;const n=performance.now();if(n-(lastS[k]||0)<70)return;lastS[k]=n;try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f2,ac.currentTime+d);a.gain.setValueAtTime(v,ac.currentTime);a.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(a).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
+const FIRE={arrow:[700,350,.06],cannon:[140,45,.18],fire:[300,90,.14],water:[500,900,.08],earth:[90,35,.25],air:[1500,200,.1]};
+function events(){for(const v of g.ev){const x=v.x*C,y=v.y*C;
+ if(v.e=='fire')tone('f'+v.k,...FIRE[v.k],v.k=='air'?'sawtooth':'triangle',.04);
+ if(v.e=='bolt'){const p=[];v.pts.forEach(([a,b],i)=>{if(i){const[u,w]=v.pts[i-1];for(const s of[.33,.66])p.push([(u+(a-u)*s)*C+(Math.random()-.5)*14,(w+(b-w)*s)*C+(Math.random()-.5)*14])}p.push([a*C,b*C])});fx.push({y0:'bolt',p,t:0,d:.16})}
+ if(v.e=='hit'&&v.k!='arrow')fx.push({y0:'boom',x,y,r:(T[v.k].splash||.4)*C,c:HUE[v.k]=='#59636e'?'#ffd9a0':HUE[v.k],t:0,d:.25});
+ if(v.e=='die'){tone('die',420,120,.09);fx.push({y0:'txt',s:'+'+v.worth,x,y:y-8,c:'#ffd65c',t:0,d:.8});if(!calm)for(let i=0;i<(v.k=='boss'?26:7);i++){const a=Math.random()*TAU,s=30+Math.random()*70;fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:4,c:TINT[v.el||'none'][i%2],t:0,d:.45})}}
+ if(v.e=='leak'){tone('leak',220,60,.4,'sawtooth',.08);fx.push({y0:'boom',x:END[0]*C,y:0,r:70,c:'#ff5b3d',t:0,d:.5},{y0:'txt',s:v.n>1?`-${v.n} života`:'-1 život',x:END[0]*C,y:46,c:'#ff9c8a',t:0,d:1})}
+ if(v.e=='crystal'){tone('cr',600,1400,.4,'triangle',.08);say('Dobio si kristal. Otključaj ili ojačaj element.')}
+ if(v.e=='clear')save()}
+ if(g.ev.length)dirty=true;g.ev.length=0;if(fx.length>260)fx.splice(0,fx.length-260)}
+const say=s=>$('log').textContent=s;
+
+// ---------- sučelje ----------
+$('build').innerHTML=TK.map((k,i)=>`<button data-k="${k}" title="Tipka ${i+1}"><canvas width="92" height="92"></canvas><span>${T[k].n}</span><small></small></button>`).join('');
+for(const b of $('build').children){const q=b.firstChild.getContext('2d');q.translate(46,50);q.scale(2,2);drawTower(q,b.dataset.k,0,-.8,0)}
+$('labs').innerHTML=[...EL,'rate'].map(k=>`<button data-l="${k}"></button>`).join('');
+let infoKey='';
+function ui(){dirty=false;for(const k of['gold','lives','score'])$(k).textContent=g[k].toLocaleString('hr');$('cry').textContent=g.crystals;$('wave').textContent=g.wave+(g.endless?'':'/'+LAST);
+ for(const b of $('build').children){const k=b.dataset.k,lock=T[k].el&&!g.pow[k];b.classList.toggle('on',pick==k&&!sel);b.lastChild.textContent=lock?'zaključano':T[k].cost[0]+' zl.';b.style.opacity=lock?.5:g.gold<T[k].cost[0]?.7:1}
+ $('lab').hidden=!g.crystals||!started;for(const b of $('labs').children){const k=b.dataset.l;if(k=='rate'){b.disabled=g.rate>=MAXR;b.textContent=b.disabled?`Kamata ${MAXR} % je najviša`:`Kamata ${g.rate} % → ${g.rate+2} %`}else{b.textContent=g.pow[k]==0?`Otključaj ${ACC[k]}`:g.pow[k]==1?`Ojačaj ${ACC[k]}: +30 % štete`:`${NAME[k]} je na vrhu`;b.disabled=g.pow[k]>1}}
+ const done=g.wave>=LAST&&!g.endless;$('next').disabled=!started||!!g.over||g.spawn.length>0||done;$('next').textContent=g.wave?'Sljedeći val':'Pokreni val';
+ $('pause').textContent=paused?'Nastavi':'Pauza';$('speed').textContent=speed+'×';
+ for(const[i,v]of[['auto',auto],['snd',snd]]){$(i).classList.toggle('on',v);$(i).setAttribute('aria-pressed',v)}
+ if(done)$('preview').textContent='Ovo je posljednji val.';else{const w=waveInfo(g.wave+1,g.diff),q=K[w.k];$('preview').innerHTML=`<b>Val ${w.w}: ${q.n}${w.el?` (${NAME[w.el].toLowerCase()})`:''}</b>, ${w.count} × ${w.hp} zdravlja, ${w.worth} zl. po komadu${q.tag?', '+q.tag:''}.${w.el?` Slabi su na ${ACC[WEAK[w.el]]}, otporni na ${ACC[w.el]}.`:''}`}
+ info()}
+const stats=(k,l,n)=>{const a=stat(g,k,l),b=n?stat(g,k,l+1):null,f=v=>v.toLocaleString('hr'),q=T[k],r=(t,x,y)=>`<dt>${t}</dt><dd>${x}${y!=null&&y!=x?` <i>→ ${y}</i>`:''}</dd>`;
+ return'<dl>'+r('Šteta',f(a.dmg),b&&f(b.dmg))+r('Domet',f(a.range),b&&f(b.range))+r('Hitaca u sekundi',f(+(1/a.cd).toFixed(1)))+(q.slow?r('Usporava',Math.round(q.slow[l]*100)+' %',b&&Math.round(q.slow[l+1]*100)+' %'):'')+(q.chain?r('Pogađa meta',q.chain[l],b&&q.chain[l+1]):'')+'</dl>'};
+function info(){const t=sel,key=t?[t.x,t.y,t.k,t.l,t.mode,g.pow[t.k],t.fresh].join():'b'+pick+(g.pow[pick]??'');
+ if(key!=infoKey){infoKey=key;const M=[['first','Prvi'],['strong','Najjači'],['near','Najbliži']];
+  $('info').innerHTML=t?`<h2>${T[t.k].n}, razina ${t.l+1}</h2>${stats(t.k,t.l,t.l<MAXL)}<div class="row" role="group" aria-label="Koga gađa">${M.map(m=>`<button data-m="${m[0]}" style="padding:2px;font-size:14px" class="${t.mode==m[0]?'on':''}">${m[1]}</button>`).join('')}</div>${t.l<MAXL?`<button class="go" id="up">Nadogradi za ${upCost(t)} zl.</button>`:'<p>Najviša razina.</p>'}<button id="sell">Prodaj za ${sellVal(t)} zl.</button>`
+  :pick?`<h2>${T[pick].n}</h2><p>${T[pick].txt}</p>${stats(pick,0)}<p>${T[pick].el&&!g.pow[pick]?'Otključava se kristalom, koji dobivaš svaka četiri vala.':'Klikni na travu za gradnju.'}</p>`:'<h2>Odaberi toranj</h2><p>Klikni na toranj za nadogradnju ili odaberi novi za gradnju.</p>'}
+ const u=$('up');if(u)u.disabled=g.gold<upCost(t);
+ // gumb za nadogradnju odmah uz odabrani toranj
+ const p=$('pop');p.hidden=!t||t.l>=MAXL||!!g.over;if(!p.hidden){const a=stat(g,t.k,t.l),b=stat(g,t.k,t.l+1),f=v=>v.toLocaleString('hr'),low=t.y<4;
+  p.innerHTML=`Nadogradi: ${upCost(t)} zl.<small>šteta ${f(a.dmg)} → ${f(b.dmg)}</small><small>domet ${f(a.range)} → ${f(b.range)}</small>`;
+  p.disabled=g.gold<upCost(t);p.className=low?'low':'';p.style.left=`clamp(84px,${(t.x+.5)/N*100}%,100% - 84px)`;p.style.top=`${(low?t.y+1.35:t.y-.35)/N*100}%`}}
+function act(x,y){if(!started||g.over)return;const t=g.towers.find(t=>t.x==x&&t.y==y);
+ if(t)sel=sel==t?null:t;else if(sel)sel=null;else if(pick){if(T[pick].el&&!g.pow[pick])say('Taj element najprije otključaj kristalom.');else if(!can(g,x,y))say('Ovdje se ne može graditi.');else if(!build(g,pick,x,y))say('Nemaš dovoljno zlata.');else{tone('b',260,520,.1,'triangle');say('');save()}}dirty=true}
+const cell=e=>{const r=cv.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*N),Math.floor((e.clientY-r.top)/r.height*N)]};
+cv.onclick=e=>{const[x,y]=cell(e);act(x,y)};
+cv.onpointermove=e=>{if(e.pointerType!='touch')hov=cell(e)};cv.onpointerleave=()=>hov=null;
+const doPick=k=>{pick=pick==k&&!sel?null:k;sel=null;dirty=true};
+$('build').onclick=e=>{const b=e.target.closest('button');if(b)doPick(b.dataset.k)};
+$('labs').onclick=e=>{const b=e.target.closest('button');if(b&&!g.over&&crystal(g,b.dataset.l)){tone('cr',600,1400,.3,'triangle',.08);if(T[b.dataset.l]){pick=b.dataset.l;sel=null}save();dirty=true}};
+const doUp=()=>{if(sel&&!g.over&&upgrade(g,sel)){tone('u',400,900,.15,'triangle');save();dirty=true}},doSell=()=>{if(sel&&!g.over){sell(g,sel);sel=null;save();dirty=true}};
+$('pop').onclick=doUp;$('info').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='up')doUp();else if(b.id=='sell')doSell();else if(b.dataset.m){sel.mode=b.dataset.m;save();dirty=true}};
+function go(){if(!started)return;const i=nextWave(g);if(i!=null){paused=false;say(i?`Kamata: +${i} zlata (${g.rate} %, najviše ${CAP}).`:'');dirty=true}}
+$('next').onclick=go;const doPause=()=>{if(started&&!g.over){paused=!paused;dirty=true}};$('pause').onclick=doPause;
+$('speed').onclick=()=>{speed=speed%3+1;dirty=true};$('auto').onclick=()=>{auto=!auto;dirty=true};$('snd').onclick=()=>{snd=!snd;tone('on',500,800,.1);dirty=true};
+$('reset').onclick=()=>{if(started&&!g.over&&!paused)paused=true;menu();dirty=true};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||!$('over').hidden)return;const k=e.key.toLowerCase(),n=+k;
+ if(document.activeElement==cv){const m={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}[k];if(m){hov=hov||[9,5];hov=[Math.min(17,Math.max(0,hov[0]+m[0])),Math.min(17,Math.max(0,hov[1]+m[1]))];e.preventDefault();return}if(k=='enter'&&hov){act(...hov);return}}
+ if(n>=1&&n<=6)doPick(TK[n-1]);else if(k=='u')doUp();else if(k=='s')doSell();else if(k=='p')doPause();else if(k=='escape'){sel=pick=null;dirty=true}else if(k==' '&&document.activeElement?.tagName!='BUTTON'){e.preventDefault();go()}});
+function menu(){const o=$('card'),end=g.over;$('over').hidden=false;
+ if(end&&g.score>best){best=g.score;ls('spirala-best',best)}
+ if(end){saved=null;ls('spirala-save',null)}
+ const s=end?null:started?'now':saved;
+ o.innerHTML=(end?`<h2>${end=='win'?'Pobjeda!':'Probili su se'}</h2><p>${end=='win'?'Obranio si svih 40 valova.':`Izdržao si do vala ${g.wave}.`} Bodovi: <b>${g.score.toLocaleString('hr')}</b>. Rekord: <b>${best.toLocaleString('hr')}</b>.</p>${end=='win'?'<button id="endless">Nastavi beskrajno</button>':''}`
+ :`<h2>${started?'Nova igra?':'Ne daj im da prođu'}</h2><p>Čudovišta hodaju vijugavom stazom, a svako koje izađe s ekrana odnosi ti život. Gradi tornjeve uz stazu i štedi: na početku svakog vala dobivaš kamatu na zlato.</p>${s?`<button class="go" id="cont">Nastavi od vala ${(s=='now'?g.wave:s.wave+1)||1}</button>`:''}`)
+ +`<div class="row" id="diffs">${Object.entries(DIFF).map(([k,d])=>`<button data-d="${k}" style="padding:2px" class="${k==diff?'on':''}">${d.n}</button>`).join('')}</div><button id="start" class="${s?'':'go'}">${s?'Počni ispočetka':'Igraj'}</button>`;
+ o.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){diff=b.dataset.d;for(const x of $('diffs').children)x.classList.toggle('on',x==b)}
+  if(b.id=='start'){g=newGame(diff);started=true;paused=false;sel=null;pick='arrow';fx=[];infoKey='';$('over').hidden=true;say('');save()}
+  if(b.id=='cont'){if(s=='now'){paused=false;$('over').hidden=true}else load(s)}
+  if(b.id=='endless'){g.over=null;g.endless=true;$('over').hidden=true;save()}dirty=true}}
+let last=0,acc=0;const H=1/60;
+function frame(n){const dt=Math.min(.1,(n-last)/1000||0);last=n;
+ if(started&&!paused&&!g.over){clock+=dt*speed;acc+=dt*speed;while(acc>=H){acc-=H;step(g,H)}
+  events();if(auto&&idle(g)&&g.wave&&!g.over)go();if(g.over){sel=null;menu();dirty=true}
+  for(const f of fx)f.t+=dt*speed;fx=fx.filter(f=>f.t<f.d)}
+ else if(!started)clock+=dt;
+ if(dirty)ui();draw();requestAnimationFrame(frame)}
+function boot(d){d=d||{};if(d.save){speed=d.speed||1;auto=!!d.auto;saved=d.save;load(d.save)}else{saved=ls('spirala-save');menu()}dirty=true}
+menu();requestAnimationFrame(frame);
+const hot=self.claude?.hot;if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}</script></body></html>

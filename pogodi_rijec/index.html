@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Pogodi riječ</title>
+<meta name="claude:search" content="Igra riječima na hrvatskom: igrač u šest pokušaja pogađa skrivenu riječ od pet slova, a boje pokazuju koja su slova točna. Svaka partija ima novu nasumičnu riječ, a tipkovnica ima č, ć, ž, š i đ. Mirna sivoplava pozadina i bijela kartica s točkastim rubom. Croatian five-letter word guessing puzzle, similar to Wordle.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--desk:light-dark(#4d6c74,#18272b);--paper:light-dark(#fbfcfb,#223337);--ink:light-dark(#1f3438,#edf4f4);--soft:light-dark(#4d666b,#b3c7ca);--rim:light-dark(#c3d3d6,#456066);--ok:light-dark(#2b7f50,#35925d);--mid:light-dark(#f0bd45,#dfae43);--no:light-dark(#7d8c90,#506369);--key:light-dark(#e4ecee,#344b51);--go:light-dark(#a8483f,#eda198);--gon:light-dark(#fff,#33110d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:500 16px/1.4 Fredoka,"Trebuchet MS",sans-serif;overflow-x:clip}
+button{font:inherit;font-weight:600;border:0;border-radius:9px;min-height:44px;padding:4px 14px;cursor:pointer;color:var(--ink);background:var(--key);touch-action:manipulation}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}h1,h2,p{margin:0}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{max-width:600px;margin:auto;padding:12px 12px 20px;display:grid;gap:12px}
+header{color:#fff;display:flex;align-items:center;gap:12px}h1{font-size:clamp(30px,7vw,42px);line-height:1.05;font-weight:600;margin-right:auto}
+#hard{background:#ffffff26;color:#fff}#hard.on{background:#fff;color:#2c4a51}
+.sheet{--s:clamp(38px,min((100vw - 90px)/5,(100dvh - 410px)/6),64px);background:var(--paper);border-radius:22px;padding:22px 18px 18px;display:grid;gap:14px;justify-items:center;box-shadow:0 7px 0 #0003;position:relative}
+.sheet::before{content:"";position:absolute;inset:6px;border:4px dotted var(--rim);border-radius:17px;pointer-events:none}
+#rows{display:grid;grid-template-columns:repeat(5,var(--s));gap:6px;position:relative}
+#rows b{height:var(--s);display:grid;place-items:center;font-size:calc(var(--s)*.58);font-weight:600;line-height:1;border-radius:11px;border:2.5px solid var(--rim);text-transform:uppercase}
+#rows .full{border-color:var(--ink)}#rows .cur{border-color:var(--go)}
+.ok{background:var(--ok)!important;border-color:var(--ok)!important;color:#fff!important}.mid{background:var(--mid)!important;border-color:var(--mid)!important;color:#331f00!important}.no{background:var(--no)!important;border-color:var(--no)!important;color:#fff!important}
+#rows .new{animation:open .34s calc(var(--i)*110ms) backwards}@keyframes open{from{transform:scaleY(0)}}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-7px)}60%{transform:translateX(6px)}}
+#msg{min-height:45px;display:grid;place-items:center;text-align:center;text-wrap:balance;color:var(--soft);padding:0 8px}#msg.bad{color:var(--go);font-weight:600}
+#keys{width:100%;display:grid;gap:6px;position:relative}#keys div{display:flex;gap:clamp(3px,.8vw,5px)}#keys button{flex:1;padding:0;min-height:48px;font-size:18px;text-transform:uppercase}#keys .w{text-transform:none;font-size:16px;flex:2.4}#keys #enter{background:var(--go);color:var(--gon)}
+#end{width:min(420px,100%);display:grid;gap:9px;justify-items:center;text-align:center;position:relative;padding-bottom:6px}#end h2{font-size:28px;line-height:1.1;font-weight:600}#sol{font-size:18px}#sol b{text-transform:uppercase;letter-spacing:.06em}
+#dist{width:min(320px,100%);display:grid;gap:3px;font-size:14px}#dist div{display:grid;grid-template-columns:16px 1fr;gap:8px;text-align:left}#dist i{font-style:normal;font-weight:600;background:var(--key);border-radius:4px;padding:0 7px;text-align:right;min-width:24px}#dist .me{background:var(--ok);color:#fff}
+#new{background:var(--go);color:var(--gon);min-width:200px;margin-top:4px}
+footer{color:#ffffffd9;font-size:13px;text-align:center}
+</style>
+<main>
+<header><h1>Pogodi riječ</h1><button id="hard" aria-pressed="false" title="Moraš iskoristiti sva otkrivena slova">Teži način</button></header>
+<section class="sheet">
+<div id="rows" role="grid" aria-label="Pokušaji"></div>
+<div id="msg" role="status"></div>
+<div id="keys"></div>
+<div id="end" hidden><h2 id="verdict"></h2><div id="sol"></div><p id="stat"></p><div id="dist"></div><button id="new">Nova riječ</button></div>
+</section>
+<footer>Popis riječi: hrvatski rječnik hr_HR, Denis Lackovic (LGPL/SISSL)</footer></main>
+<script src="rijeci.js"></script>
+<script>{
+const $=i=>document.getElementById(i),KEY='rijec-1',TRIES=6,ABC='abcčćdđefghijklmnoprsštuvzž';let S,anim=-1,sure='';
+const ls=v=>{try{if(v)localStorage.setItem(KEY,JSON.stringify(v));else return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
+const fresh=()=>{let a;do a=RJESENJA[Math.floor(Math.random()*RJESENJA.length)];while(S.seen.includes(a));S.seen=[a,...S.seen].slice(0,300);S.g={a,tries:[],row:'',over:null}};
+function score(g,a){const r=Array(5).fill('no'),c={};[...a].forEach((x,i)=>{if(g[i]==x)r[i]='ok';else c[x]=(c[x]||0)+1});[...g].forEach((x,i)=>{if(r[i]!='ok'&&c[x]){c[x]--;r[i]='mid'}});return r}
+$('keys').innerHTML=['ertzuiopšđ','asdfghjklčćž','cvbnm'].map((r,i)=>'<div>'+(i==2?'<button class="w" id="del">Obriši</button>':'')+[...r].map(k=>`<button data-k="${k}">${k}</button>`).join('')+(i==2?'<button class="w" id="enter">Potvrdi</button>':'')+'</div>').join('');
+// teži način: zelena slova ostaju na mjestu, žuta se moraju ponoviti
+function hardCheck(w){for(const t of S.g.tries){const s=score(t,S.g.a),need={};for(let i=0;i<5;i++){if(s[i]=='ok'&&w[i]!=t[i])return`Teži način: ${i+1}. slovo mora biti ${t[i].toUpperCase()}.`;if(s[i]!='no')need[t[i]]=(need[t[i]]||0)+1}
+ for(const k in need)if([...w].filter(x=>x==k).length<need[k])return`Teži način: riječ mora sadržavati ${k.toUpperCase()}.`}return null}
+function draw(msg,bad){const g=S.g,best={};let h='';
+ for(let r=0;r<TRIES;r++){const t=g.tries[r],sc=t&&score(t,g.a),now=r==g.tries.length&&!g.over;for(let i=0;i<5;i++){const x=t?t[i]:now?g.row[i]||'':'';
+  if(t&&(!best[x]||sc[i]=='ok'||sc[i]=='mid'&&best[x]=='no'))best[x]=sc[i];
+  h+=`<b role="gridcell" style="--i:${i}" aria-label="${x?x+(t?', '+{ok:'pravo mjesto',mid:'krivo mjesto',no:'nema ga'}[sc[i]]:''):'prazno'}" class="${t?sc[i]+(anim==r?' new':''):x?'full':now&&i==g.row.length?'cur':''}">${x}</b>`}}
+ $('rows').innerHTML=h;anim=-1;for(const b of $('keys').querySelectorAll('[data-k]'))b.className=best[b.dataset.k]||'';
+ $('hard').className=S.hard?'on':'';$('hard').setAttribute('aria-pressed',S.hard);
+ $('keys').hidden=$('msg').hidden=!!g.over;$('end').hidden=!g.over;const l=TRIES-g.tries.length;
+ $('msg').className=bad?'bad':'';$('msg').textContent=msg||(g.tries.length?`Zeleno: pravo mjesto. Žuto: slovo postoji, ali drugdje. Sivo: nema ga. ${l==1?'Još jedan pokušaj.':`Još ${l} pokušaja.`}`:'Upiši bilo koju riječ od pet slova, na primjer KRUNA. Lj, nj i dž zauzimaju dva polja.');
+ if(g.over){const s=S.st,win=g.over=='win';$('verdict').textContent=win?['Iz prve!','Sjajno!','Odlično!','Bravo!','Točno!','U zadnji čas!'][g.tries.length-1]:'Ovaj put nije uspjelo';
+  $('sol').innerHTML=`Riječ je <b>${g.a}</b>`;$('stat').textContent=`Odigrano ${s.played}, riješeno ${Math.round(s.won/s.played*100)} %, niz ${s.streak}, najdulji ${s.best}`;
+  const m=Math.max(1,...s.d);$('dist').innerHTML=s.d.map((v,i)=>`<div>${i+1}<i class="${win&&i==g.tries.length-1?'me':''}" style="width:${v/m*100}%">${v}</i></div>`).join('')}
+ ls(S)}
+function put(k){const g=S.g;if(!g.over&&g.row.length<5){g.row+=k;sure='';draw()}}
+function del(){const g=S.g;if(!g.over){g.row=g.row.slice(0,-1);sure='';draw()}}
+function no(m){draw(m,true);const s=$('rows');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
+function enter(){const g=S.g,w=g.row;if(g.over)return next();if(w.length<5)return no('Riječ mora imati pet slova.');if(g.tries.includes(w))return no('Tu si riječ već probao.');
+ const e=S.hard&&hardCheck(w);if(e)return no(e);
+ if(!POPIS.has(w)&&sure!=w){no('Ne poznajem tu riječ. Ako sigurno postoji, potvrdi još jednom.');sure=w;return}
+ sure='';g.tries.push(w);g.row='';anim=g.tries.length-1;if(w==g.a)g.over='win';else if(g.tries.length==TRIES)g.over='lose';
+ if(g.over){const s=S.st;s.played++;if(g.over=='win'){s.won++;s.streak++;s.best=Math.max(s.best,s.streak);s.d[g.tries.length-1]++}else s.streak=0}
+ draw();if(g.over)$('new').focus({preventScroll:true})}
+function next(){fresh();document.activeElement?.blur();draw()}
+$('keys').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k)put(b.dataset.k);else if(b.id=='del')del();else enter()};
+$('new').onclick=next;$('hard').onclick=()=>{S.hard=!S.hard;draw(S.hard?'Teži način: zelena slova moraju ostati na mjestu, a žuta se moraju ponoviti.':'')};
+// klik mišem ne zadržava fokus, da Enter uvijek potvrđuje pokušaj
+addEventListener('click',e=>{if(e.detail&&e.target.closest?.('#keys,header'))document.activeElement?.blur()});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey&&!/^[šđčćž]$/i.test(e.key))return;const k=e.key.toLowerCase();
+ if(k.length==1&&ABC.includes(k)){e.preventDefault();put(k)}else if(k=='backspace'){e.preventDefault();del()}else if(k=='enter'){if(e.target.closest?.('#hard,#del,#new'))return;e.preventDefault();enter()}});
+const boot=d=>{S={hard:false,seen:[],st:{played:0,won:0,streak:0,best:0,d:[0,0,0,0,0,0]},...(d?.S||ls()||{})};if(!S.g)fresh();draw()};
+const hot=self.claude?.hot;hot?.snapshot?.(()=>S?{S}:{});boot();if(hot?.ready)hot.ready(d=>{if(d?.S)boot(d)});else if(hot?.data?.S)boot(hot.data);
+}</script></body></html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Šumsko spajanje</title>
+<meta name="claude:search" content="Opuštajuća igra spajanja na hrvatskom: igrač ubacuje okrugle šumske životinje u drvenu kutiju, a dvije iste se spoje u veću, od bubamare do medvjeda. Kraj je kad se kutija prepuni. Nacrtane životinje i mirne jesenske boje. Physics merge and drop puzzle, similar to Suika Game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#66535a,#1f191d);--sky:light-dark(#f0e3cf,#3b3340);--sky2:light-dark(#e6cfb4,#4c3f45);--t1:light-dark(#d9c3a6,#463c48);--t2:light-dark(#c9ae8f,#352c38);--wood:light-dark(#9a7353,#5e4636);--wood2:light-dark(#7c5a40,#473428);--on:#f8f1e8;--soft:light-dark(#e2d3cf,#bfb0b6);--card:light-dark(#f7ecdc,#362c33);--ink:light-dark(#3c2c2c,#f5ece2);--acc:light-dark(#e0a458,#d3974d);--aink:#2e1c08}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:500 16px/1.35 Fredoka,"Trebuchet MS",sans-serif;overflow-x:clip}
+button{font:inherit;font-weight:600;border:0;border-radius:11px;min-height:44px;padding:4px 13px;cursor:pointer;color:var(--on);background:#ffffff24;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,p{margin:0}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{--w:min(100vw - 24px,(100dvh - 218px)*.714,470px);width:max(var(--w),300px);margin:auto;padding:10px 0 16px;display:grid;gap:9px}
+header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{font-size:clamp(23px,6vw,31px);line-height:1.05;font-weight:600;margin-right:auto}
+.bar{display:flex;align-items:center;gap:clamp(8px,2.5vw,16px)}#snd.on{background:var(--card);color:var(--ink)}#shake{margin-left:auto;white-space:nowrap}.st{color:var(--soft);font-size:14px;line-height:1.1}.st b{display:block;font-size:25px;font-weight:600;color:var(--on);font-variant-numeric:tabular-nums}
+#nx{display:grid;justify-items:center;color:var(--soft);font-size:14px;line-height:1.1}#nx canvas{width:40px;height:40px}
+.box{position:relative;aspect-ratio:400/560;border-radius:10px 10px 20px 20px;border:10px solid var(--wood);border-top-width:0;background:linear-gradient(var(--sky),var(--sky2));box-shadow:inset 0 0 0 3px var(--wood2),0 6px 0 var(--wood2);overflow:hidden}
+.box svg,#cv{position:absolute;inset:0;width:100%;height:100%;display:block}#cv{touch-action:none;cursor:pointer}
+#over{position:absolute;inset:0;display:grid;place-items:center;background:#2a1f2499;padding:16px}#over div{background:var(--card);color:var(--ink);border-radius:20px;padding:20px 24px;display:grid;gap:10px;justify-items:center;text-align:center}#over h2{font-size:29px;line-height:1.1;font-weight:600}#new{background:var(--acc);color:var(--aink);min-width:170px}
+#chain{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;align-items:center}#chain canvas{width:100%;aspect-ratio:1;opacity:.35}#chain .got{opacity:1}
+#msg{font-size:14px;color:var(--soft);text-align:center;min-height:19px}
+</style>
+<main>
+<header><h1>Šumsko spajanje</h1><button id="snd" aria-pressed="false">Zvuk</button><button id="re">Nova</button></header>
+<div class="bar"><span class="st">bodovi<b id="score">0</b></span><span class="st">rekord<b id="best">0</b></span><button id="shake"></button><span id="nx">sljedeća<canvas width="138" height="138"></canvas></span></div>
+<div class="box"><svg viewBox="0 0 400 560" preserveAspectRatio="none" aria-hidden="true"><circle cx="318" cy="92" r="34" fill="#fff" opacity=".28"/><g fill="var(--t1)"><path d="M-10 560V300L30 210 70 300 60 300 95 380 120 300 110 300 150 190 190 300 180 300 215 390 250 280 240 280 285 170 330 280 320 280 350 350 380 250 420 330V560Z"/></g><path fill="var(--t2)" d="M-10 560V430L20 370 55 440 80 400 120 470 160 390 205 470 240 420 280 480 325 380 370 460 410 410V560Z"/></svg>
+<canvas id="cv" tabindex="0" aria-label="Kutija. Strelicama lijevo i desno ciljaš, razmaknicom ispuštaš životinju."></canvas>
+<div id="over" hidden><div><h2>Kutija je puna!</h2><p id="res"></p><button id="new">Igraj ponovno</button></div></div></div>
+<div id="chain" aria-label="Redoslijed spajanja, od bubamare do medvjeda"></div>
+<p id="msg" role="status"></p>
+</main>
+<script>
+/*LOGIC*/
+// Fizika i pravila bez crtanja. Kutija je široka 400 i visoka 560; crta prepunjenosti je na LINE.
+const W=400,HH=560,LINE=92,R=[15,20,27,34,42,50,60,70,82,95,110];
+const NAMES=['bubamara','pčela','miš','sjenica','žaba','jež','zec','lisica','jazavac','sova','medvjed'];
+const rk=()=>Math.floor(Math.random()*5);
+const newGame=()=>({b:[],score:0,cur:rk()%3,next:rk()%3,wait:0,over:false,shakes:2,top:0,id:1,ev:[]});
+const rad=b=>R[b.k]*(b.t<.18?.72+.28*b.t/.18:1);
+function add(g,k,x,y,t=0){const b={id:g.id++,k,x,y,vx:0,vy:0,a:0,w:0,t,hi:0};g.b.push(b);return b}
+const clampX=(k,x)=>Math.max(R[k]+1,Math.min(W-R[k]-1,x));
+function drop(g,x){if(g.over||g.wait>0)return false;add(g,g.cur,clampX(g.cur,x)+(Math.random()-.5)*.6,46,1).vy=120;g.cur=g.next;g.next=rk();g.wait=.5;return true}
+function shake(g){if(!g.shakes||g.over||!g.b.length)return false;g.shakes--;for(const b of g.b){b.vx+=(Math.random()-.5)*900;b.vy-=250+Math.random()*350;b.hi=-1}return true}
+const SUB=6;
+function step(g,dt){if(g.over)return;g.wait-=dt;const h=dt/SUB,B=g.b;
+ for(let s=0;s<SUB;s++){
+  for(const b of B){b.t+=h;b.r=rad(b);b.m=b.r*b.r;b.vy+=1500*h;b.px=b.x;b.py=b.y;b.x+=b.vx*h;b.y+=b.vy*h}
+  const C=[];
+  for(let it=0;it<3;it++){
+   for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j],q=a.r+b.r,dx=b.x-a.x,dy=b.y-a.y;if(Math.abs(dx)>q||Math.abs(dy)>q)continue;const d2=dx*dx+dy*dy;if(d2>=q*q)continue;
+    if(a.k==b.k&&!a.dead&&!b.dead&&a.t>.12&&b.t>.12){a.dead=b.dead=1;C.push({mg:1,a,b});continue}if(a.dead||b.dead)continue;
+    const d=Math.sqrt(d2)||.01,nx=dx/d,ny=dy/d,p=(q-d)*.9,im=1/a.m+1/b.m,l=p/im;a.x-=nx*l/a.m;a.y-=ny*l/a.m;b.x+=nx*l/b.m;b.y+=ny*l/b.m;C.push({a,b,nx,ny,l})}
+   for(const b of B){let p;if((p=b.r-b.x)>0){b.x+=p;C.push({a:null,b,nx:1,ny:0,l:p*b.m})}if((p=b.x+b.r-W)>0){b.x-=p;C.push({a:null,b,nx:-1,ny:0,l:p*b.m})}if((p=b.y+b.r-HH)>0){b.y-=p;C.push({a:null,b,nx:0,ny:-1,l:p*b.m})}}}
+  for(const b of B){b.vx=(b.x-b.px)/h;b.vy=(b.y-b.py)/h;const v=Math.hypot(b.vx,b.vy);if(v>1300){b.vx*=1300/v;b.vy*=1300/v}b.vx*=.9985;b.vy*=.9995;b.w*=.997}
+  // trenje i kotrljanje na dodirima
+  for(const c of C){if(c.mg)continue;const{a,b,nx,ny,l}=c,tx=-ny,ty=nx;let vt=b.vx*tx+b.vy*ty-b.w*b.r,k=3/b.m;if(a){vt-=a.vx*tx+a.vy*ty+a.w*a.r;k+=3/a.m}
+   let j=-vt/k;const mx=.35*l/h;j=Math.max(-mx,Math.min(mx,j));b.vx+=tx*j/b.m;b.vy+=ty*j/b.m;b.w-=2*j/(b.m*b.r);if(a){a.vx-=tx*j/a.m;a.vy-=ty*j/a.m;a.w-=2*j/(a.m*a.r)}}
+  for(const b of B)b.a+=b.w*h;
+  for(const c of C)if(c.mg){const{a,b}=c,k=a.k+1,x=(a.x+b.x)/2,y=(a.y+b.y)/2,pts=k*(k+1)/2+(k>10?60:0);B.splice(B.indexOf(a),1);B.splice(B.indexOf(b),1);g.score+=pts;
+   if(k<=10){const n=add(g,k,k<11?Math.max(R[k]*.72,Math.min(W-R[k]*.72,x)):x,y);n.vx=(a.vx+b.vx)/4;n.vy=(a.vy+b.vy)/4;n.a=a.a;g.top=Math.max(g.top,k)}g.ev.push({k,x,y,pts})}}
+ g.warn=0;for(const b of B){if(b.t>.9&&b.y-R[b.k]<LINE&&Math.abs(b.vy)<120){b.hi=(b.hi||0)+dt;g.warn=Math.max(g.warn,b.hi);if(b.hi>2)g.over=true}else if(b.hi>0)b.hi=0;else if(b.hi<0)b.hi=Math.min(0,b.hi+dt)}}
+/*END*/
+</script>
+<script>{
+const $=i=>document.getElementById(i),KEY='spoj-1',TAU=Math.PI*2,cv=$('cv'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let g=newGame(),best=0,seen=0,snd=false,aim=200,held=false,fx=[],sc=1,last=0,acc=0,dirty=true,saveT=0;
+const ls=v=>{try{if(v)localStorage.setItem(KEY,JSON.stringify(v));else return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
+const pack=()=>({best,seen,snd,g:g.over?null:{score:g.score,cur:g.cur,next:g.next,shakes:g.shakes,top:g.top,b:g.b.map(b=>[b.k,...[b.x,b.y,b.vx,b.vy,b.a].map(v=>Math.round(v*100)/100)])}});
+// ---------- životinje, nacrtane u krugu polumjera 1 ----------
+function animal(c,k){const O=(x,y,a,b,f,r=0)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,r,0,TAU);c.fill()},P=(f,...p)=>{c.fillStyle=f;c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()},
+  Ln=(w,s,...p)=>{c.strokeStyle=s;c.lineWidth=w;c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke()},
+  body=(f,e)=>{O(0,0,1,1,e);O(0,0,.94,.94,f)},clip=fn=>{c.save();c.beginPath();c.arc(0,0,.94,0,TAU);c.clip();fn();c.restore()},
+  eyes=(x,y,s=.1,f='#2a1f1f')=>{for(const q of[-1,1]){O(q*x,y,s,s*1.15,f);O(q*x-s*.3,y-s*.4,s*.34,s*.34,'#fff')}},smile=(y,w=.14)=>{c.strokeStyle='#2a1f1f';c.lineWidth=.05;c.beginPath();c.arc(-w/2,y,w/2,0,Math.PI);c.moveTo(w,y);c.arc(w/2,y,w/2,0,Math.PI);c.stroke()},cheeks=(x,y,f='#e98a7a88')=>{O(-x,y,.13,.09,f);O(x,y,.13,.09,f)};
+ c.lineCap=c.lineJoin='round';
+ if(k==0){body('#cf5146','#8f2f2a');clip(()=>{O(0,-.95,.85,.62,'#352a2c');Ln(.07,'#8f2f2a',0,-.35,0,1);for(const[x,y]of[[-.5,.05],[.5,.05],[-.38,.58],[.38,.58]])O(x,y,.17,.17,'#352a2c')});eyes(.3,-.56,.14,'#fff');O(-.27,-.54,.07,.08,'#2a1f1f');O(.33,-.54,.07,.08,'#2a1f1f')}
+ if(k==1){body('#eebf4f','#a87a22');clip(()=>{for(const y of[.2,.62])Ln(.2,'#4a372c',-1,y,1,y)});O(-.62,-.72,.32,.2,'#ffffffcc',.7);O(.62,-.72,.32,.2,'#ffffffcc',-.7);eyes(.32,-.28,.12);smile(-.08);cheeks(.6,-.08)}
+ if(k==2){for(const q of[-1,1]){O(q*.66,-.72,.4,.4,'#7d7b83');O(q*.66,-.7,.26,.26,'#e3b3b0')}body('#a6a4ad','#74727b');O(0,.38,.5,.4,'#d9d7dc');eyes(.34,-.1,.12);O(0,.2,.11,.09,'#d98583');smile(.32);for(const q of[-1,1]){Ln(.03,'#5d5b63',q*.35,.3,q*.8,.2);Ln(.03,'#5d5b63',q*.35,.38,q*.8,.42)}}
+ if(k==3){P('#3d617f',-.12,-.88,0,-1.14,.14,-.88);body('#e9ce6c','#5b7d99');clip(()=>{O(0,-.72,1.05,.62,'#5f8fb5');O(-.42,-.14,.4,.32,'#fff');O(.42,-.14,.4,.32,'#fff');Ln(.1,'#2f475c',-1,-.16,1,-.16);O(-1,.5,.38,.6,'#5f8fb5',.3);O(1,.5,.38,.6,'#5f8fb5',-.3)});eyes(.36,-.16,.11);P('#4a3a30',-.13,-.02,.13,-.02,0,.24)}
+ if(k==4){for(const q of[-1,1]){O(q*.48,-.78,.33,.33,'#55824a');O(q*.48,-.78,.27,.27,'#7fae68')}body('#7fae68','#55824a');O(0,.5,.62,.38,'#cfe0a6');for(const q of[-1,1]){O(q*.48,-.8,.17,.19,'#fff');O(q*.48,-.78,.1,.12,'#2a1f1f')}c.strokeStyle='#33512c';c.lineWidth=.06;c.beginPath();c.arc(0,-.12,.5,.35,Math.PI-.35);c.stroke();O(-.1,-.2,.035,.03,'#33512c');O(.1,-.2,.035,.03,'#33512c');cheeks(.66,0,'#e9a07a88')}
+ if(k==5){for(let i=0;i<22;i++){const a=Math.PI*.98+i*(Math.PI*1.04)/21;P('#5f4636',Math.cos(a-.12)*.86,Math.sin(a-.12)*.86,Math.cos(a)*1.13,Math.sin(a)*1.13,Math.cos(a+.12)*.86,Math.sin(a+.12)*.86)}body('#7a5b45','#5f4636');for(let i=0;i<9;i++)Ln(.05,'#a98a6c',-.72+i*.18,-.5-(i%2)*.14,-.72+i*.18+(i-4)*.02,-.72-(i%2)*.14);clip(()=>O(0,.42,.8,.72,'#ecd3b0'));eyes(.33,.12,.11);O(0,.36,.13,.11,'#33262a');smile(.5);cheeks(.55,.38)}
+ if(k==6){for(const q of[-1,1]){O(q*.36,-1,.2,.44,'#b9a491',q*.14);O(q*.36,-.98,.11,.32,'#e8b9b0',q*.14)}body('#d8c7b4','#ab9682');O(0,.38,.5,.38,'#f6eee3');eyes(.38,-.08,.12);P('#d07f78',-.1,.16,.1,.16,0,.28);smile(.32,.16);cheeks(.64,.18);O(0,.5,.1,.09,'#fff')}
+ if(k==7){for(const q of[-1,1]){P('#a65328',q*.88,-1.12,q*.2,-.86,q*.94,-.3);P('#4a2f28',q*.82,-1,q*.42,-.82,q*.86,-.5)}body('#d9824a','#a65328');clip(()=>{for(const q of[-1,1])O(q*.62,.5,.55,.5,'#f8eadb',q*.4);O(0,.72,.4,.4,'#f8eadb')});eyes(.4,-.06,.11);O(0,.32,.14,.11,'#33262a');smile(.46)}
+ if(k==8){for(const q of[-1,1]){O(q*.64,-.74,.26,.26,'#3b3739');O(q*.64,-.74,.14,.14,'#e8e2da')}body('#efe9e0','#5b5759');clip(()=>{for(const q of[-1,1]){c.save();c.translate(q*.44,-.1);c.rotate(q*.2);O(0,0,.25,.95,'#3b3739');c.restore();O(q*.98,.25,.24,.8,'#a8a3a2')}});for(const q of[-1,1]){O(q*.42,-.06,.12,.13,'#fff');O(q*.41,-.04,.075,.085,'#2a1f1f')}O(0,.42,.17,.13,'#33262a');smile(.6,.17)}
+ if(k==9){for(const q of[-1,1])P('#5d4964',q*.9,-1.1,q*.14,-.84,q*.95,-.3);body('#8a6f8e','#5d4964');clip(()=>{O(0,.75,.66,.62,'#d6c3cf');for(let i=0;i<9;i++)O(-.36+(i%3)*.36,.5+Math.floor(i/3)*.2,.08,.06,'#8a6f8e')});for(const q of[-1,1]){O(q*.37,-.12,.37,.37,'#f2e6d8');O(q*.35,-.1,.2,.21,'#e0a458');O(q*.35,-.1,.12,.13,'#2a1f1f');O(q*.35-.05,-.16,.045,.045,'#fff')}P('#c98238',-.12,.08,.12,.08,0,.34)}
+ if(k==10){for(const q of[-1,1]){O(q*.66,-.74,.32,.32,'#5b3f2c');O(q*.66,-.72,.18,.18,'#c79a72')}body('#8c6243','#5b3f2c');O(0,.34,.5,.4,'#d9b48c');eyes(.38,-.16,.1);O(0,.16,.17,.125,'#33262a');Ln(.05,'#2a1f1f',0,.28,0,.4);smile(.4,.2);cheeks(.68,.12)}
+ c.fillStyle='#ffffff2e';c.beginPath();c.ellipse(-.42,-.6,.3,.15,-.6,0,TAU);c.fill()}
+const cache={};function sprite(k,r){const q=Math.ceil(r*2.5*sc);const id=k+'/'+Math.ceil(R[k]*2.5*sc);if(!cache[id]){const o=document.createElement('canvas'),z=Math.ceil(R[k]*2.5*sc);o.width=o.height=Math.max(4,z);const c=o.getContext('2d');c.translate(z/2,z/2);c.scale(R[k]*sc,R[k]*sc);animal(c,k);cache[id]=o}return cache[id]}
+function icon(el,k){const c=el.getContext('2d'),s=el.width;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,s,s);c.translate(s/2,s*.54);c.scale(s*.41,s*.41);animal(c,k)}
+$('chain').innerHTML=NAMES.map(n=>`<canvas width="96" height="96" title="${n}"></canvas>`).join('');[...$('chain').children].forEach((e,i)=>icon(e,i));
+function put(c,k,x,y,r,a){const s=r*2.5;c.save();c.translate(x,y);c.rotate(a);c.drawImage(sprite(k,r),-s/2,-s/2,s,s);c.restore()}
+function draw(){const w=Math.round(cv.clientWidth*Math.min(2.5,devicePixelRatio||1));if(w&&w!=cv.width){cv.width=w;cv.height=Math.round(w*HH/W);for(const k in cache)delete cache[k]}
+ sc=cv.width/W;const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(sc,0,0,sc,0,0);
+ const wn=g.warn>.3;c.strokeStyle=wn?'#c2453a':'#7c5a4066';c.lineWidth=wn?4:2.5;c.setLineDash([9,8]);c.beginPath();c.moveTo(0,LINE);c.lineTo(W,LINE);c.stroke();
+ if(!g.over){const x=clampX(g.cur,aim);if(g.wait<=0){c.strokeStyle='#7c5a4055';c.lineWidth=2;c.beginPath();c.moveTo(x,46+R[g.cur]);c.lineTo(x,HH);c.stroke()}c.setLineDash([]);c.globalAlpha=g.wait>0?.45:1;put(c,g.cur,x,46,R[g.cur],0);c.globalAlpha=1}c.setLineDash([]);
+ for(const b of g.b)put(c,b.k,b.x,b.y,rad(b),b.a);
+ for(const f of fx){const p=f.t/f.d;c.globalAlpha=1-p;if(f.s){c.font='600 '+f.z+'px Fredoka,sans-serif';c.textAlign='center';c.lineWidth=5;c.lineJoin='round';c.strokeStyle='#4a3230';c.strokeText(f.s,f.x,f.y-p*34);c.fillStyle='#fff3d6';c.fillText(f.s,f.x,f.y-p*34)}else{c.fillStyle=f.c;c.beginPath();c.arc(f.x+f.vx*f.t,f.y+f.vy*f.t+300*f.t*f.t,f.r*(1-p*.6),0,TAU);c.fill()}c.globalAlpha=1}}
+function ui(){dirty=false;$('score').textContent=g.score.toLocaleString('hr');$('best').textContent=best.toLocaleString('hr');icon($('nx').querySelector('canvas'),g.next);
+ [...$('chain').children].forEach((e,i)=>e.className=i<5||i<=seen?'got':'');$('shake').textContent=`Protresi (${g.shakes})`;$('shake').disabled=!g.shakes||g.over;$('snd').className=snd?'on':'';$('snd').setAttribute('aria-pressed',snd);
+ $('over').hidden=!g.over;if(g.over)$('res').textContent=`${g.score.toLocaleString('hr')} bodova${g.rec?', novi rekord!':'.'} Najveća životinja: ${NAMES[g.top]}.`}
+let ac;function tone(f,f2,d,v=.07){if(!snd)return;try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(a).connect(ac.destination);o.start();o.stop(n+d)}catch{}}
+const COL=['#cf5146','#eebf4f','#a6a4ad','#5f8fb5','#7fae68','#7a5b45','#d8c7b4','#d9824a','#5b5759','#8a6f8e','#8c6243'];
+const START='Pomakni i klikni da ispustiš životinju. Dvije iste se spoje.';let msg=START;const say=s=>{$('msg').textContent=msg=s};
+function go(x){aim=x;if(drop(g,x)){tone(320,190,.09);if(msg==START)say('Ne daj im da prijeđu isprekidanu crtu.');dirty=true}}
+const px=e=>{const r=cv.getBoundingClientRect();return(e.clientX-r.left)/r.width*W};
+cv.onpointerdown=e=>{if(e.button)return;held=true;aim=px(e);try{cv.setPointerCapture(e.pointerId)}catch{}};cv.onpointermove=e=>{if(held||e.pointerType=='mouse')aim=px(e)};
+cv.onpointerup=e=>{if(held){held=false;go(px(e))}};cv.onpointercancel=()=>held=false;
+const keys={};addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key=='ArrowLeft'||e.key=='ArrowRight'){keys[e.key]=1;e.preventDefault()}else if((e.key==' '||e.key=='ArrowDown')&&e.target.tagName!='BUTTON'){e.preventDefault();if(!e.repeat)go(aim)}});addEventListener('keyup',e=>keys[e.key]=0);
+function fresh(){g=newGame();fx=[];say(START);dirty=true;ls(pack())}let sure=0;
+$('new').onclick=()=>{fresh();cv.focus({preventScroll:true})};$('re').onclick=()=>{if(g.b.length>4&&!g.over&&Date.now()-sure>4000){sure=Date.now();return say('Pritisni „Nova” još jednom ako želiš prekinuti ovu igru.')}sure=0;fresh()};
+$('shake').onclick=()=>{if(shake(g)){tone(120,60,.3,.1);dirty=true}};$('snd').onclick=()=>{snd=!snd;tone(400,700,.12);dirty=true};
+addEventListener('click',e=>{if(e.detail&&e.target.tagName=='BUTTON')e.target.blur()});
+function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(keys.ArrowLeft)aim-=260*dt;if(keys.ArrowRight)aim+=260*dt;aim=Math.max(15,Math.min(W-15,aim));
+ if(!g.over){acc+=dt;while(acc>=1/60){acc-=1/60;step(g,1/60)}
+  for(const v of g.ev){dirty=true;const m=Math.min(10,v.k);tone(260*Math.pow(1.122,m),390*Math.pow(1.122,m),.16);fx.push({s:'+'+v.pts,x:Math.max(30,Math.min(370,v.x)),y:v.y,z:17+v.k*1.5,t:0,d:.9});
+   if(v.k<=10&&v.k>seen&&v.k>4){seen=v.k;say(`Nova životinja: ${NAMES[v.k]}!`)}else if(v.k>10)say('Dva medvjeda! Otišli su na zimski san i donijeli 126 bodova.');
+   if(!calm)for(let i=0;i<8+v.k;i++){const a=Math.random()*TAU,s=60+Math.random()*110,r=R[m]*.7;fx.push({x:v.x+Math.cos(a)*r,y:v.y+Math.sin(a)*r,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,r:3+Math.random()*3,c:COL[m],t:0,d:.5})}}
+  g.ev.length=0;if(g.score>best){if(best)g.rec=true;best=g.score}
+  if(g.over){dirty=true;tone(300,80,.6,.1);ls(pack())}else if((saveT+=dt)>1){saveT=0;ls(pack())}}
+ for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<f.d);if(dirty)ui();draw();requestAnimationFrame(frame)}
+addEventListener('pagehide',()=>ls(pack()));
+const boot=s=>{if(!s)return;best=s.best||0;seen=s.seen||0;snd=!!s.snd;if(s.g){g=newGame();const{b,...r}=s.g;Object.assign(g,r);for(const[k,x,y,vx,vy,a]of b)Object.assign(add(g,k,x,y,1),{vx,vy,a});if(b.length)say('Nastavi gdje si stao.')}dirty=true};
+const hot=self.claude?.hot;hot?.snapshot?.(()=>({S:pack()}));boot(ls());say(msg);if(hot?.ready)hot.ready(d=>boot(d?.S));else boot(hot?.data?.S);
+requestAnimationFrame(frame);
+}</script></body></html>

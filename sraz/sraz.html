@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Okršaj znanjem</title>
+<meta name="claude:search" content="Hrvatska kviz-igra na ploči za dva do četiri igrača, ljude ili računalo, nadahnuta igrom Sraz iz 1993. Figure kmeta, vojnika i viteza kreću se po poljima u boji, a svaki potez traži točan odgovor na pitanje iz sporta, povijesti, zemljopisa, prirode, glazbe, umjetnosti, znanosti ili općeg znanja. Tamnocrvena srednjovjekovna ploča s više od 3000 pitanja.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze:wght@700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#4a0d24;--deep:#33071a;--pan:#651a37;--ink:#fff3ec;--dim:#f0c4cb;--go:#ffd9a8;--ok:#2f9e5b;--no:#d63a3a}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Grenze,Georgia,serif;font-weight:800;line-height:1.05;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn{min-height:46px;padding:8px 18px;border-radius:10px;background:var(--pan);font-weight:700;box-shadow:inset 0 -3px 0 #0003}
+.btn.main{background:var(--go);color:#3a0b1c}
+.btn:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#scene{display:block;width:100%;height:clamp(230px,42vw,400px);background:#e8735a}
+#start .in{max-width:900px;margin:0 auto;padding:22px 16px 48px}
+#start h1{font-size:clamp(40px,9vw,60px)}
+#start p{max-width:62ch;margin:8px 0 0}
+.pl{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1.1fr);gap:10px;align-items:center;margin-top:10px}
+.pl svg{width:52px;height:52px;display:block}
+.pl input,.pl select,.opt select{width:100%;min-height:46px;font-size:16px;border:2px solid #8d3a58;border-radius:10px;background:var(--deep);padding:6px 10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.opt{display:grid;gap:4px}.opt span{font-size:15px;color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#start h2{font-size:26px;margin-top:24px}
+#info{color:var(--dim);font-size:15px}
+</style>
+<main id="start">
+<svg id="scene" viewBox="0 0 900 380" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Kmet, vojnik i vitez pred utvrdom"></svg>
+<div class="in">
+<h1>Okršaj znanjem</h1>
+<p>Osvoji protivničku zastavu. Svaki korak po ploči vrijedi jedan točan odgovor.</p>
+<h2>Tko igra?</h2>
+<div id="pls"></div>
+<div class="opts">
+<label class="opt"><span>Ploča</span><select id="o-size"><option value="6">6 × 6, kratka partija</option><option value="8" selected>8 × 8</option><option value="10">10 × 10, duga partija</option></select></label>
+<label class="opt"><span>Tempo</span><select id="o-tempo"><option value="b">Brzi: jedna figura po potezu</option><option value="k">Klasični: sve figure</option></select></label>
+<label class="opt"><span>Pitanja</span><select id="o-tez"><option value="1">Lakša</option><option value="0" selected>Miješana</option><option value="2">Teža</option></select></label>
+<label class="opt"><span>Vrijeme za odgovor</span><select id="o-time"><option value="0">Bez ograničenja</option><option value="30" selected>30 sekundi</option><option value="15">15 sekundi</option></select></label>
+</div>
+<div class="row"><button class="btn main" id="b-new" disabled>Započni igru</button><button class="btn" id="b-cont" hidden>Nastavi spremljenu</button><button class="btn" data-rules>Pravila</button></div>
+<p id="info" role="status">Učitavam pitanja…</p>
+</div></main>
+
+<style>
+#game{max-width:1180px;margin:0 auto;padding:10px 12px 28px;display:grid;gap:12px}
+.top{display:flex;align-items:center;gap:8px}.top h1{font-size:25px;flex:1}
+.top .btn{min-height:44px;padding:4px 12px;font-size:15px}
+#chips{display:grid;grid-template-columns:repeat(var(--np),minmax(0,1fr));gap:6px}
+.chip{border-radius:10px;padding:6px 8px;background:var(--deep);border:3px solid transparent;line-height:1.2}
+.chip.on{border-color:var(--go);background:var(--pan)}
+.chip.out{opacity:.45;text-decoration:line-through}
+.chip b{display:flex;gap:6px;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.chip b i{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+.chip small{font-size:13px;color:var(--dim)}
+.frame{background:#d9d4d6;padding:clamp(5px,1.4vw,12px);border-radius:12px;box-shadow:inset 0 3px 0 #fff,inset 0 -5px 0 #a79fa4,0 8px 0 var(--deep);width:100%;max-width:min(100%,calc(100vh - 150px));min-width:min(100%,340px);margin:0 auto}
+#board{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);aspect-ratio:1;background:#4b4348;gap:2px}
+.t{padding:0;border-radius:3px;position:relative;box-shadow:inset 0 2px 0 #fff5,inset 0 -3px 0 #0003;display:grid;place-items:center}
+.t svg{width:62%;opacity:.6;pointer-events:none}
+.t.go{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #0008;animation:pu 1.2s infinite alternate}
+.t.go svg{opacity:1}
+.t.hit{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px #c00}
+@keyframes pu{to{filter:brightness(1.18)}}
+.u,.f{position:absolute;left:0;top:0;width:calc(100%/var(--n));height:calc(100%/var(--n));pointer-events:none;transition:transform .32s cubic-bezier(.3,1.3,.6,1),opacity .3s}
+.u svg,.f svg{position:absolute;inset:4%;width:92%;height:92%;overflow:visible}
+.u.can::after{content:"";position:absolute;inset:3%;border-radius:50%;border:2px dashed #fff}
+.u.sel svg{animation:hop .5s infinite alternate}
+@keyframes hop{to{transform:translateY(-7%)}}
+#side{display:grid;gap:12px;align-content:start}
+#msg{background:var(--pan);border-radius:12px;padding:12px 14px;min-height:76px}
+#msg p{margin:0}#msg .row{margin-top:8px}
+#key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:14px;font-weight:700}
+#key span{display:flex;align-items:center;gap:6px;overflow:hidden}
+#key i{flex:none;width:24px;height:24px;border-radius:4px;display:grid;place-items:center}#key svg{width:17px}
+#log{margin:0;padding:0;list-style:none;font-size:15px;color:var(--dim);display:grid;gap:3px}
+@media(min-width:900px){#game{grid-template-columns:minmax(0,1fr) 330px}.top,#chips{grid-column:1/-1}}
+</style>
+<main id="game" hidden>
+<div class="top"><h1>Okršaj znanjem</h1><button class="btn" id="b-snd">Zvuk: da</button><button class="btn" data-rules>Pravila</button><button class="btn" id="b-exit">Izlaz</button></div>
+<div id="chips"></div>
+<div class="frame"><div id="board"></div></div>
+<div id="side"><div id="msg"><p id="mt" role="status"></p><div class="row"><button class="btn main" id="b-end">Završi potez</button></div></div>
+<div id="key"></div><ul id="log"></ul></div>
+</main>
+
+<style>
+dialog{border:0;padding:0;color:var(--ink);background:var(--bg);border-radius:16px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 0 0 4px #d9d4d6}
+dialog::backdrop{background:#1d0410c9}
+.dh{display:flex;align-items:center;gap:10px;padding:12px 16px;color:#1c0610;font-weight:800;font-size:18px}
+.dh svg{width:30px;flex:none}.dh span:last-child{margin-left:auto;font-size:15px;text-align:right}
+#bar{height:7px;background:var(--deep)}#bar i{display:block;height:100%;background:var(--go);width:100%}
+.db{padding:16px}
+#qt{font-size:clamp(20px,5vw,25px);line-height:1.22;margin:0 0 14px;font-weight:700;overflow-wrap:anywhere}
+#ans{display:grid;gap:9px}
+#ans button{display:flex;gap:12px;align-items:center;text-align:left;min-height:52px;padding:8px 14px;border-radius:10px;background:#fff3ec;color:#33071a;font-weight:700;font-size:18px;line-height:1.2}
+#ans button::before{content:attr(data-l);flex:none;width:28px;height:28px;border-radius:50%;background:#33071a;color:#fff;display:grid;place-items:center;font-size:15px}
+#ans button.ok{background:var(--ok);color:#fff}#ans button.no{background:var(--no);color:#fff}#ans button.off{visibility:hidden}
+#ans button.pick{box-shadow:0 0 0 4px var(--go)}
+#qf{margin-top:14px;min-height:46px}#qr{flex:1;font-weight:700}
+.rules{padding:20px}.rules h2{font-size:30px}.rules h3{font-size:21px;margin:16px 0 4px}.rules p{margin:0 0 6px}
+.rk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:10px 0}.rk svg{width:72px}
+.win{text-align:center;padding:22px 18px}.win>svg{width:130px}.win h2{font-size:38px}
+.st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;text-align:left;margin:16px 0}
+.st div{grid-column:1/-1;height:12px;background:var(--deep);border-radius:6px;overflow:hidden;margin-bottom:8px}.st i{display:block;height:100%;background:var(--go)}
+</style>
+<dialog id="dq"><div class="dh" id="dh"></div><div id="bar"><i></i></div><div class="db"><p id="qt"></p><div id="ans"></div><div class="row" id="qf"><button class="btn" id="j50">Pola-pola</button><button class="btn" id="jnew">Drugo pitanje</button><span id="qr" role="status"></span><button class="btn main" id="qn">Dalje</button></div></div></dialog>
+<dialog id="dr"><div class="rules"><h2>Pravila</h2>
+<p>Cilj je osvojiti zastave svih protivnika. Zastave stoje u kutovima ploče.</p>
+<h3>Kretanje</h3><p>Odaberi figuru pa susjedno polje, i ukoso. Boja polja određuje područje pitanja, a polje sa zvijezdom donosi bilo koje. Točan odgovor pomiče figuru; netočan je ostavlja na mjestu i završava njezin potez.</p>
+<h3>Činovi</h3><div class="rk" id="rk"></div><p>Svaki točan odgovor nosi bod. Kad figura skupi dovoljno bodova (3 u brzom, 5 u klasičnom tempu), napreduje u viši čin.</p>
+<h3>Napad</h3><p>Za napad na figuru ili zastavu trebaju dva točna odgovora zaredom. Poraženi gubi čin i odstupa, a kmet ispada iz igre. Ako napadač pogriješi, on gubi čin, a kmet svoje bodove.</p>
+<h3>Pomoć</h3><p>Svaki igrač ima dvaput „Pola-pola” i dvaput „Drugo pitanje” po partiji.</p>
+<h3>Kraj</h3><p>Igrač bez zastave ili bez figura ispada. Pobjeđuje posljednji preostali.</p>
+<p style="color:var(--dim);font-size:15px;margin-top:14px">Nadahnuto igrom Sraz tvrtke 32 bita iz 1993. Grafika, kod i pitanja napisani su iznova; igra nije povezana s izvornim autorima.</p>
+<button class="btn main" id="r-x">Zatvori</button></div></dialog>
+<dialog id="dw"><div class="win" id="win"></div></dialog>
+
+<script src="sraz.js"></script>
+</body></html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Pogodi račun</title>
+<meta name="claude:search" content="Misaona igra s brojkama na hrvatskom: igrač u šest pokušaja pogađa skriveni račun, a boje pokazuju koji su znakovi točni. Svaka partija ima novi nasumični račun, s dužinom od 6, 8 ili 10 znakova. Izgleda kao list matematičke bilježnice na kvadratiće. Number equation guessing puzzle, similar to Nerdle or Wordle with maths.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Patrick+Hand&display=swap">
+<style>
+:root{color-scheme:light dark;--desk:light-dark(#2f55d4,#14235c);--on:#fff;--paper:light-dark(#fff,#1d2440);--grid:light-dark(#c9d9f6,#303c68);--ink:light-dark(#1b2a5e,#eef2ff);--soft:light-dark(#4c5a87,#b4bfe6);--ok:light-dark(#1f8a4c,#2f9e5c);--mid:light-dark(#ffc02e,#f0b02a);--no:light-dark(#8089a3,#4d5676);--red:light-dark(#d8322b,#ff8a80);--key:light-dark(#e6edfc,#33406f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:600 16px/1.4 Nunito,"Segoe UI",sans-serif;overflow-x:clip}
+button{font:inherit;font-weight:800;border:0;border-radius:8px;min-height:44px;padding:4px 14px;cursor:pointer;color:var(--ink);background:var(--key);touch-action:manipulation}
+button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1,h2,p{margin:0}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{min-height:100%;max-width:640px;margin:auto;padding:12px 12px 16px;display:grid;grid-template-rows:auto 1fr;gap:10px}
+header{color:var(--on);display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+h1{font:400 clamp(32px,7vw,44px)/1 "Patrick Hand","Comic Sans MS",cursive;margin-right:auto}
+#len{display:flex;gap:6px}#len button{background:#ffffff26;color:#fff}#len .on{background:#fff;color:#1b2a5e}
+.sheet{--c:min((100vw - 56px)/var(--n),(100dvh - 400px)/6,58px);--s:max(var(--c),30px);background-color:var(--paper);border-radius:6px;box-shadow:0 8px 0 #0003;padding:14px 10px 16px;display:grid;gap:12px;align-content:space-between;justify-items:center;position:relative}
+#rows{display:grid;grid-template-columns:repeat(var(--n),var(--s));grid-auto-rows:var(--s);background:linear-gradient(var(--grid) 1.5px,#0000 1.5px) 0 0/var(--s) var(--s),linear-gradient(90deg,var(--grid) 1.5px,#0000 1.5px) 0 0/var(--s) var(--s);box-shadow:inset -1.5px -1.5px 0 var(--grid)}
+#rows b{display:grid;place-items:center;font:400 calc(var(--s)*.78)/1 "Patrick Hand","Comic Sans MS",cursive;margin:2.5px 1px 1px 2.5px;border-radius:4px;border:0;padding:0;min-height:0;background:none;color:var(--ink)}
+#rows .now{background:light-dark(#edf3ff,#29345c);cursor:pointer}#rows .cur{box-shadow:inset 0 0 0 2.5px var(--red)}
+.ok{background:var(--ok)!important;color:#fff!important}.mid{background:var(--mid)!important;color:#2d2000!important}.no{background:var(--no)!important;color:#fff!important}
+#rows .new{animation:open .32s calc(var(--i)*70ms) backwards}@keyframes open{from{transform:scaleY(0)}}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-7px)}60%{transform:translateX(6px)}}
+#msg{min-height:44px;display:grid;place-items:center;text-align:center;text-wrap:balance;color:var(--soft)}#msg.bad{color:var(--red)}
+#keys{width:min(520px,100%);display:grid;gap:6px}#keys div{display:flex;gap:5px}#keys button{flex:1;padding:0;font-size:21px;min-height:48px}#keys .w{flex:2.2;font-size:16px}#keys #enter{background:var(--red);color:light-dark(#fff,#3a0805)}
+#end{width:min(520px,100%);display:grid;gap:10px;text-align:center;justify-items:center}#end h2{font:400 34px/1 "Patrick Hand",cursive}#sol{font:400 30px/1.1 "Patrick Hand",cursive}
+#dist{width:min(340px,100%);display:grid;gap:3px;font-size:14px}#dist div{display:grid;grid-template-columns:16px 1fr;gap:8px;text-align:left}#dist i{font-style:normal;background:var(--key);border-radius:3px;padding:0 7px;text-align:right;min-width:24px;font-weight:800}#dist .me{background:var(--ok);color:#fff}
+#new{background:var(--red);color:light-dark(#fff,#3a0805);min-width:200px}
+</style>
+<main>
+<header><h1>Pogodi račun</h1><div id="len" role="group" aria-label="Broj znakova"><button data-n="6">6 znakova</button><button data-n="8">8</button><button data-n="10">10</button></div></header>
+<section class="sheet" id="sheet">
+<div id="rows" role="grid" aria-label="Pokušaji"></div>
+<div id="msg" role="status"></div>
+<div id="keys"></div>
+<div id="end" hidden><h2 id="verdict"></h2><div id="sol"></div><p id="stat"></p><div id="dist"></div><button id="new">Novi račun</button></div>
+</section></main>
+<script>
+/*LOGIC*/
+const TRIES=6;
+// točan izračun razlomcima; vraća [brojnik, nazivnik] ili null
+function calc(s){const n=s.split(/[+\-*\/]/).map(Number),o=s.match(/[+\-*\/]/g)||[];let t=[[n[0],1]],sg=[1];
+ for(let i=0;i<o.length;i++){const v=n[i+1],l=t[t.length-1];if(o[i]=='*')l[0]*=v;else if(o[i]=='/'){if(!v)return null;l[1]*=v}else{t.push([v,1]);sg.push(o[i]=='+'?1:-1)}}
+ let a=0,b=1;t.forEach(([p,q],i)=>{a=a*q+sg[i]*p*b;b*=q});return[a,b]}
+const pretty=s=>s.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+// null ako je pokušaj ispravan račun, inače poruka
+function check(s){if(s.includes(' '))return'Popuni sva polja.';const p=s.split('=');if(p.length!=2)return p.length<2?'Nedostaje znak =.':'Znak = smije biti samo jednom.';
+ if(!/^\d+$/.test(p[1]))return'Desno od znaka = mora biti samo broj.';if(!/^\d+([+\-*\/]\d+)+$/.test(p[0]))return'Lijevo od znaka = mora biti ispravan račun.';
+ if(/(^|\D)0\d/.test(s))return'Broj ne smije počinjati nulom.';const v=calc(p[0]);if(!v)return'S nulom se ne dijeli.';
+ if(v[0]!=+p[1]*v[1]){const x=v[0]/v[1];return`Ne slaže se: lijevo je ${x.toLocaleString('hr',{maximumFractionDigits:2})}, a desno ${(+p[1]).toLocaleString('hr')}.`}return null}
+function score(g,a){const r=Array(a.length).fill('no'),c={};[...a].forEach((x,i)=>{if(g[i]==x)r[i]='ok';else c[x]=(c[x]||0)+1});[...g].forEach((x,i)=>{if(r[i]!='ok'&&c[x]){c[x]--;r[i]='mid'}});return r}
+// isti račun s drugim redoslijedom (12+3 i 3+12) vrijedi kao pogodak
+const norm=s=>{const[l,r]=s.split('=');return(l[0]=='-'?l:'+'+l).match(/[+\-][^+\-]+/g).map(t=>t[0]+('*'+t.slice(1)).match(/[*\/]\d+/g).sort().join('')).sort().join('')+'='+r};
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function make(len,skip=[]){const sets={6:['+','-','*','/'],8:['+','-','*','/','++','+-','-+','--','*+','+*','*-','-*','/+','+/','/-','-/','**','*/'],10:['++','+-','-+','--','*+','+*','*-','-*','/+','+/','/-','-/','**','*/','/*','*+-','+*-','+-*','/+*','*+/','++*']};
+ for(;;){const o=sets[len][rint(0,sets[len].length-1)];
+  for(let k=0;k<4000;k++){let s='';for(let i=0;i<=o.length;i++){const md=(o[i-1]&&'*/'.includes(o[i-1]))||(o[i]&&'*/'.includes(o[i])),d=Math.random();
+    const n=d<.4?rint(md?2:1,9):d<.9||len==6?rint(10,99):rint(100,999);s+=(i?o[i-1]:'')+n}
+   if(s.length>len-2)continue;const v=calc(s);if(!v||v[0]<0||v[0]%v[1])continue;
+   if(s.split(/[+\-]/).some(t=>{const q=calc(t);return q[0]%q[1]}))continue;
+   s+='='+v[0]/v[1];if(s.length!=len||v[0]==0&&Math.random()<.9||skip.includes(s))continue;return s}}}
+/*END*/
+</script>
+<script>{
+const $=i=>document.getElementById(i),KEY='racun-1';let S;
+const ls=v=>{try{if(v)localStorage.setItem(KEY,JSON.stringify(v));else return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
+const blank=()=>({len:8,games:{},stats:{},seen:[]});
+const game=()=>S.games[S.len],fresh=()=>{const a=make(S.len,S.seen);S.seen=[a,...S.seen].slice(0,60);S.games[S.len]={a,tries:[],row:' '.repeat(S.len),cur:0,over:null}};
+const GL={'*':'×','/':'÷','-':'−'},gl=x=>GL[x]||x;
+$('keys').innerHTML=['1234567890','+-*/='].map((r,i)=>'<div>'+[...r].map(k=>`<button data-k="${k}" ${{'+':'aria-label="plus"','-':'aria-label="minus"','*':'aria-label="puta"','/':'aria-label="podijeljeno"','=':'aria-label="jednako"'}[k]||''}>${gl(k)}</button>`).join('')+'</div>').join('')+'<div><button class="w" id="del">Obriši</button><button class="w" id="enter">Potvrdi</button></div>';
+const START='Upiši bilo koji točan račun, na primjer ';
+const EX={6:'7+8=15',8:'12+34=46',10:'9*8+15=87'};
+let anim=-1;
+function draw(msg,bad){const g=game(),n=S.len;$('sheet').style.setProperty('--n',n);let h='';const best={};
+ for(let r=0;r<TRIES;r++){const t=g.tries[r],sc=t&&score(t,g.a),now=r==g.tries.length&&!g.over;
+  for(let i=0;i<n;i++){const x=t?t[i]:now?g.row[i]:' ';if(t&&(!best[x]||sc[i]=='ok'||sc[i]=='mid'&&best[x]=='no'))best[x]=sc[i];
+   const lab=t?`${x}, ${{ok:'točno mjesto',mid:'krivo mjesto',no:'nema ga'}[sc[i]]}`:x.trim()||'prazno';
+   h+=`<b role="gridcell" aria-label="${lab}" style="--i:${i}" class="${t?sc[i]+(anim==r?' new':''):now?'now'+(i==g.cur?' cur':''):''}" ${now?`data-i="${i}"`:''}>${gl(x)}</b>`}}
+ $('rows').innerHTML=h;anim=-1;
+ for(const b of $('keys').querySelectorAll('[data-k]'))b.className=best[b.dataset.k]||'';
+ for(const b of $('len').children){const on=+b.dataset.n==n;b.className=on?'on':'';b.setAttribute('aria-pressed',on)}
+ $('keys').hidden=!!g.over;$('end').hidden=!g.over;$('msg').hidden=!!g.over;
+ $('msg').className=bad?'bad':'';$('msg').textContent=msg||(g.tries.length?`Zeleno je na pravom mjestu, žuto je na krivom, sivog nema. Još ${TRIES-g.tries.length==1?'jedan pokušaj':TRIES-g.tries.length+(TRIES-g.tries.length<5?' pokušaja':' pokušaja')}.`:START+pretty(EX[n])+'.');
+ if(g.over){const s=S.stats[n];$('verdict').textContent=g.over=='win'?['Iz prve!','Sjajno!','Odlično!','Točno!','Točno!','U zadnji čas!'][g.tries.length-1]:'Nije uspjelo';
+  $('sol').textContent=(g.over=='win'?'':'Rješenje: ')+pretty(g.a);$('stat').textContent=`Odigrano ${s.played}, riješeno ${Math.round(s.won/s.played*100)} %, niz ${s.streak}, najdulji ${s.best}`;
+  const m=Math.max(1,...s.d);$('dist').innerHTML=s.d.map((v,i)=>`<div>${i+1}<i class="${g.over=='win'&&i==g.tries.length-1?'me':''}" style="width:${v/m*100}%">${v}</i></div>`).join('')}
+ ls(S)}
+function put(k){const g=game();if(g.over)return;g.row=g.row.slice(0,g.cur)+k+g.row.slice(g.cur+1);g.cur=Math.min(S.len-1,g.cur+1);draw()}
+function del(){const g=game();if(g.over)return;if(g.row[g.cur]==' '&&g.cur)g.cur--;g.row=g.row.slice(0,g.cur)+' '+g.row.slice(g.cur+1);draw()}
+function enter(){const g=game();if(g.over)return next();const e=check(g.row)||(g.tries.includes(g.row)?'To si već probao.':null);
+ if(e){draw(e,true);const s=$('rows');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');return}
+ let t=g.row;if(t!=g.a&&norm(t)==norm(g.a))t=g.a;g.tries.push(t);anim=g.tries.length-1;g.row=' '.repeat(S.len);g.cur=0;
+ if(t==g.a)g.over='win';else if(g.tries.length==TRIES)g.over='lose';
+ if(g.over){const s=S.stats[S.len]??={played:0,won:0,streak:0,best:0,d:[0,0,0,0,0,0]};s.played++;if(g.over=='win'){s.won++;s.streak++;s.best=Math.max(s.best,s.streak);s.d[g.tries.length-1]++}else s.streak=0}
+ draw();if(g.over)$('new').focus({preventScroll:true})}
+function next(){fresh();document.activeElement?.blur();draw()}
+$('keys').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k)put(b.dataset.k);else if(b.id=='del')del();else enter()};
+$('rows').onclick=e=>{const b=e.target.closest('[data-i]');if(b){game().cur=+b.dataset.i;draw()}};
+$('new').onclick=next;
+$('len').onclick=e=>{const b=e.target.closest('button');if(b){S.len=+b.dataset.n;if(!game())fresh();draw()}};
+// klik mišem ne zadržava fokus, da Enter uvijek potvrđuje pokušaj
+addEventListener('click',e=>{if(e.detail&&e.target.closest?.('#keys,header'))document.activeElement?.blur()});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||!S)return;const k={x:'*',X:'*','×':'*',':':'/','÷':'/'}[e.key]||e.key,g=game();
+ if(/^[0-9+\-*\/=]$/.test(k)){e.preventDefault();put(k)}else if(k=='Backspace'||k=='Delete'){e.preventDefault();del()}
+ else if(k=='Enter'){if(e.target.closest?.('#len,#del,#new'))return;e.preventDefault();enter()}
+ else if(!g.over&&(k=='ArrowLeft'||k=='ArrowRight')){g.cur=Math.max(0,Math.min(S.len-1,g.cur+(k=='ArrowLeft'?-1:1)));draw()}});
+const boot=d=>{S={...blank(),...(d?.S||ls()||{})};if(!game())fresh();draw()};
+const hot=self.claude?.hot;hot?.snapshot?.(()=>S?{S}:{});boot();if(hot?.ready)hot.ready(d=>{if(d?.S)boot(d)});else if(hot?.data?.S)boot(hot.data);
+}</script></body></html>

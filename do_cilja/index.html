@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Do cilja</title>
+<meta name="claude:search" content="Misaona igra s brojkama na hrvatskom: igrač zbraja, oduzima, množi i dijeli zadane brojeve dok ne dobije ciljni broj. Zadaci su nasumični, u tri težine, sa savjetima i vraćanjem koraka. Prikazuje planinara koji se penje prema zastavi s ciljnim brojem, u mirnim bojama. Number target puzzle, similar to the Countdown numbers round or Digits.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#3f5f58,#14211f);--sky:light-dark(#dde7e4,#22343c);--sky2:light-dark(#f1e2cf,#4a4a55);--h1:light-dark(#aebfbd,#34474e);--h2:light-dark(#839f99,#2a3f42);--h3:light-dark(#5f8178,#213532);--trail:light-dark(#ecdcbb,#a08f6c);--stone:light-dark(#f3ecdd,#33474a);--ink:light-dark(#24352f,#f0eee4);--edge:light-dark(#c9bea4,#1d2c2e);--on:#f3f5ef;--soft:light-dark(#d2dfd8,#a9bdb8);--acc:light-dark(#e3a65a,#d99a4e);--aink:#2c1c08;--flag:light-dark(#a94f42,#b85c4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:500 16px/1.4 Rubik,"Segoe UI",sans-serif;overflow-x:clip}
+button{font:inherit;border:0;border-radius:10px;min-height:44px;padding:4px 12px;cursor:pointer;color:var(--on);background:#ffffff1f;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,p,ol{margin:0}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{max-width:600px;margin:auto;padding:12px 14px 22px;display:grid;gap:12px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}h1{font-size:clamp(30px,7vw,40px);line-height:1.05;font-weight:700;margin-right:auto}
+#lev{display:flex;gap:6px}#lev .on{background:var(--stone);color:var(--ink)}
+#scene{display:block;width:100%;height:auto;aspect-ratio:600/260;border-radius:16px;background:linear-gradient(var(--sky),var(--sky2))}
+#hiker{transition:transform .7s ease-in-out}
+</style>
+<main>
+<header><h1>Do cilja</h1><div id="lev" role="group" aria-label="Težina"><button data-l="0">Lako</button><button data-l="1">Srednje</button><button data-l="2">Teško</button></div></header>
+<svg id="scene" viewBox="0 0 600 260" preserveAspectRatio="xMidYMax slice" role="img" aria-labelledby="tt"><title id="tt">Cilj</title>
+<circle cx="120" cy="62" r="26" fill="#fff" opacity=".55"/>
+<path fill="var(--h1)" d="M-200 170C-120 120-60 150 0 128S90 92 150 124 260 150 330 118 500 70 580 116 720 130 800 120V260H-200Z"/>
+<path fill="var(--h2)" d="M-200 210C-60 190 40 176 130 186 230 196 300 150 352 118 380 100 396 92 412 94 440 98 470 140 520 166 600 200 700 190 800 200V260H-200Z"/>
+<path fill="#0000001c" d="M412 94C440 98 470 140 520 166 600 200 700 190 800 200V260H470C440 200 440 150 412 94Z"/>
+<path id="trail" fill="none" stroke="var(--trail)" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 11" d="M40 238C120 226 190 232 250 216S270 186 320 184 400 180 398 158 360 142 380 124 404 108 410 96"/>
+<path fill="var(--h3)" d="M-200 246C-80 226 0 244 90 246 220 250 330 226 460 238 600 250 700 236 800 240V260H-200Z"/>
+<g fill="var(--h3)"><path d="M548 238l-15-0 9-16-6 0 12-24 12 24-6 0 9 16zM578 242l-13 0 8-14-5 0 10-20 10 20-5 0 8 14zM12 246l-13 0 8-14-5 0 10-20 10 20-5 0 8 14z"/></g>
+<path d="M412 98V18" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+<path fill="var(--flag)" d="M414 18C450 8 490 28 540 17L528 44 540 71C490 82 450 62 414 72Z"/>
+<text id="target" x="472" y="58" text-anchor="middle" font-size="42" font-weight="700" fill="#fff"></text>
+<g id="hiker"><ellipse cx="0" cy="1" rx="9" ry="2.6" fill="#0003"/><path d="M-3-11L-5 0M3-11L5 0" stroke="#33312d" stroke-width="3.6" stroke-linecap="round"/><rect x="-10" y="-25" width="7" height="13" rx="3" fill="#8a5a3a"/><rect x="-5.5" y="-26" width="11" height="16" rx="4.5" fill="var(--acc)"/><path d="M4-21L10-15M10-20V1" stroke="#33312d" stroke-width="2" stroke-linecap="round"/><circle cx="0" cy="-31" r="5.4" fill="#eec39c"/><path d="M-7-32.500C-6-39 6-39 7-32.500Z" fill="var(--flag)"/></g>
+</svg>
+<style>
+#msg{min-height:46px;display:grid;place-items:center;text-align:center;text-wrap:balance;color:var(--soft)}#msg.bad{color:#ffd9a6}
+#nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#nums.four{grid-template-columns:1fr 1fr}
+#nums button{min-height:clamp(58px,9dvh,78px);font-size:32px;font-weight:700;color:var(--ink);background:var(--stone);border-radius:18px 15px 20px 14px;box-shadow:0 5px 0 var(--edge)}
+#nums button:nth-child(even){border-radius:14px 20px 15px 19px}#nums .sel{background:var(--acc);color:var(--aink);transform:translateY(3px);box-shadow:0 2px 0 var(--edge)}
+#nums .new{animation:pop .3s}@keyframes pop{from{transform:scale(.7)}}#nums .gone{visibility:hidden}
+#ops{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#ops button{font-size:30px;line-height:1;min-height:56px;font-weight:700}#ops .sel{background:var(--acc);color:var(--aink)}
+#act{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#act button{padding:4px;font-size:15px}
+#steps{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center;min-height:32px}#steps li{background:#00000026;border-radius:8px;padding:4px 10px}
+#end{background:var(--stone);color:var(--ink);border-radius:18px;padding:18px;display:grid;gap:10px;justify-items:center;text-align:center}#end h2{font-size:28px;line-height:1.1}#end ol{padding:0;list-style:none;font-size:19px;font-weight:700}#new{background:var(--acc);color:var(--aink);font-weight:700;min-width:210px}
+</style>
+<div id="msg" role="status"></div>
+<div id="play"><div id="nums"></div></div>
+<div id="ops"><button data-o="+" aria-label="plus">+</button><button data-o="-" aria-label="minus">−</button><button data-o="*" aria-label="puta">×</button><button data-o="/" aria-label="podijeljeno">÷</button></div>
+<div id="act"><button id="undo">Vrati</button><button id="again">Ispočetka</button><button id="hint">Savjet</button><button id="give">Rješenje</button></div>
+<ol id="steps" aria-label="Tvoji koraci"></ol>
+<section id="end" hidden><h2 id="verdict"></h2><p id="how"></p><ol id="sol"></ol><p id="stat"></p><button id="new">Novi zadatak</button></section>
+</main>
+<script>
+/*LOGIC*/
+const LEV=[{n:4,small:[1,10],big:[[12,15,20,25],1],t:[15,100],min:3},{n:5,small:[1,10],big:[[25,50,75,100],1],t:[100,500],min:4},{n:6,small:[1,10],big:[[25,50,75,100],2],t:[100,999],min:5}];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pickOne=a=>a[ri(0,a.length-1)];
+// vraća rezultat ili null ako korak nije dopušten (samo pozitivni cijeli brojevi)
+const op=(a,o,b)=>o=='+'?a+b:o=='-'?(a>b?a-b:null):o=='*'?a*b:a%b?null:a/b;
+// koraci koji imaju smisla: bez množenja i dijeljenja s 1 i bez a−b=b
+function moves(a,b){const[x,y]=a>=b?[a,b]:[b,a],r=[[x,'+',y,x+y]];if(x>y&&x-y!=y)r.push([x,'-',y,x-y]);if(y>1){r.push([x,'*',y,x*y]);if(x%y==0&&x/y!=y)r.push([x,'/',y,x/y])}return r}
+// traži put od zadanih brojeva do cilja
+function solve(v,t){if(v.includes(t))return[];if(v.length<2)return null;const bad=new Set;
+ const go=v=>{const key=v.slice().sort((a,b)=>a-b).join();if(bad.has(key))return null;
+  for(let i=0;i<v.length;i++)for(let j=i+1;j<v.length;j++)for(const m of moves(v[i],v[j]))if(m[3]==t)return[m];
+  if(v.length>2)for(let i=0;i<v.length;i++)for(let j=i+1;j<v.length;j++){const rest=v.filter((_,k)=>k!=i&&k!=j);for(const m of moves(v[i],v[j])){const s=go([...rest,m[3]]);if(s)return[m,...s]}}
+  bad.add(key);return null};return go(v)}
+// sve što se može dobiti s najviše k brojeva
+function reach(v,k){const n=v.length,S=Array(1<<n),all=new Set,bits=m=>{let c=0;for(;m;m&=m-1)c++;return c};
+ for(let m=1;m<1<<n;m++){const b=bits(m);if(b>k)continue;const s=S[m]=new Set;if(b==1)s.add(v[Math.log2(m)]);else for(let a=(m-1)&m;a;a=(a-1)&m){const c=m^a;if(a<c)continue;for(const x of S[a])for(const y of S[c])for(const r of moves(x,y))s.add(r[3])}for(const x of s)all.add(x)}return all}
+// izbacuje korake koji ne vode do cilja
+function prune(st){const need=[st[st.length-1][3]],out=[];for(let i=st.length-1;i>=0;i--){const k=need.indexOf(st[i][3]);if(k<0)continue;need.splice(k,1);need.push(st[i][0],st[i][2]);out.unshift(st[i])}return out}
+function make(l){const L=LEV[l];for(;;){const v=[];while(v.length<L.n-L.big[1]){const x=ri(...L.small);if(v.filter(y=>y==x).length<(x==1?1:2))v.push(x)}
+  const bg=L.big[0].slice();for(let i=0;i<L.big[1];i++)v.push(bg.splice(ri(0,bg.length-1),1)[0]);
+  const low=reach(v,L.min-1);
+  for(let k=0;k<60;k++){let w=v.slice(),st=[];while(w.length>1){const i=ri(0,w.length-1);let j=ri(0,w.length-2);if(j>=i)j++;const m=pickOne(moves(w[i],w[j]));w=w.filter((_,q)=>q!=i&&q!=j);w.push(m[3]);st.push(m);if(m[3]>2500)break;
+    if(st.length>=L.min-1&&m[3]>=L.t[0]&&m[3]<=L.t[1]&&!low.has(m[3]))return{v:v.sort((a,b)=>a-b),t:m[3],sol:prune(st)}}}}}
+/*END*/
+</script>
+<script>{
+const $=i=>document.getElementById(i),KEY='cilj-1',SY={'+':'+','-':'−','*':'×','/':'÷'},LN=['lako','srednje','teško'];let S,sel=null,o=null,fresh=-1,sure=false;
+const ls=v=>{try{if(v)localStorage.setItem(KEY,JSON.stringify(v));else return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
+const G=()=>S.g[S.l],cur=()=>{const g=G();return g.hist.length?g.hist[g.hist.length-1].s:g.v};
+const newG=()=>{S.g[S.l]={...make(S.l),hist:[],hints:0,over:null};sel=o=null;sure=false};
+const st=m=>`${m[0]} ${SY[m[1]]} ${m[2]} = ${m[3]}`;
+const trail=$('trail'),TL=trail.getTotalLength();
+const near=()=>{const t=G().t;return cur().filter(x=>x!=null).reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a)};
+function draw(msg,bad){const g=G(),s=cur(),n=near(),d=n-g.t;
+ $('target').textContent=g.t;$('tt').textContent=`Cilj je ${g.t}`;
+ const p=trail.getPointAtLength(TL*(d==0?1:.92*Math.max(0,1-Math.abs(d)/g.t)));$('hiker').style.transform=`translate(${p.x}px,${p.y}px) scale(1.25)`;
+ for(const b of $('lev').children){const on=+b.dataset.l==S.l;b.className=on?'on':'';b.setAttribute('aria-pressed',on)}
+ $('nums').className=s.length==4?'four':'';$('nums').innerHTML=s.map((x,i)=>`<button data-i="${i}" aria-pressed="${sel==i}" class="${x==null?'gone':''}${sel==i?' sel':''}${fresh==i?' new':''}">${x??''}</button>`).join('');fresh=-1;
+ for(const b of $('ops').children){b.disabled=sel==null;b.className=o==b.dataset.o?'sel':''}
+ $('undo').disabled=$('again').disabled=!g.hist.length;$('give').textContent=sure?'Sigurno?':'Rješenje';
+ $('steps').innerHTML=g.hist.map(h=>`<li>${st(h.m)}</li>`).join('');
+ for(const i of['play','ops','act','msg'])$(i).hidden=!!g.over;$('steps').hidden=!!g.over;$('end').hidden=!g.over;
+ $('msg').className=bad?'bad':'';$('msg').textContent=msg||(sel!=null&&o?`${s[sel]} ${SY[o]} … odaberi drugi broj.`:sel!=null?'Odaberi računsku radnju.':!g.hist.length?`Od ovih brojeva računanjem dobij ${g.t}. Svaki smiješ upotrijebiti jednom, a ne moraš sve.`:`Najbliže si s ${n}: ${Math.abs(d)} ${d>0?'previše':'premalo'}.`);
+ if(g.over){const q=S.st[S.l],w=g.over=='win';$('verdict').textContent=w?`${g.t}, na cilju!`:`Do ${g.t} se moglo ovako`;
+  $('how').textContent=w?(g.hints?`Riješeno uz ${g.hints} ${g.hints==1?'savjet':g.hints%10>1&&g.hints%10<5&&(g.hints<10||g.hints>20)?'savjeta':'savjeta'}.`:'Riješeno bez ijednog savjeta.'):'';$('how').hidden=!w;
+  $('sol').innerHTML=(w?prune(g.hist.map(h=>h.m)):g.sol).map(m=>`<li>${st(m)}</li>`).join('');
+  $('stat').textContent=`Na razini „${LN[S.l]}” riješeno ${q.won} od ${q.played}, bez savjeta ${q.pure}, niz ${q.streak}, najdulji ${q.best}.`}
+ ls(S)}
+function done(r){const g=G(),q=S.st[S.l];g.over=r;q.played++;if(r=='win'){q.won++;if(!g.hints)q.pure++;q.streak++;q.best=Math.max(q.best,q.streak)}else q.streak=0;sel=o=null;draw();$('new').focus({preventScroll:true})}
+function tap(i){const g=G(),s=cur();if(g.over||s[i]==null)return;sure=false;
+ if(sel==null){sel=i;return draw()}if(sel==i){sel=o=null;return draw()}if(!o){sel=i;return draw()}
+ const a=s[sel],b=s[i],r=op(a,o,b);
+ if(r==null){const m=o=='-'?`${a} − ${b} nije veće od nule. Probaj obrnuto.`:`${a} nije djeljivo s ${b} bez ostatka.`;o=null;return draw(m,true)}
+ const t=s.slice();t[sel]=null;t[i]=r;g.hist.push({s:t,m:[a,o,b,r]});fresh=i;sel=t.filter(x=>x!=null).length>1?i:null;o=null;
+ if(r==g.t)return done('win');draw(`${st(g.hist[g.hist.length-1].m)}. Do cilja ${Math.abs(r-g.t)} ${r>g.t?'previše':'premalo'}.`)}
+const setO=k=>{if(sel!=null&&!G().over){o=o==k?null:k;sure=false;draw()}};
+const undo=()=>{const g=G();if(!g.over&&g.hist.length){g.hist.pop();sel=o=null;sure=false;draw()}};
+$('nums').onclick=e=>{const b=e.target.closest('button');if(b)tap(+b.dataset.i)};
+$('ops').onclick=e=>{const b=e.target.closest('button');if(b)setO(b.dataset.o)};
+$('undo').onclick=undo;$('again').onclick=()=>{G().hist=[];sel=o=null;sure=false;draw()};
+$('hint').onclick=()=>{const g=G();sel=o=null;sure=false;const s=g.hist.length?solve(cur().filter(x=>x!=null),g.t):g.sol;
+ if(s){g.hints++;draw(`Probaj ${st(s[0])}.`)}else draw('Odavde se više ne može do cilja. Vrati korak unatrag.',true)};
+$('give').onclick=()=>{if(sure)done('lose');else{sure=true;draw('Rješenje prekida niz. Pritisni još jednom ako ga želiš vidjeti.',true)}};
+$('new').onclick=()=>{newG();document.activeElement?.blur();draw()};
+$('lev').onclick=e=>{const b=e.target.closest('button');if(b){S.l=+b.dataset.l;sel=o=null;sure=false;if(!G())newG();draw()}};
+addEventListener('click',e=>{if(e.detail)document.activeElement?.blur()});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||!S)return;const k={x:'*',':':'/'}[e.key]||e.key;
+ if('+-*/'.includes(k)&&k){e.preventDefault();setO(k)}else if(/^[1-6]$/.test(k))tap(+k-1);else if(k=='Backspace'){e.preventDefault();undo()}else if(k=='Escape'){sel=o=null;draw()}else if(k=='Enter'&&G().over&&document.activeElement!=$('new'))$('new').click()});
+const boot=d=>{const z=()=>({played:0,won:0,pure:0,streak:0,best:0});S={l:0,g:[],st:[z(),z(),z()],...(d?.S||ls()||{})};if(!G())newG();draw()};
+const hot=self.claude?.hot;hot?.snapshot?.(()=>S?{S}:{});boot();if(hot?.ready)hot.ready(d=>{if(d?.S)boot(d)});else if(hot?.data?.S)boot(hot.data);
+}</script></body></html>

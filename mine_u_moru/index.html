@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Mine u moru</title>
+<meta name="claude:search" content="Logička igra na hrvatskom: igrač otvara polja mora i prema brojkama zaključuje gdje su mine, a sumnjiva polja označava bovama. Svaka ploča se može riješiti bez pogađanja, u tri težine, sa savjetima i vraćanjem poteza. Mirne plave i pješčane boje. No-guess Minesweeper with a sea theme.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#355468,#111f29);--w1:light-dark(#86afbd,#33566a);--w2:light-dark(#7ba6b5,#2e4f62);--hi:light-dark(#b4d0d8,#4b7389);--lo:light-dark(#547f90,#1f3a4a);--s1:light-dark(#f3ebd8,#22303a);--s2:light-dark(#ede3cc,#1e2b34);--on:#f1f5f4;--soft:light-dark(#cfdee3,#a8bcc6);--card:light-dark(#f3ebd8,#2a3f4c);--ink:light-dark(#22343d,#f1f0e8);--acc:light-dark(#e3a65a,#d99a4e);--aink:#2c1c08;--buoy:light-dark(#b5483f,#c9594c);--n1:light-dark(#27659a,#86bdec);--n2:light-dark(#35733c,#8fcf92);--n3:light-dark(#b0382f,#f29a8d);--n4:light-dark(#574591,#c0b0f2);--n5:light-dark(#86461a,#e9b27c);--n6:light-dark(#1b6f70,#7fd3d0);--n7:light-dark(#33383b,#e6e6e6);--n8:light-dark(#66605a,#b9b9b9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:500 16px/1.4 Rubik,"Segoe UI",sans-serif;overflow-x:clip}
+button{font:inherit;border:0;border-radius:10px;min-height:44px;padding:4px 12px;cursor:pointer;color:var(--on);background:#ffffff1f;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+h1,h2,p{margin:0}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{max-width:660px;margin:auto;padding:12px 12px 22px;display:grid;gap:10px;justify-items:center}
+header{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}h1{font-size:clamp(28px,6.5vw,38px);line-height:1.05;font-weight:700;margin-right:auto}
+.seg{display:flex;gap:6px}.seg .on{background:var(--card);color:var(--ink)}
+.bar{width:100%;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.st{display:flex;align-items:center;gap:7px;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.st svg{width:32px;height:32px;padding:3px;border-radius:50%;background:#dfe9ea}
+#msg{min-height:45px;display:grid;place-items:center;text-align:center;text-wrap:balance;color:var(--soft)}#msg.bad{color:#ffd9a6}
+.scroll{max-width:100%;overflow:auto;border-radius:12px;border:6px solid var(--lo);background:var(--lo)}
+#sea{--c:max(30px,min((100vw - 40px)/var(--n),(100dvh - 262px)/var(--m),46px));display:grid;grid-template-columns:repeat(var(--n),var(--c));width:max-content;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#sea button{width:var(--c);height:var(--c);min-height:0;padding:0;border-radius:0;display:grid;place-items:center;font-size:calc(var(--c)*.6);line-height:1;font-weight:700;background:var(--w1);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo)}
+#sea .alt{background:var(--w2)}#sea button:not(.open):hover{background:var(--hi)}
+#sea .open{background:var(--s1);box-shadow:none;cursor:default}#sea .open.alt{background:var(--s2)}
+#sea svg{width:82%;height:82%;pointer-events:none}#sea .hit{background:var(--buoy)}#sea .bad{background:var(--acc)}
+#sea .why{box-shadow:inset 0 0 0 3px var(--n1)}#sea .tip{box-shadow:inset 0 0 0 4px var(--acc);animation:tip 1s 3}@keyframes tip{50%{background:var(--acc)}}
+#sea button:focus-visible{outline-offset:-3px;position:relative;z-index:1}
+#end{background:var(--card);color:var(--ink);border-radius:16px;padding:14px 18px;display:grid;gap:8px;justify-items:center;text-align:center;width:100%}#end h2{font-size:25px;line-height:1.1}#end .seg{flex-wrap:wrap;justify-content:center}#end button{background:#7f8f9433;color:var(--ink)}#end #new{background:var(--acc);color:var(--aink);font-weight:700}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="buoy" viewBox="0 0 32 32"><path d="M16 2v8" stroke="#2b2b2b" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="4" r="3" fill="#f6c667"/><path d="M12 9h8l4 14H8Z" fill="var(--buoy)"/><path d="M10.900 13h10.200l1.400 5H9.500Z" fill="#fff"/><path d="M4 23h24c-1 5-5 7-12 7S5 28 4 23Z" fill="#3a3f42"/><path d="M4 23h24l-.6 2.200H4.600Z" fill="#6b7478"/></symbol>
+<symbol id="mine" viewBox="0 0 32 32"><g stroke="#20282c" stroke-width="3" stroke-linecap="round"><path d="M16 3v26M3 16h26M6.800 6.800l18.400 18.400M25.200 6.800L6.800 25.200"/></g><circle cx="16" cy="16" r="9.500" fill="#39454b"/><circle cx="16" cy="16" r="9.500" fill="none" stroke="#20282c" stroke-width="1.500"/><circle cx="12.700" cy="12.500" r="2.800" fill="#a9b7bd"/></symbol></svg>
+<main>
+<header><h1>Mine u moru</h1><div class="seg" id="lev" role="group" aria-label="Težina"><button data-l="0">Lako</button><button data-l="1">Srednje</button><button data-l="2">Teško</button></div></header>
+<div class="bar"><span class="st" title="Preostalo mina"><svg><use href="#mine"/></svg><span id="left"></span></span><span class="st" id="time" aria-label="Vrijeme"></span>
+<div class="seg"><button id="mode" aria-pressed="false">Stavljaj bove</button><button id="hint">Savjet</button><button id="re">Nova</button></div></div>
+<div id="msg" role="status"></div>
+<section id="end" hidden><h2 id="verdict"></h2><p id="stat"></p><div class="seg"><button id="new">Nova ploča</button><button id="undo">Vrati potez</button></div></section>
+<div class="scroll"><div id="sea" role="grid" aria-label="Ploča"></div></div>
+</main>
+<script>
+/*LOGIC*/
+const LEV=[{n:9,m:9,k:10},{n:12,m:15,k:29},{n:16,m:20,k:62}];
+const NB=LEV.map(({n,m})=>Array.from({length:n*m},(_,i)=>{const x=i%n,y=(i-x)/n,r=[];for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if((a||b)&&x+a>=0&&x+a<n&&y+b>=0&&y+b<m)r.push((y+b)*n+x+a);return r}));
+const nums=(l,mine)=>NB[l].map(q=>q.reduce((s,j)=>s+mine[j],0));
+// Jedan zaključak iz onoga što igrač vidi. K: 0 nepoznato, 1 otvoreno, 2 sigurno mina. num se čita samo na otvorenim poljima.
+function deduce(l,K,num){const nb=NB[l],C=[];
+ for(let i=0;i<K.length;i++)if(K[i]==1&&num[i]){let k=num[i];const u=[];for(const j of nb[i])if(K[j]==2)k--;else if(!K[j])u.push(j);if(!u.length)continue;
+  if(k==0)return{safe:u,mine:[],why:[i],r:'zero'};if(k==u.length)return{safe:[],mine:u,why:[i],r:'all'};C.push({i,k,u})}
+ const n=LEV[l].n;
+ for(const a of C)for(const b of C){if(a==b||Math.abs(a.i%n-b.i%n)>2||Math.abs((a.i/n|0)-(b.i/n|0))>2)continue;
+  const d=b.u.filter(x=>!a.u.includes(x));if(d.length==b.u.length)continue;const e=a.u.filter(x=>!b.u.includes(x));
+  if(b.k-a.k==d.length&&(d.length||e.length)){if(e.length)return{safe:e,mine:d,why:[a.i,b.i],r:'pair'};if(d.length)return{safe:[],mine:d,why:[a.i,b.i],r:'pair'}}}
+ const U=[];let rem=LEV[l].k;K.forEach((v,i)=>{if(!v)U.push(i);if(v==2)rem--});if(!U.length)return null;
+ if(rem==0)return{safe:U,mine:[],why:[],r:'count'};if(rem==U.length)return{safe:[],mine:U,why:[],r:'count'};
+ if(U.length<=16){const sum=new Map(U.map(x=>[x,0])),on=new Set;let tot=0;
+  const go=(p,left)=>{if(left<0||left>U.length-p)return;for(const c of C){let s=0,f=0;for(const x of c.u)if(on.has(x))s++;else if(U.indexOf(x)>=p)f++;if(s>c.k||s+f<c.k)return}
+   if(p==U.length){tot++;for(const x of on)sum.set(x,sum.get(x)+1);return}on.add(U[p]);go(p+1,left-1);on.delete(U[p]);go(p+1,left)};go(0,rem);
+  const safe=U.filter(x=>sum.get(x)==0),mine=U.filter(x=>sum.get(x)==tot);if(safe.length||mine.length)return{safe,mine,why:C.map(c=>c.i),r:'count'}}
+ return null}
+function flood(l,K,num,i){const q=[i];while(q.length){const c=q.pop();if(K[c]==1)continue;K[c]=1;if(!num[c])for(const j of NB[l][c])if(K[j]!=1)q.push(j)}}
+// slaže ploču koja se od prvog klika može riješiti logikom; kad rješavač zapne, premjesti jednu minu s ruba i proba opet
+function make(l,first){const{n,m,k}=LEV[l],N=n*m,free=new Set([first,...NB[l][first]]),R=a=>a[Math.floor(Math.random()*a.length)];
+ for(;;){const mine=Array(N).fill(0);let c=k;while(c){const i=Math.floor(Math.random()*N);if(!mine[i]&&!free.has(i)){mine[i]=1;c--}}
+  for(let tr=0;tr<60;tr++){const num=nums(l,mine),K=Array(N).fill(0);flood(l,K,num,first);let d;
+   while(d=deduce(l,K,num)){for(const x of d.mine)K[x]=2;for(const x of d.safe)if(K[x]!=1)flood(l,K,num,x)}
+   if(!K.includes(0))return mine;
+   const edge=[],far=[];for(let i=0;i<N;i++)if(!K[i]){const e=NB[l][i].some(j=>K[j]==1);if(mine[i]&&e)edge.push(i);if(!mine[i]&&!e)far.push(i)}
+   const a=edge.length?R(edge):-1;let b=far.length?R(far):-1;if(a<0)break;if(b<0){const o=[];for(let i=0;i<N;i++)if(!mine[i]&&!free.has(i)&&i!=a)o.push(i);b=R(o)}mine[a]=0;mine[b]=1}}}
+/*END*/
+</script>
+<script>{
+const $=i=>document.getElementById(i),KEY='mine-1',LN=['lako','srednje','teško'];let S,num=null,flagMode=false,tip=null,hot1=0,cells=[];
+const ls=v=>{try{if(v)localStorage.setItem(KEY,JSON.stringify(v));else return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
+const L=()=>LEV[S.l],G=()=>S.g[S.l],empty=l=>({mine:null,open:Array(LEV[l].n*LEV[l].m).fill(0),flag:Array(LEV[l].n*LEV[l].m).fill(0),t:0,over:null,hit:-1,help:0});
+const clock=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+function mount(){const{n,m}=L();$('sea').style.setProperty('--n',n);$('sea').style.setProperty('--m',m);$('sea').innerHTML=Array.from({length:n*m},(_,i)=>`<button data-i="${i}" tabindex="${i?-1:0}"></button>`).join('');cells=[...$('sea').children];hot1=0;tip=null;num=G().mine&&nums(S.l,G().mine)}
+const ICON=k=>`<svg aria-hidden="true"><use href="#${k}"/></svg>`;
+function draw(msg,bad){const g=G(),{n,k}=L();
+ cells.forEach((b,i)=>{const alt=(i%n+(i/n|0))%2?' alt':'';let c='',h='',a='zatvoreno';
+  if(g.open[i]){c='open';if(num[i]){h=num[i];a=num[i]}else a='prazno'}else if(g.over=='lose'&&g.mine[i]&&!g.flag[i]){c=i==g.hit?'hit':'';h=ICON('mine');a='mina'}else if(g.flag[i]){h=ICON('buoy');a='bova';if(g.over=='lose'&&!g.mine[i]){c='bad';a='kriva bova'}}
+  if(tip?.why.includes(i))c+=' why';if(tip?.at.includes(i))c+=' tip';c+=alt;
+  if(b.className!=c)b.className=c;const key=h+'';if(b._h!==key){b._h=key;b.innerHTML=h;b.style.color=g.open[i]&&num[i]?`var(--n${num[i]})`:''}b.setAttribute('aria-label',`red ${(i/n|0)+1}, stupac ${i%n+1}: ${a}`)});
+ $('left').textContent=k-g.flag.reduce((a,b)=>a+b,0);$('time').textContent=clock(g.t);
+ for(const b of $('lev').children){const on=+b.dataset.l==S.l;b.className=on?'on':'';b.setAttribute('aria-pressed',on)}
+ $('mode').className=flagMode?'on':'';$('mode').setAttribute('aria-pressed',flagMode);$('hint').disabled=!g.mine||!!g.over;
+ $('msg').hidden=!!g.over;$('end').hidden=!g.over;$('msg').className=bad?'bad':'';
+ $('msg').textContent=msg||(!g.mine?'Klikni bilo gdje, prvo polje je uvijek sigurno.':flagMode?'Klik stavlja ili miče bovu.':'Broj kaže koliko je mina na osam polja oko njega. Desni klik ili dugi pritisak stavlja bovu.');
+ if(g.over){const q=S.st[S.l],w=g.over=='win';$('verdict').textContent=w?`More je sigurno! ${clock(g.t)}`:'Bum! Tu je bila mina.';$('undo').hidden=w;
+  $('stat').textContent=(w?(g.help?'Uz pomoć, pa se ne računa u rekord. ':g.rec?'Novi rekord! ':''):'Vrati potez i nastavi, ili kreni ispočetka. ')+`Na razini „${LN[S.l]}” riješeno ${q.won}${q.best?`, najbrže ${clock(q.best)}`:''}.`}
+ ls(S)}
+function win(){const g=G(),q=S.st[S.l];g.over='win';g.mine.forEach((m,i)=>g.flag[i]=m);q.won++;if(!g.help&&(!q.best||g.t<q.best)){g.rec=!!q.best;q.best=Math.max(1,Math.round(g.t))}}
+function open(i){const g=G();if(g.over||g.flag[i])return;tip=null;
+ if(!g.mine){g.mine=make(S.l,i);num=nums(S.l,g.mine);g.flag.fill(0)}
+ let list=[i];
+ if(g.open[i]){// klik na broj koji ima sve bove otvara ostale susjede
+  const nb=NB[S.l][i];if(!num[i]||nb.filter(j=>g.flag[j]).length!=num[i])return draw();list=nb.filter(j=>!g.flag[j]&&!g.open[j])}
+ const boom=list.find(j=>g.mine[j]);if(boom!=null){g.over='lose';g.hit=boom;return draw()}
+ for(const s of list){const q=[s];while(q.length){const c=q.pop();if(g.open[c])continue;g.open[c]=1;g.flag[c]=0;if(!num[c])for(const j of NB[S.l][c])if(!g.open[j])q.push(j)}}
+ if(g.open.every((o,j)=>o||g.mine[j]))win();draw()}
+function flag(i){const g=G();if(g.over||g.open[i]||!g.mine)return;tip=null;g.flag[i]^=1;draw()}
+const WHY={zero:'Označeni broj već ima sve svoje mine, pa je polje koje treperi sigurno.',all:'Označeni broj ima točno onoliko zatvorenih polja koliko mu mina nedostaje. Polje koje treperi je mina.',
+ pairS:'Usporedi dva označena broja: zajednička polja već pokrivaju sve mine jednoga. Polje koje treperi je sigurno.',pairM:'Usporedi dva označena broja: jedan treba više mina nego što stane u zajednička polja. Polje koje treperi je mina.',countS:'Izbroji preostale mine: na polju koje treperi mine ne može biti.',countM:'Izbroji preostale mine: polje koje treperi mora biti mina.'};
+function hint(){const g=G();if(!g.mine||g.over)return;g.help++;
+ const wrong=g.flag.findIndex((f,i)=>f&&!g.mine[i]);if(wrong>=0){tip={why:[],at:[wrong]};return draw('Ova bova je na krivom mjestu, makni je.',true)}
+ const K=g.open.slice();let d;while(d=deduce(S.l,K,num)){if(d.safe.length){tip={why:d.why.slice(0,2),at:[d.safe[0]]};return draw(WHY[d.r]||WHY[d.r+'S'])}
+  const nw=d.mine.filter(i=>!g.flag[i]);if(nw.length){tip={why:d.why.slice(0,2),at:[nw[0]]};return draw(WHY[d.r]||WHY[d.r+'M'])}for(const x of d.mine)K[x]=2}
+ const s=g.open.findIndex((o,i)=>!o&&!g.mine[i]);tip={why:[],at:[s]};draw('Polje koje treperi je sigurno.')}
+let hold=0,held=false,ptype='',sx=0,sy=0;const sea=$('sea'),idx=e=>{const b=e.target.closest('button');return b?+b.dataset.i:-1};
+sea.onpointerdown=e=>{ptype=e.pointerType;held=false;clearTimeout(hold);sx=e.clientX;sy=e.clientY;const i=idx(e);if(ptype!='mouse'&&i>=0)hold=setTimeout(()=>{held=true;flag(i);try{navigator.vibrate?.(15)}catch{}},380)};
+sea.onpointermove=e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>10)clearTimeout(hold)};sea.onpointerup=sea.onpointercancel=()=>clearTimeout(hold);
+sea.oncontextmenu=e=>{e.preventDefault();if(ptype=='mouse'&&idx(e)>=0)flag(idx(e))};
+sea.onclick=e=>{const i=idx(e);if(i<0||held){held=false;return}focusTo(i,false);flagMode&&!G().open[i]&&G().mine?flag(i):open(i)};
+function focusTo(i,f=true){cells[hot1].tabIndex=-1;hot1=i;cells[i].tabIndex=0;if(f)cells[i].focus()}
+const fresh=()=>{S.g[S.l]=empty(S.l);mount();draw()};let sure=0;
+sea.onkeydown=e=>{const n=L().n,k=e.key,d={ArrowUp:-n,ArrowDown:n,ArrowLeft:hot1%n?-1:0,ArrowRight:hot1%n<n-1?1:0}[k];if(d!=null){e.preventDefault();if(cells[hot1+d])focusTo(hot1+d)}else if(k.toLowerCase()=='b'||k.toLowerCase()=='f'){e.preventDefault();flag(hot1)}};
+$('mode').onclick=()=>{flagMode=!flagMode;draw()};$('hint').onclick=hint;$('new').onclick=fresh;
+$('re').onclick=()=>{const g=G();if(g.mine&&!g.over&&Date.now()-sure>4000){sure=Date.now();return draw('Pritisni „Nova” još jednom ako želiš odustati od ove ploče.',true)}sure=0;fresh()};
+$('undo').onclick=()=>{const g=G();g.over=null;g.flag[g.hit]=1;g.hit=-1;g.help++;draw('Na to polje sam ti stavio bovu. Nastavi dalje.')};
+$('lev').onclick=e=>{const b=e.target.closest('button');if(b){S.l=+b.dataset.l;if(!G())S.g[S.l]=empty(S.l);mount();draw()}};
+let last=Date.now();setInterval(()=>{const n=Date.now(),d=(n-last)/1000;last=n;if(!S)return;const g=G();if(g.mine&&!g.over&&!document.hidden&&d<3){g.t+=d;$('time').textContent=clock(g.t)}},500);
+addEventListener('pagehide',()=>S&&ls(S));
+const boot=d=>{const z=()=>({won:0,best:0});S={l:0,g:[],st:[z(),z(),z()],...(d?.S||ls()||{})};if(!G())S.g[S.l]=empty(S.l);mount();draw()};
+const hot=self.claude?.hot;hot?.snapshot?.(()=>S?{S}:{});boot();if(hot?.ready)hot.ready(d=>{if(d?.S)boot(d)});else if(hot?.data?.S)boot(hot.data);
+}</script></body></html>

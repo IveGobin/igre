@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Solitaire</title>
+<meta name="claude:search" content="Klasični solitaire (Klondike, pasijans) na hrvatskom: igrač slaže karte po padajućem redu i naizmjeničnim bojama te puni četiri temelja od asa do kralja. Svako dijeljenje se može riješiti, okreće se jedna ili tri karte, uz savjete i vraćanje poteza. Mirna plavoljubičasta podloga i krem karte s pleterom na poleđini. Winnable Klondike Solitaire card game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Alegreya+Sans:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#555a78,#1c1e2b);--on:#f4f1ea;--soft:light-dark(#d5d7e4,#aeb2c8);--slot:light-dark(#ffffff3d,#ffffff24);--card:light-dark(#fbf6ea,#e8e0cf);--edge:light-dark(#cfc5b0,#a89f8c);--blk:#2b2d40;--red:#b03a35;--back:light-dark(#8a4a4c,#6d3b40);--back2:light-dark(#e7cfa9,#c9ae86);--acc:light-dark(#e5ac5f,#dba052);--aink:#2e1d08;--panel:light-dark(#fbf6ea,#2f3245);--pink:light-dark(#2b2d40,#f4f1ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:500 17px/1.35 "Alegreya Sans","Segoe UI",sans-serif;overflow-x:clip}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:44px;padding:4px 13px;cursor:pointer;color:var(--on);background:#ffffff24;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,p{margin:0}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{max-width:800px;margin:auto;padding:10px clamp(6px,1.6vw,14px) 20px;display:grid;gap:8px}
+header,.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}h1{font:700 clamp(28px,6vw,38px)/1.05 Alegreya,Georgia,serif;margin-right:auto}
+.on{background:var(--panel);color:var(--pink)}.bar{gap:6px}#info{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap}
+#msg{min-height:24px;text-align:center;color:var(--soft)}#msg.bad{color:#ffd9a6}
+#fin{background:var(--acc);color:var(--aink)}
+#tab{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.slot,.card{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.09);padding:0;min-height:0}
+.slot{border:2px solid var(--slot);background:none;display:grid;place-items:center;color:var(--slot)}.slot svg{width:46%;height:46%;fill:var(--slot)}
+#s0{cursor:pointer}#s0 svg{fill:none;stroke:var(--soft);stroke-width:3}
+.card{background:var(--card);color:var(--blk);box-shadow:0 0 0 1px var(--edge),0 1px 3px #0004;transition:transform .2s ease-out;font-family:Alegreya,Georgia,serif;overflow:hidden;touch-action:none;display:block;text-align:left}
+.card.r{color:var(--red)}.card.drag{transition:none;box-shadow:0 0 0 1px var(--edge),0 10px 18px #0006;cursor:grabbing}
+.card .ix{position:absolute;left:6%;top:3%;display:flex;align-items:center;gap:calc(var(--cw)*.04);font-size:max(calc(var(--cw)*.3),18px);line-height:1;font-weight:700}.ix svg{width:.72em;height:.72em;fill:currentColor}
+.card .big{position:absolute;right:8%;bottom:6%;width:56%;height:46%;fill:currentColor}.card .fig{position:absolute;left:12%;right:0;bottom:0;width:88%;height:66%}
+.card.dn{background:var(--back)}.card.dn>*{display:none}.card.dn::after{content:"";position:absolute;inset:6%;border-radius:calc(var(--cw)*.05);border:1.5px solid var(--back2);background:var(--pl) center/calc(var(--cw)*.293)}
+.card.tip{box-shadow:0 0 0 4px var(--acc)}.slot.tip{border:4px solid var(--acc)}.card.no{animation:no .3s}@keyframes no{25%{translate:-5px}70%{translate:5px}}
+#end{background:var(--panel);color:var(--pink);border-radius:18px;padding:18px;display:grid;gap:8px;justify-items:center;text-align:center}#end h2{font:700 30px/1.1 Alegreya,Georgia,serif}#new2{background:var(--acc);color:var(--aink);min-width:180px}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="u0" viewBox="0 0 100 100"><path d="M50 4C60 24 94 40 94 63 94 80 72 86 57 70 58 82 62 91 70 96H30C38 91 42 82 43 70 28 86 6 80 6 63 6 40 40 24 50 4Z"/></symbol>
+<symbol id="u1" viewBox="0 0 100 100"><path d="M50 94C38 74 6 56 6 32 6 6 40 2 50 27 60 2 94 6 94 32 94 56 62 74 50 94Z"/></symbol>
+<symbol id="u2" viewBox="0 0 100 100"><path d="M50 4a22 22 0 0 1 17 36 22 22 0 1 1-10 33c1 10 5 18 13 23H30c8-5 12-13 13-23a22 22 0 1 1-10-33A22 22 0 0 1 50 4Z"/></symbol>
+<symbol id="u3" viewBox="0 0 100 100"><path d="M50 3C59 22 72 38 88 50 72 62 59 78 50 97 41 78 28 62 12 50 28 38 41 22 50 3Z"/></symbol>
+<symbol id="p10" viewBox="0 0 100 106"><path d="M8 106C10 80 30 72 50 72S90 80 92 106Z" fill="currentColor"/><path d="M36 72L50 92 64 72Z" fill="#f3e2c2"/><path d="M27 42C24 62 27 70 33 72H67C73 70 76 62 73 42Z" fill="#a86f3c"/><path d="M33 40H67V54C67 68 58 76 50 76S33 68 33 54Z" fill="#f0c9a2"/><path d="M22 40C22 20 38 14 54 16 72 18 80 28 78 40Z" fill="currentColor"/><path d="M22 40H78V46H22Z" fill="#e0a850"/><path d="M66 22C74 4 88 2 96 8 90 20 80 26 68 28Z" fill="#e0a850"/><g fill="#2b2d40"><circle cx="43" cy="54" r="2.400"/><circle cx="57" cy="54" r="2.400"/></g><path d="M45 64Q50 68 55 64" fill="none" stroke="#2b2d40" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="p11" viewBox="0 0 100 106"><path d="M25 34C14 60 18 84 26 92H74C82 84 86 60 75 34Z" fill="#6f4330"/><path d="M8 106C10 84 32 76 50 76S90 84 92 106Z" fill="currentColor"/><path d="M34 77Q50 98 66 77" fill="none" stroke="#e0a850" stroke-width="5"/><path d="M34 36H66V54C66 68 58 76 50 76S34 68 34 54Z" fill="#f4d2ae"/><path d="M33 48C34 34 44 32 50 32S66 34 67 48C60 44 54 40 50 36 46 40 40 44 33 48Z" fill="#6f4330"/><path d="M28 32L25 12 38 22 50 6 62 22 75 12 72 32Z" fill="#e0a850"/><circle cx="50" cy="24" r="4" fill="currentColor"/><g fill="#2b2d40"><circle cx="43" cy="55" r="2.400"/><circle cx="57" cy="55" r="2.400"/></g><path d="M45 65Q50 69 55 65" fill="none" stroke="#b03a35" stroke-width="2.800" stroke-linecap="round"/></symbol>
+<symbol id="p12" viewBox="0 0 100 106"><path d="M6 106C8 80 30 72 50 72S92 80 94 106Z" fill="currentColor"/><path d="M42 80H58V106H42Z" fill="#e0a850"/><path d="M33 36H67V58H33Z" fill="#eec49b"/><path d="M29 44C28 76 40 90 50 90S72 76 71 44C68 56 62 60 50 60S32 56 29 44Z" fill="#8c8a93"/><path d="M39 62Q50 54 61 62 50 68 39 62Z" fill="#a5a3ac"/><path d="M26 36V12L38 22H44V8H56V22H62L74 12V36Z" fill="#e0a850"/><path d="M26 30H74V37H26Z" fill="currentColor"/><path d="M47 0H53V5H58V10H53V15H47V10H42V5H47Z" fill="#c98d35"/><g fill="#2b2d40"><circle cx="43" cy="48" r="2.400"/><circle cx="57" cy="48" r="2.400"/></g></symbol></svg>
+<main>
+<header><h1>Solitaire</h1><button data-n="1">Okreći 1</button><button data-n="3">Okreći 3</button></header>
+<div class="bar"><button id="undo">Vrati</button><button id="hint">Savjet</button><button id="again">Ispočetka</button><button id="new">Nova</button><button id="fin" hidden>Završi</button><span id="info"></span></div>
+<div id="msg" role="status"></div>
+<section id="end" hidden><h2>Složeno!</h2><p id="stat"></p><button id="new2">Nova igra</button></section>
+<div id="tab"></div>
+</main>
+<script>
+/*LOGIC*/
+// Karta je broj 0..51: boja=c/13 (0 pik, 1 herc, 2 tref, 3 karo), vrijednost=c%13 (0 as … 12 kralj). Neparne boje su crvene.
+// Stanje: t = 7 stupaca, dn = koliko je u stupcu zatvorenih, f = koliko je karata na svakom temelju, d = špil po redu okretanja, w = koliko je okrenuto.
+const su=c=>c/13|0,ra=c=>c%13,red=c=>su(c)&1;
+const fits=(c,on)=>on==null?ra(c)==12:ra(on)==ra(c)+1&&red(on)!=red(c);
+const topc=a=>a[a.length-1];
+const copy=s=>({t:s.t.map(a=>a.slice()),dn:s.dn.slice(),f:s.f.slice(),d:s.d.slice(),w:s.w});
+function deal(){const c=Array.from({length:52},(_,i)=>i);for(let i=51;i;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}
+ const t=[],dn=[];for(let i=0;i<7;i++){t.push(c.splice(0,i+1));dn.push(i)}return{t,dn,f:[0,0,0,0],d:c,w:0}}
+const flip=(s,i)=>{if(s.t[i].length&&s.dn[i]>=s.t[i].length)s.dn[i]=s.t[i].length-1};
+function draw1(s,n){if(!s.d.length)return;s.w=s.w>=s.d.length?0:Math.min(s.d.length,s.w+n)}
+// potez m: {a:'t',i,k} ili {a:'w'} ili {a:'f',i}; cilj {b:'t',j} ili {b:'f'}; q = koliko puta prije toga okrenuti špil
+function apply(s,m,n){for(let q=m.q||0;q>0;q--)draw1(s,n);let c;if(m.a=='t'){c=s.t[m.i].splice(m.k);flip(s,m.i)}else if(m.a=='w'){c=s.d.splice(s.w-1,1);s.w--}else{c=[m.i*13+s.f[m.i]-1];s.f[m.i]--}
+ if(m.b=='f')s.f[su(c[0])]++;else s.t[m.j].push(...c);return s}
+// karte iz špila do kojih se može doći i broj okretanja
+function reachable(s,n){const r=[],seen=new Set;let w=s.w,q=0,rec=0;const L=s.d.length;for(;;){if(w>0){if(seen.has(w)&&rec)break;if(!seen.has(w)){seen.add(w);r.push([s.d[w-1],q])}}if(!L)break;if(w>=L){if(rec)break;rec=1;w=0}else w=Math.min(L,w+n);q++;if(q>120)break}return r}
+function moves(s,n){const out=[],up=c=>s.f[su(c)]==ra(c),low=x=>Math.min(s.f[x?0:1],s.f[x?2:3]);
+ for(let i=0;i<7;i++){const c=topc(s.t[i]);if(c!=null&&up(c)){const m={a:'t',i,k:s.t[i].length-1,b:'f'};if(ra(c)<=low(red(c))+1)return[m];out.push([s.dn[i]&&s.dn[i]==m.k?5:3,m])}}
+ const R=reachable(s,n);for(const[c,q]of R)if(up(c)){const m={a:'w',b:'f',q};if(n==1&&ra(c)<=low(red(c))+1)return[m];out.push([3.5-q*.01,m])}
+ const emp=s.t.findIndex(a=>!a.length);
+ for(let i=0;i<7;i++){const a=s.t[i],dn=s.dn[i];for(let k=dn;k<a.length;k++){const base=k==dn,under=k>dn?a[k-1]:null;if(!base&&!up(under))continue;
+   for(let j=0;j<7;j++){if(j==i)continue;const b=topc(s.t[j]);if(b==null){if(ra(a[k])!=12||!dn||!base||j!=emp)continue}else if(!fits(a[k],b))continue;
+    if(base&&!dn&&b!=null&&!hasKing(s,R))continue;out.push([base?(dn?6+dn*.1:2):1.5,{a:'t',i,k,b:'t',j}])}}}
+ for(const[c,q]of R)for(let j=0;j<7;j++){const b=topc(s.t[j]);if(b==null&&j!=emp)continue;if(fits(c,b))out.push([(ra(c)==12?4:2.5)-q*.01,{a:'w',b:'t',j,q}])}
+ out.sort((x,y)=>y[0]-x[0]);return out.map(x=>x[1])}
+const hasKing=(s,R)=>s.t.some((a,i)=>s.dn[i]&&ra(a[s.dn[i]])==12)||R.some(x=>ra(x[0])==12);
+const won=s=>s.f[0]+s.f[1]+s.f[2]+s.f[3]==52,allUp=s=>s.dn.every(x=>!x);
+// traži pobjedu u dubinu; vraća niz poteza ili null ako je ne nađe unutar granice
+function solve(s0,n,lim){const seen=new Set,key=s=>s.t.map((a,i)=>String.fromCharCode(65+s.dn[i],...a.map(c=>200+c))).sort().join('|')+s.f+(n>1?s.w:'')+s.d.length;
+ const st=[{s:s0,m:moves(s0,n),i:0}],path=[];let nodes=0;seen.add(key(s0));
+ while(st.length){const e=st[st.length-1];if(won(e.s))return path;if(e.i>=e.m.length){st.pop();path.pop();continue}const m=e.m[e.i++],s=apply(copy(e.s),m,n),k=key(s);if(seen.has(k))continue;seen.add(k);if(++nodes>lim)return null;path.push(m);
+  if(allUp(s)&&(n==1||!s.d.length)){return path.concat(finish(s,n))}st.push({s,m:moves(s,n),i:0})}return null}
+// kad je sve otvoreno, karte idu redom na temelje
+function finish(s,n){s=copy(s);const r=[];while(!won(s)){let m=null;for(let i=0;i<7&&!m;i++){const c=topc(s.t[i]);if(c!=null&&s.f[su(c)]==ra(c))m={a:'t',i,k:s.t[i].length-1,b:'f'}}
+  if(!m)for(const[c,q]of reachable(s,n))if(s.f[su(c)]==ra(c)){m={a:'w',b:'f',q};break}if(!m)break;apply(s,m,n);r.push(m)}return r}
+function goodDeal(n){for(;;){const s=deal();if(solve(s,n,n==1?1500:3000))return s}}
+/*END*/
+</script>
+<script>{
+const $=i=>document.getElementById(i),KEY='soli-1',tab=$('tab'),RN=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SU=['♠','♥','♣','♦'],WR=['as','dvojka','trojka','četvorka','petica','šestica','sedmica','osmica','devetka','desetka','dečko','dama','kralj'],WS=['pik','herc','tref','karo'];
+const nm=c=>RN[ra(c)]+SU[su(c)]+'\uFE0E';let S,cw=60,ch=86,gap=6,busy=false,tipT=0;
+document.documentElement.style.setProperty('--pl',`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><g fill="none" stroke-linecap="butt"><g stroke="#e7cfa9" stroke-width="7"><path d="M-5-5L45 45M45-5L-5 45"/></g><g stroke="#8a4a4c" stroke-width="3"><path d="M-5-5L45 45M45-5L-5 45"/></g><path d="M12 28L28 12" stroke="#8a4a4c" stroke-width="10"/><path d="M12 28L28 12" stroke="#e7cfa9" stroke-width="7"/><path d="M10 30L30 10" stroke="#8a4a4c" stroke-width="3"/><path d="M-6-6L6 6M34 34L46 46M-6 34L6 46M34-6L46 6" stroke="#8a4a4c" stroke-width="10"/><path d="M-6-6L6 6M34 34L46 46M-6 34L6 46M34-6L46 6" stroke="#e7cfa9" stroke-width="7"/><path d="M-6-6L7 7M33 33L46 46M-6 34L6 46M34-6L46 6" stroke="#8a4a4c" stroke-width="3"/></g></svg>')}")`);
+const ls=v=>{try{if(v)localStorage.setItem(KEY,JSON.stringify(v));else return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
+const G=()=>S.g[S.n],cur=()=>G().s;
+const fresh=()=>{const s=goodDeal(S.n);S.g[S.n]={s,s0:copy(s),h:[],mv:0,t:0,help:0,over:false}};
+// elementi: praznine i 52 karte koje se samo premještaju
+const U=k=>`<svg aria-hidden="true"><use href="#u${k}"/></svg>`;
+tab.innerHTML='<button class="slot" id="s0" aria-label="Okreni špil"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M33 14A14 14 0 1 0 34 22M34 6V15H25"/></svg></button>'+[0,1,2,3].map(k=>`<div class="slot" id="f${k}">${U(k)}</div>`).join('')+[0,1,2,3,4,5,6].map(k=>`<div class="slot" id="t${k}"></div>`).join('')
+ +Array.from({length:52},(_,c)=>`<button class="card${red(c)?' r':''}" data-c="${c}"><span class="ix">${RN[ra(c)]}${U(su(c))}</span>${ra(c)>9?`<svg class="fig" viewBox="0 0 100 106" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use href="#p${ra(c)}"/></svg>`:`<svg class="big" aria-hidden="true"><use href="#u${su(c)}"/></svg>`}</button>`).join('');
+const E=[...tab.querySelectorAll('.card')],pos=Array(52);
+const X=i=>i*(cw+gap);
+function place(c,x,y,z,up){const e=E[c],k=`translate(${x}px,${y}px)`;if(pos[c]&&(pos[c].x!=x||pos[c].y!=y)){e.style.zIndex=200+z;clearTimeout(pos[c].tm);pos[c]={x,y,z,tm:setTimeout(()=>e.style.zIndex=z,210)}}else{const tm=pos[c]?.tm;clearTimeout(tm);pos[c]={x,y,z};e.style.zIndex=z}
+ e.style.transform=k;e.classList.toggle('dn',!up);e.disabled=false}
+function layout(){const s=cur(),w=tab.clientWidth;gap=Math.max(4,w*.014);cw=(w-6*gap)/7;ch=cw*1.42;tab.style.setProperty('--cw',cw+'px');tab.style.setProperty('--ch',ch+'px');
+ const put=(id,x,y)=>$(id).style.transform=`translate(${x}px,${y}px)`;put('s0',0,0);for(let k=0;k<4;k++)put('f'+k,X(3+k),0);const y0=ch+gap*2.5;for(let k=0;k<7;k++)put('t'+k,X(k),y0);
+ const room=Math.max(ch*2.6,innerHeight-(tab.getBoundingClientRect().top+scrollY)-y0-20);let H=y0+ch;
+ // špil i okrenute karte
+ s.d.forEach((c,i)=>{if(i>=s.w){place(c,0,0,s.d.length-i,false);E[c].tabIndex=-1}else{const vis=S.n==3?Math.max(0,3-(s.w-i)):0,few=S.n==3?Math.min(3,s.w):1;const off=S.n==3?Math.max(0,few-(s.w-i))*cw*.33:0;place(c,X(1)+off,0,60+i,true);E[c].tabIndex=i==s.w-1?0:-1}});
+ for(let k=0;k<4;k++)for(let r=0;r<s.f[k];r++){const c=k*13+r;place(c,X(3+k),0,60+r,true);E[c].tabIndex=-1}
+ s.t.forEach((a,i)=>{const dn=s.dn[i],up=a.length-dn;let d=ch*.13,u=Math.max(ch*.27,22);const need=dn*d+Math.max(0,up-1)*u+ch;if(need>room){const q=Math.max(.45,(room-ch)/(need-ch));d*=q;u=Math.max(u*q,19)}let y=y0;a.forEach((c,k)=>{place(c,X(i),y,60+k,k>=dn);E[c].tabIndex=k>=dn?0:-1;H=Math.max(H,y+ch);y+=k<dn?d:u})});
+ tab.style.height=Math.ceil(H+6)+'px';for(let c=0;c<52;c++)E[c].setAttribute('aria-label',E[c].classList.contains('dn')?'zatvorena karta':`${WS[su(c)]} ${WR[ra(c)]}`)}
+const clock=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+const info=()=>{$('info').textContent=`${clock(G().t)}, poteza ${G().mv}`};
+function clearTip(){for(const e of tab.querySelectorAll('.tip'))e.classList.remove('tip')}
+function render(msg,bad){const g=G(),s=g.s;clearTip();$('end').hidden=!g.over;$('msg').hidden=g.over;
+ $('msg').className=bad?'bad':'';$('msg').textContent=msg||(g.mv?'':'Klikni kartu da sama ode na dobro mjesto ili je povuci.');
+ for(const b of document.querySelectorAll('[data-n]')){const on=+b.dataset.n==S.n;b.className=on?'on':'';b.setAttribute('aria-pressed',on)}
+ $('undo').disabled=!g.h.length||g.over;$('hint').disabled=$('again').disabled=g.over;$('fin').hidden=g.over||!allUp(s)||won(s)||(S.n==3&&s.d.length>0);
+ if(g.over){const q=S.st[S.n];$('stat').textContent=`Vrijeme ${clock(g.t)}, poteza ${g.mv}${g.help?`, savjeta ${g.help}`:', bez savjeta'}. Okretanje po ${S.n}: riješeno ${q.won}${q.best?`, najbrže bez savjeta ${clock(q.best)}`:''}.`}
+ info();layout();ls(S)}
+function commit(fn,msg){const g=G();g.h.push(g.s);if(g.h.length>400)g.h.shift();g.s=copy(g.s);fn(g.s);g.mv++;if(won(g.s)&&!g.over){g.over=true;g.h=[];const q=S.st[S.n];q.won++;if(!g.help)q.best=q.best?Math.min(q.best,g.t):Math.max(1,g.t)}render(msg)}
+function draw(){const g=G(),s=g.s;if(g.over||busy||!s.d.length)return;commit(s=>draw1(s,S.n))}
+// gdje je karta: stupac, okrenuta karta ili temelj
+function where(c){const s=cur();if(s.w&&s.d[s.w-1]==c)return{a:'w',run:[c]};for(let i=0;i<7;i++){const k=s.t[i].indexOf(c);if(k>=0)return k>=s.dn[i]?{a:'t',i,k,run:s.t[i].slice(k)}:null}const k=su(c);return s.f[k]==ra(c)+1?{a:'f',i:k,run:[c]}:null}
+const okF=(p,k)=>p.a!='f'&&p.run.length==1&&su(p.run[0])==k&&cur().f[k]==ra(p.run[0]);
+const okT=(p,j)=>!(p.a=='t'&&p.i==j)&&fits(p.run[0],topc(cur().t[j]));
+function auto(c){const p=where(c),s=cur();if(!p||p.a=='f')return;if(okF(p,su(c)))return commit(s=>apply(s,{...p,b:'f'},S.n));
+ const js=[0,1,2,3,4,5,6].filter(j=>okT(p,j)&&(s.t[j].length||p.a!='t'||p.k>0));js.sort((a,b)=>(s.t[b].length>0)-(s.t[a].length>0)||s.dn[b]-s.dn[a]);
+ if(js.length)return commit(s=>apply(s,{...p,b:'t',j:js[0]},S.n));
+ const e=E[c];e.classList.remove('no');void e.offsetWidth;e.classList.add('no');$('msg').className='bad';$('msg').textContent=`${nm(c)} trenutačno nema kamo.`}
+// povlačenje
+let D=null;
+tab.addEventListener('pointerdown',e=>{if(e.button||busy||G().over)return;const el=e.target.closest('.card');if(!el)return;const c=+el.dataset.c,p=where(c);D={c,p,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};if(p)try{el.setPointerCapture(e.pointerId)}catch{}});
+tab.addEventListener('pointermove',e=>{if(!D||!D.p)return;const dx=e.clientX-D.x,dy=e.clientY-D.y;if(!D.on){if(Math.hypot(dx,dy)<7)return;D.on=true;clearTip()}D.p.run.forEach((c,i)=>{const q=pos[c],el=E[c];clearTimeout(q.tm);el.classList.add('drag');el.style.zIndex=500+i;el.style.transform=`translate(${q.x+dx}px,${q.y+dy}px)`});D.dx=dx;D.dy=dy});
+let skip=false;
+function drop(cancel){if(!D)return;const d=D;D=null;if(!d.on)return;skip=true;setTimeout(()=>skip=false,60);const q=pos[d.c],cx=q.x+d.dx+cw/2,cy=q.y+d.dy+ch*.35;for(const c of d.p.run){E[c].classList.remove('drag');pos[c]={x:NaN,y:NaN,z:0}}
+ let best=null,bd=1e9;if(!cancel){for(let k=0;k<4;k++)if(okF(d.p,k)){const v=Math.hypot(X(3+k)+cw/2-cx,ch/2-cy);if(v<cw*1.1&&v<bd){bd=v;best={b:'f'}}}
+  for(let j=0;j<7;j++)if(okT(d.p,j)){const t=cur().t[j],y=t.length?pos[topc(t)].y:ch+gap*2.5,v=Math.abs(X(j)+cw/2-cx);if(v<cw*.75&&cy>ch*.9&&cy<y+ch*1.7&&v<bd){bd=v;best={b:'t',j}}}}
+ if(best)commit(s=>apply(s,{...d.p,...best},S.n));else layout()}
+tab.addEventListener('pointerup',()=>drop());tab.addEventListener('pointercancel',()=>drop(true));
+tab.addEventListener('click',e=>{if(skip||busy||G().over)return;if(e.target.closest('#s0'))return draw();const el=e.target.closest('.card');if(!el)return;const c=+el.dataset.c,s=cur();if(s.d.indexOf(c)>=s.w)return draw();auto(c)});
+function undo(){const g=G();if(busy||g.over||!g.h.length)return;g.s=g.h.pop();g.mv++;render()}
+function hint(){const g=G(),s=g.s;if(g.over||busy)return;g.help++;let p=solve(s,S.n,60000);let m=p&&p[0],txt='';
+ if(!m){m=moves(s,S.n)[0];render(m?'':'Odavde ne nalazim put do pobjede. Vrati nekoliko poteza.',true);if(!m)return;txt='Pobjedu odavde ne nalazim, pa radije vrati koji potez. Inače: '}else render();
+ const tgt=(c)=>m.b=='f'?`na temelj`:s.t[m.j].length?`na ${nm(topc(s.t[m.j]))}`:'na prazan stupac';const to=m.b=='f'?null:s.t[m.j].length?E[topc(s.t[m.j])]:$('t'+m.j);
+ let c;if(m.a=='w'){const z=copy(s);for(let q=m.q||0;q>0;q--)draw1(z,S.n);c=z.d[z.w-1]}else c=s.t[m.i][m.k];
+ if(m.q){$('s0').classList.add('tip');const u=s.d[s.w];if(u!=null)E[u].classList.add('tip');txt+=`Okreni špil${m.q>1?` ${m.q} puta`:''}, pa stavi ${nm(c)} ${tgt()}.`}else{E[c].classList.add('tip');to?.classList.add('tip');if(m.b=='f')$('f'+su(c)).classList.add('tip');txt+=`Stavi ${nm(c)} ${tgt()}.`}$('msg').textContent=txt}
+async function finishAll(){if(busy)return;busy=true;for(const m of finish(cur(),S.n)){commit(s=>apply(s,m,S.n));await new Promise(r=>setTimeout(r,90))}busy=false}
+let sure=0,what='';const ask=(k,t,fn)=>{const g=G();if(g.mv>3&&!g.over&&!(what==k&&Date.now()-sure<4000)){sure=Date.now();what=k;return render(t,true)}what='';fn()};
+const start=()=>{fresh();for(const c in pos)if(pos[c])clearTimeout(pos[c].tm);render()};
+$('undo').onclick=undo;$('hint').onclick=hint;$('fin').onclick=finishAll;$('new2').onclick=start;
+$('new').onclick=()=>busy||ask('n','Pritisni „Nova” još jednom ako želiš odustati od ove igre.',start);$('again').onclick=()=>busy||ask('a','Pritisni „Ispočetka” još jednom da se iste karte vrate na početak.',()=>{const g=G();Object.assign(g,{s:copy(g.s0),h:[],mv:0,t:0,help:0});render('Iste karte, novi pokušaj.')});
+for(const b of document.querySelectorAll('[data-n]'))b.onclick=()=>{if(busy)return;S.n=+b.dataset.n;if(!G())fresh();render()};
+addEventListener('click',e=>{const b=e.target.closest?.('header button,.bar button');if(e.detail&&b)b.blur()});
+addEventListener('keydown',e=>{if(e.altKey||!S)return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&k!='z')return;if(k=='z'||k=='backspace'){e.preventDefault();undo()}else if(k=='h'||k=='s')hint();else if(k==' '&&(e.target==document.body||e.target.id=='s0')){e.preventDefault();draw()}});
+let last=Date.now();setInterval(()=>{const n=Date.now(),d=(n-last)/1000;last=n;if(!S)return;const g=G();if(g.mv&&!g.over&&!document.hidden&&d<3){g.t+=d;info()}},500);
+addEventListener('pagehide',()=>S&&ls(S));const ro=new ResizeObserver(()=>S&&!D&&layout());ro.observe($('msg'));addEventListener('resize',()=>S&&!D&&layout());
+const boot=d=>{S={n:1,g:{},st:{1:{won:0,best:0},3:{won:0,best:0}},...(d?.S||ls()||{})};if(!G())fresh();render()};
+const hot=self.claude?.hot;hot?.snapshot?.(()=>S?{S}:{});boot();if(hot?.ready)hot.ready(d=>{if(d?.S)boot(d)});else if(hot?.data?.S)boot(hot.data);
+}</script></body></html>
