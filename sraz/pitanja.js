@@ -1,4 +1,4 @@
-[
+const PITANJA=[
 [0,2,"Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1930.?","Urugvaj","Njemačka","Brazil","Francuska"],
 [0,2,"Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1934.?","Italija","Argentina","Španjolska","Njemačka"],
 [0,2,"Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1938.?","Italija","Brazil","Engleska","Njemačka"],
@@ -3054,4 +3054,4 @@
 [7,1,"Koja se ljestvica najčešće povezuje s magnitudom potresa?","Richterova","Beaufortova","Mohsova","Kelvinova"],
 [7,1,"Što mjeri Beaufortova ljestvica?","Jačinu vjetra","Jačinu potresa","Tvrdoću minerala","Ljutinu paprike"],
 [7,1,"Što mjeri Scovilleova ljestvica?","Ljutinu","Slatkoću","Slanost","Kiselost"]
-]
+];

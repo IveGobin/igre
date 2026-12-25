@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const rnd=n=>Math.floor(Math.random()*n),shuf=a=>{for(let i=a.length;i-->1;){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const LS={get(k){try{return JSON.parse(localStorage.getItem('okrsaj-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('okrsaj-'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('okrsaj-'+k)}catch{}}};
 
-// Redoslijed područja odgovara prvom broju u svakom retku datoteke pitanja.json
+// Redoslijed područja odgovara prvom broju u svakom retku datoteke pitanja.js
 const CAT=[
 ['Sport','#f59a3c','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.500 5.500c4 4 4 9 0 13M18.500 5.500c-4 4-4 9 0 13"/>'],
 ['Povijest','#c08259','<path d="M4 21h16M5 18h14M7 18V8M12 18V8M17 18V8M4 8h16L12 3z"/>'],
@@ -183,8 +183,8 @@ const zv=()=>$('b-snd').textContent='Zvuk: '+(snd?'da':'ne');zv();$('b-snd').onc
 document.querySelectorAll('[data-rules]').forEach(b=>b.onclick=()=>$('dr').showModal());$('r-x').onclick=()=>$('dr').close();
 
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({G:G&&!G.kraj&&!$('game').hidden?G:null}));
-async function start(d){
- try{const r=await fetch('pitanja.json');if(!r.ok)throw 0;Q=await r.json()}catch{$('info').textContent='Pitanja se nisu učitala. Provjeri vezu i osvježi stranicu.';return}
+function start(d){
+ if(typeof PITANJA==='undefined'){$('info').textContent='Pitanja se nisu učitala. Osvježi stranicu.';return}Q=PITANJA;
  by=CAT.slice(0,8).map(()=>[]);Q.forEach(q=>{q.h=hash(q[2]);by[q[0]].push(q)});
  $('info').textContent=`U bazi je ${Q.length} pitanja iz osam područja. Partija se sprema sama.`;$('b-new').disabled=false;$('b-cont').hidden=!LS.get('partija');
  if(d?.G)nastavi(d.G)}
