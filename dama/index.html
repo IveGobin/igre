@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Dama</title>
+<meta name="claude:search" content="Dama na hrvatskom, društvena igra na ploči 8 × 8: uzimanje je obavezno, a kamen na zadnjem redu postaje dama. Pet računalnih protivnika ili igra udvoje na istom uređaju, uz dvije varijante pravila (leteća ili obična dama), savjet i vraćanje poteza. Crveno-krem ploča na tamnoplavoj podlozi. Checkers, draughts.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#22363f;--up:#33505c;--in:#192931;--on:#f8f0df;--soft:#bccbcc;--acc:#f2b74b;--aink:#33220a;--dk:#a3432f;--lt:#f1dcb4;--bs:min(100dvh - 212px,100vw - 36px,720px)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--on);font:500 18px/1.35 "Zilla Slab",Rockwell,Georgia,serif;min-height:100dvh}
+h1,h2,p{margin:0}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}[hidden]{display:none!important}
+.bt{background:var(--up);border-radius:9px;min-height:46px;padding:6px 16px;font-weight:600;display:inline-grid;place-items:center}.bt:hover{background:#3e606e}.bt:disabled{opacity:.45;cursor:default}.go{background:var(--acc);color:var(--aink);font-weight:700;font-size:21px;min-height:54px}.go:hover{background:#ffc862}
+#menu{max-width:620px;margin:auto;padding:18px 18px 30px;display:grid;gap:24px}#menu header{display:flex;align-items:center;gap:8px}#menu h1{font-size:clamp(44px,11vw,64px);line-height:1;font-weight:700;flex:1}
+h2{font-size:19px;font-weight:600;margin-bottom:9px}.row{display:grid;gap:9px}.row button{background:var(--up);border-radius:10px;padding:10px 12px;text-align:left;display:flex;gap:12px;align-items:center;line-height:1.2;min-height:54px}.row button:hover{background:#3e606e}
+.row b{font-weight:700;display:block}.row small{font-size:16px;color:var(--soft);display:block}.row [aria-pressed=true]{background:var(--on);color:#22303a}.row [aria-pressed=true] small{color:#55626a}
+#who{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:repeat(3,1fr)}.three button{justify-content:center}
+.pt{width:36px;height:36px;flex:none;position:relative}
+#game{display:grid;gap:9px;justify-content:center;padding:10px 18px 14px;width:100%}#top,#bot{width:var(--bs);display:flex;gap:8px;align-items:center;min-height:44px}#top .n,#bot .n{flex:1;font-size:20px;font-weight:700;line-height:1.15}.n small{display:block;font-size:16px;font-weight:500;color:var(--soft)}
+#msg{width:var(--bs);text-align:center;font-weight:600;font-size:19px;min-height:26px;line-height:26px}#acts{width:var(--bs);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#acts .bt{padding:6px}
+#bd{position:relative;width:var(--bs);height:var(--bs);border-radius:4px;box-shadow:0 0 0 8px #532a1c,0 0 0 10px #7c4a2f;touch-action:none;user-select:none;-webkit-user-select:none;margin:9px 0}
+#sq{position:absolute;inset:0;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);background:var(--lt)}#sq button{padding:0;background:var(--dk);position:relative;cursor:default;touch-action:none}#sq .was{background:#c4693a}#sq .hint{background:#4f8a86}#sq .can{cursor:grab}
+#sq .to{cursor:pointer}#sq .to::after{content:"";position:absolute;inset:33%;border-radius:50%;background:var(--acc)}#sq button:focus-visible{outline:none;box-shadow:inset 0 0 0 4px #fff}
+.p{position:absolute;left:0;top:0;width:12.5%;height:12.5%;pointer-events:none;transition:transform .2s ease-in-out,opacity .2s;z-index:2}.p.now{transition:none}.p.drag{transition:none;z-index:5}.p.gone{opacity:.25}
+.p i,.pt i{position:absolute;inset:9% 9% 13%;border-radius:50%;background:radial-gradient(circle,var(--a) 0 36%,var(--b) 37% 43%,var(--a) 44% 56%,var(--b) 57% 62%,var(--a) 63%);box-shadow:0 .28em 0 var(--b),0 .42em .3em #0007;display:grid;place-items:center;font-size:clamp(9px,calc(var(--bs)*.022),16px)}.pt i{font-size:8px}
+.w{--a:#fbf3e1;--b:#d3bd94;--k:#a3432f}.b{--a:#35495a;--b:#17222c;--k:#f2b74b}.p.must i{outline:calc(var(--bs)*.006) solid var(--acc);outline-offset:1px}.p.sel i{outline:calc(var(--bs)*.008) solid #fff;outline-offset:1px}
+.k svg{width:62%;height:62%;fill:var(--k)}.k i{background:radial-gradient(circle,var(--a) 0 57%,var(--b) 58% 63%,var(--a) 64%)}
+#end{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,92%);background:var(--in);border-radius:12px;padding:20px;display:grid;gap:11px;text-align:center;box-shadow:0 10px 40px #000a}#end h2{font-size:34px;line-height:1.05;margin:0;font-weight:700}
+@media(min-width:1000px) and (max-height:900px){#game{grid-template-columns:auto 270px;grid-template-rows:auto auto 1fr auto auto;column-gap:36px;--bs:min(100dvh - 40px,820px);padding-top:20px;height:100dvh}#bd{grid-row:1/6;margin:0}#game{--w:270px}#top,#bot,#msg,#acts{width:270px;grid-column:2}#msg{text-align:left;align-self:center;font-size:23px;line-height:1.25}#acts{grid-template-columns:1fr}#top{order:0}#tools{order:-1}}
+#tools{width:var(--bs);display:flex;justify-content:space-between;gap:8px}#tools .bt{min-height:42px;font-size:17px;padding:4px 12px}@media(min-width:1000px) and (max-height:900px){#tools{width:270px;grid-column:2;order:0}}
+@media(max-width:460px){#game{padding:8px 14px}#bd{--e:0}#who{gap:8px}.row button{padding:8px 10px;gap:9px}.two button{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.p{transition:none}}
+</style></head><body>
+<main id="menu"></main>
+<main id="game" hidden><div id="tools"></div><div id="top"></div><div id="bd"><div id="sq" role="group" aria-label="Ploča za damu"></div></div><div id="msg" role="status" aria-live="polite"></div><div id="bot"></div><div id="acts"></div></main>
+<script src="engine.js"></script><script src="ui.js"></script></body></html>
