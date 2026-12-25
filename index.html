@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8">
 <title>Moje igre</title>
-<meta name="claude:search" content="Početna stranica na hrvatskom s poveznicama na četrnaest igara: tower defense, bijeg svemirskim brodom, potezna obrana otoka od nemani, pogađanje računa i riječi, računanje do cilja, mine, solitaire, utrke, svemirska pucačina, tenkovi, potapanje brodova, bombe u labirintu i kviz na ploči. Svaka igra ima sliku i kratak opis, a gumb bira nasumičnu igru. Tamna, mirna podloga s velikim sličicama. Game launcher, arcade menu.">
+<meta name="claude:search" content="Početna stranica na hrvatskom s poveznicama na petnaest igara: tower defense, dječji kviz o životinjama Mara, bijeg svemirskim brodom, potezna obrana otoka od nemani, pogađanje računa i riječi, računanje do cilja, mine, solitaire, utrke, svemirska pucačina, tenkovi, potapanje brodova, bombe u labirintu i kviz na ploči. Svaka igra ima sliku i kratak opis, a gumb bira nasumičnu igru. Tamna, mirna podloga s velikim sličicama. Game launcher, arcade menu.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
 <style>
@@ -19,16 +19,17 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 #list a:first-child img{aspect-ratio:2.3;object-position:50% 40%}#list a:hover img{transform:translateY(-4px)}
 h2{font-size:21px;line-height:1.15;font-weight:600}#list a:first-child h2{font-size:26px}#list p{color:var(--soft);font-size:16px;line-height:1.3}
 #list .last h2::after{content:"zadnje igrano";display:inline-block;margin-left:9px;font-size:13px;line-height:1;padding:4px 8px;border-radius:7px;background:var(--acc);color:var(--aink);vertical-align:3px}
-@media(max-width:620px){#list a{grid-column:span 3}#list a:last-child{grid-column:1/-1}#list a:last-child img{aspect-ratio:1.6}#list a:first-child img{aspect-ratio:1.6}h2{font-size:18px}#list p{font-size:15px}}
+@media(max-width:620px){#list a{grid-column:span 3}#list a:first-child img{aspect-ratio:1.6}h2{font-size:18px}#list p{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><main>
 <header><h1>Moje igre</h1><a id="any" href="kristalna_spirala/index.html">Iznenadi me</a></header>
 <nav id="list" aria-label="Igre">
 <a data-id="td" href="kristalna_spirala/index.html"><img src="kristalna_spirala/td.webp" alt="Tornjevi uz vijugavu stazu gađaju kukce"><h2>Kristalna spirala</h2><p>Gradi tornjeve uz stazu i zaustavi 40 valova.</p></a>
+<a class="w" data-id="mara" href="mara/index.html"><img src="mara/mara.webp" alt="Mačka, žaba, lisica i druge životinje na livadi ispod natpisa MARA"><h2>MARA</h2><p>Kviz o životinjama za djecu i ukućane, svatko na svojoj težini.</p></a>
 <a class="w" data-id="skok" href="skok/index.html"><img src="skok/skok.webp" alt="Dva svemirska broda u borbi, vide se prostorije i posada"><h2>Skok u tamu</h2><p>Vodi brod i posadu kroz pet sektora, s flotom za petama.</p></a>
-<a class="w" data-id="otoci" href="otoci/index.html"><img src="otoci/otoci.webp" alt="Strojevi i morske nemani među kućama s crvenim krovovima"><h2>Obrana otoka</h2><p>Odguraj nemani prije nego što napadnu, kroz 20 misija.</p></a>
-<a class="w" data-id="tenk" href="tenkovi/index.html"><img src="tenkovi/tenkovi.webp" alt="Tenkovi među zidovima od cigle na zelenkastom ekranu"><h2>Tenkovi</h2><p>Obrani zastavu kroz 40 razina i pet velikih tenkova.</p></a>
-<a class="w" data-id="brod" href="brodovi/index.html"><img src="brodovi/brodovi.webp" alt="Ploča s pogođenim i potopljenim brodovima"><h2>Potapanje brodova</h2><p>Kampanja od 40 razina i deset posebnih oružja.</p></a>
+<a data-id="otoci" href="otoci/index.html"><img src="otoci/otoci.webp" alt="Strojevi i morske nemani među kućama s crvenim krovovima"><h2>Obrana otoka</h2><p>Odguraj nemani prije nego što napadnu, kroz 20 misija.</p></a>
+<a data-id="tenk" href="tenkovi/index.html"><img src="tenkovi/tenkovi.webp" alt="Tenkovi među zidovima od cigle na zelenkastom ekranu"><h2>Tenkovi</h2><p>Obrani zastavu kroz 40 razina i pet velikih tenkova.</p></a>
+<a data-id="brod" href="brodovi/index.html"><img src="brodovi/brodovi.webp" alt="Ploča s pogođenim i potopljenim brodovima"><h2>Potapanje brodova</h2><p>Kampanja od 40 razina i deset posebnih oružja.</p></a>
 <a data-id="bombe" href="bombe/index.html"><img src="bombe/bombe.webp" alt="Radnik s kacigom u labirintu zidova, iznad njega gori fitilj bombe"><h2>Bombe u kanalu</h2><p>Guraj zidove i stigni do bombe na vrijeme.</p></a>
 <a data-id="soli" href="solitaire/index.html"><img src="solitaire/soli.webp" alt="Karte složene u stupce"><h2>Solitaire</h2><p>Klasične karte, svaka podjela je rješiva.</p></a>
 <a data-id="mine" href="mine_u_moru/index.html"><img src="mine_u_moru/mine.webp" alt="Polja s brojkama i bovama"><h2>Mine u moru</h2><p>Minesweeper bez pogađanja napamet.</p></a>

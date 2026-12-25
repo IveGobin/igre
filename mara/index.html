@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>MARA</title>
+<meta name="claude:search" content="Hrvatski dječji kviz o životinjama na ploči, za jednog do četiri igrača, za djecu od oko sedam godina i njihove ukućane. Životinjske figure osvajaju kućice točnim odgovorima o sisavcima, pticama, gmazovima, vodozemcima, ribama, kukcima, morskim bićima i dinosaurima. Tri težine za svakog igrača posebno, zanimljivosti i album sa sličicama. Sve velikim slovima, vesela šarena livada. Kids animal quiz board game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#bfeaf5">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--sky:#bfeaf5;--ink:#43214f;--soft:#76557f;--card:#fff;--line:#e3cfe8;--pink:#d6336c;--pinkd:#a01f4d;--sun:#ffd34d;--sund:#e0a81c;--ok:#1f8a4c;--no:#c7443a}
+*{box-sizing:border-box;min-width:0}html,body{min-height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:600 18px/1.3 "Baloo 2","Arial Rounded MT Bold",sans-serif;text-transform:uppercase;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;overflow-x:clip}
+h1,h2,h3,p{margin:0;text-wrap:balance}h1,h2{font-weight:800;line-height:1}
+button,input{font:inherit;color:inherit;text-transform:inherit}button{border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid #2470c9;outline-offset:2px}dialog:focus,#pg:focus{outline:0}.em,.t span,.dh .e,#fact i,#cats span,#alb button:not(:disabled){font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}[hidden]{display:none!important}
+.b{min-height:50px;padding:7px 18px 4px;border-radius:16px;background:var(--card);font-weight:700;box-shadow:0 4px 0 #43214f2e}.b:active{transform:translateY(3px);box-shadow:0 1px 0 #43214f2e}
+.b.go{background:var(--pink);color:#fff;box-shadow:0 5px 0 var(--pinkd);font-weight:800}.b.go:active{box-shadow:0 2px 0 var(--pinkd)}.b.big{font-size:26px;min-height:66px;border-radius:22px}.b:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row>.b{flex:1 1 auto}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:#f1e4f4;border-radius:14px;padding:4px}.seg button{min-height:44px;border-radius:11px;background:none;padding:4px 4px 1px;font-weight:700;font-size:16px}.seg button[aria-pressed=true]{background:var(--sun);box-shadow:0 2px 0 var(--sund)}
+/* start */
+#scene{display:block;width:100%;height:clamp(250px,46vw,420px)}
+#start .in{max-width:760px;margin:-26px auto 0;padding:0 14px calc(40px + env(safe-area-inset-bottom));display:grid;gap:16px;position:relative}
+#pls{display:grid;gap:10px}.pl{background:var(--card);border-radius:22px;padding:10px;display:grid;grid-template-columns:76px 1fr auto;gap:8px 10px;align-items:center}
+.pl .av{padding:0;background:none;width:76px;height:76px;position:relative}.pl .av svg{width:100%;height:100%;display:block}.pl .av::after{content:"↻";position:absolute;right:-3px;bottom:-3px;width:26px;height:26px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font:800 17px/1 sans-serif}
+.pl input{width:100%;min-height:46px;border:3px solid var(--line);border-radius:14px;background:#fff;padding:4px 12px 1px;font-weight:700;font-size:19px;user-select:text;-webkit-user-select:text}
+.pl .x{width:44px;height:44px;border-radius:50%;background:#f1e4f4;font:800 20px/1 sans-serif}.pl .kind{grid-column:2/-1}.pl .lv{grid-column:1/-1}
+.lbl{display:grid;gap:4px}.lbl>span{font-size:17px;color:var(--ink)}
+/* game */
+#game{--b:min(100vw - 16px,100dvh - 236px);max-width:1100px;margin:auto;min-height:100dvh;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:grid;grid-template:"top" auto "chips" auto "brd" auto "msg" auto/minmax(0,1fr);gap:8px;align-content:start}
+.top{grid-area:top;display:flex;gap:8px;align-items:center}.top h1{flex:1;font-size:30px;padding-top:5px}.top .b{min-height:44px;padding:4px 12px 1px;font-size:16px}
+#chips{grid-area:chips;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.chip{background:#ffffff8c;border-radius:16px;padding:4px 6px;display:flex;gap:6px;align-items:center;border:3px solid #0000;line-height:1.05}.chip.on{background:#fff;border-color:var(--pc)}.chip svg{width:38px;flex:none}.chip b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:700;font-size:16px;padding-top:2px}.chip small{font-size:15px;letter-spacing:.04em}
+@media(max-width:620px){#chips.many .chip{flex-direction:column;gap:0;text-align:center}#chips.many svg{width:30px}#chips.many b{font-size:14px;max-width:100%}#chips.many .chip>span{width:100%}}
+#frame{grid-area:brd;width:max(290px,var(--b));max-width:100%;margin:auto;background:#8fd07a;border-radius:24px;padding:7px;box-shadow:0 6px 0 #5da84c}
+#board{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);aspect-ratio:1}
+.t{padding:0;border-radius:24%;margin:2px;display:grid;place-items:center;font-size:calc(var(--b)/var(--n)*.4);line-height:1;box-shadow:inset 0 -4px 0 #0000001c}.t span{opacity:.62;pointer-events:none}
+.t.go{box-shadow:0 0 0 4px #fff,0 0 0 6px var(--ink);z-index:1;animation:pu .7s infinite alternate}.t.go span{opacity:1}.t.duel{box-shadow:0 0 0 4px var(--sun),0 0 0 7px var(--pink)}@keyframes pu{to{transform:scale(1.05)}}
+.u,.h{position:absolute;left:0;top:0;width:calc(100%/var(--n));height:calc(100%/var(--n));pointer-events:none;transition:transform .45s cubic-bezier(.3,1.4,.6,1);z-index:2}.u svg,.h svg{position:absolute;inset:5%;width:90%;height:90%;overflow:visible}
+.u.can svg{animation:hop .55s infinite alternate ease-in-out}.u.sel svg{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 5px #43214f)}@keyframes hop{to{transform:translateY(-7%)}}
+#msg{grid-area:msg;background:#fff;border-radius:18px;padding:9px 14px 7px;min-height:66px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:18px;line-height:1.2}#msg .b{background:#f1e4f4;flex:none;box-shadow:none;min-height:44px}
+@media(min-aspect-ratio:1/1){#game{--b:min(100dvh - 34px,60vw);grid-template:"brd top" auto "brd chips" auto "brd msg" 1fr/auto minmax(230px,380px);column-gap:16px;justify-content:center;align-content:center}#chips{grid-auto-flow:row}#msg{align-self:start;flex-wrap:wrap}.top{flex-wrap:wrap}.top h1{flex:1 0 100%}}
+/* dialogs */
+dialog{border:0;padding:0;color:var(--ink);background:#fff;border-radius:28px;width:min(600px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#2d5c6bcc}
+.dh{display:flex;align-items:center;gap:10px;padding:8px 14px 6px}.dh svg{width:56px;flex:none}.dh b{display:block;font-size:22px;line-height:1.05;font-weight:800}.dh small{font-size:16px}.dh .e{margin-left:auto;font-size:40px;line-height:1.1}
+#bar{height:8px;background:#f1e4f4}#bar i{display:block;height:100%;background:var(--pink)}
+.db{padding:14px 16px 16px;display:grid;gap:12px}#qt{font-size:clamp(22px,5.8vw,28px);line-height:1.15;font-weight:800}
+#ans{display:grid;gap:10px}#ans button{min-height:58px;padding:9px 16px 5px;border-radius:18px;background:#eef6ff;box-shadow:inset 0 0 0 3px #b9d8f3;font-weight:700;font-size:20px;line-height:1.12;text-align:left}#ans button.ok{background:var(--ok);color:#fff;box-shadow:none}#ans button.no{background:var(--no);color:#fff;box-shadow:none}#ans button.off{visibility:hidden}#ans.done button:not(.ok,.no){display:none}#ans button.ok::before{content:"✓ "}#ans button.no::before{content:"✗ "}
+#fact{background:#fff4cc;border-radius:20px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;line-height:1.2}#fact i{font:normal 54px/1.1 sans-serif;grid-row:1/3}#fact b{font-size:22px;font-weight:800}#fact b.ok{color:var(--ok)}#fact b.no{color:var(--no)}
+#help .b,.soft{background:#f1e4f4;box-shadow:none;font-size:17px;padding:6px 12px 3px}
+.pg{padding:20px 18px;display:grid;gap:12px}.pg h2{font-size:34px}.pg h3{font-size:22px;font-weight:800;margin-top:6px}.pg p{text-wrap:pretty}.grow{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px;line-height:1.1}.grow svg{width:min(90px,100%)}
+#cats{display:grid;grid-template-columns:1fr 1fr;gap:9px}#cats button{border-radius:18px;padding:10px 8px 6px;font-weight:700;line-height:1.05;min-height:88px}#cats span{display:block;font-size:34px;line-height:1.15}
+#alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:7px}#alb button{aspect-ratio:1;border-radius:16px;background:#fff4cc;font-size:36px;line-height:1;padding:0}#alb button:disabled{background:#f3ecf5;cursor:default;font:700 22px/1 "Baloo 2",sans-serif;color:#b9a3c0}#alb button[aria-pressed=true]{box-shadow:0 0 0 4px var(--pink)}
+#albf{background:#fff4cc;border-radius:18px;padding:12px 14px;display:grid;gap:9px;line-height:1.2}
+.win{text-align:center;justify-items:center}.win>svg{width:150px;margin-top:14px}.win>svg,.grow svg{overflow:visible}.grow{padding-top:8px}.st{width:100%;display:grid;gap:8px}.st div{display:flex;align-items:center;gap:10px;background:#f6eef8;border-radius:16px;padding:5px 12px 5px 6px;text-align:left;line-height:1.1}.st svg{width:44px;flex:none}.st span{margin-left:auto;text-align:right}
+.cf{position:fixed;top:-40px;font-size:30px;pointer-events:none;z-index:9;animation:fall 3.4s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(340deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="start"><svg id="scene" viewBox="0 0 900 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Mara, mačka, žaba, lisica i sova na livadi"></svg>
+<div class="in"><button class="b go big" id="cont" hidden>Nastavi igru</button><div id="pls"></div><button class="b" id="add">+ Dodaj igrača</button>
+<div class="lbl"><span>Koliko dugo igramo?</span><div class="seg" id="o-n"><button data-v="5">Kratko</button><button data-v="6">Srednje</button><button data-v="7">Dugo</button></div></div>
+<div class="lbl"><span>Vrijeme za odgovor</span><div class="seg" id="o-t"><button data-v="0">Bez žurbe</button><button data-v="60">1 minuta</button><button data-v="30">30 sekundi</button></div></div>
+<button class="b go big" id="play">Igraj</button><div class="row"><button class="b" id="prac">Vježbaj</button><button class="b" id="album">Moj album</button></div><div class="row"><button class="b" id="rul">Kako se igra?</button><button class="b" data-snd></button><button class="b" id="all">Sve igre</button></div></div></main>
+<main id="game" hidden><div class="top"><h1 id="rd"></h1><button class="b" data-snd></button><button class="b" id="rul2" aria-label="Kako se igra">?</button><button class="b" id="exit">Izlaz</button></div><div id="chips"></div><div id="frame"><div id="board"></div></div><div id="msg"><span id="mt" role="status"></span><button class="b" id="end">Dosta za sada</button></div></main>
+<dialog id="dq"><div class="dh" id="dh"></div><div id="bar"><i></i></div><div class="db"><p id="qt"></p><div id="ans"></div><div class="row" id="help"><button class="b" id="read">🔊 Čitaj</button><button class="b" id="half"></button><button class="b" id="other"></button></div><div id="fact" hidden role="status"></div><button class="b go" id="next" hidden>Dalje</button></div></dialog>
+<dialog id="dp"><div class="pg" id="pg" tabindex="-1" autofocus></div></dialog>
+<script src="pitanja.js"></script><script src="mara.js"></script></body></html>
