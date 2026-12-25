@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8">
 <title>Moje igre</title>
-<meta name="claude:search" content="Početna stranica na hrvatskom s poveznicama na jedanaest igara: tower defense, pogađanje računa i riječi, računanje do cilja, mine, solitaire, utrke, svemirska pucačina, tenkovi, potapanje brodova i kviz na ploči. Svaka igra ima sliku i kratak opis, a gumb bira nasumičnu igru. Tamna, mirna podloga s velikim sličicama. Game launcher, arcade menu.">
+<meta name="claude:search" content="Početna stranica na hrvatskom s poveznicama na dvanaest igara: tower defense, pogađanje računa i riječi, računanje do cilja, mine, solitaire, utrke, svemirska pucačina, tenkovi, potapanje brodova, bombe u labirintu i kviz na ploči. Svaka igra ima sliku i kratak opis, a gumb bira nasumičnu igru. Tamna, mirna podloga s velikim sličicama. Game launcher, arcade menu.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
 <style>
@@ -19,7 +19,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 #list a:first-child img{aspect-ratio:2.3;object-position:50% 40%}#list a:hover img{transform:translateY(-4px)}
 h2{font-size:21px;line-height:1.15;font-weight:600}#list a:first-child h2{font-size:26px}#list p{color:var(--soft);font-size:16px;line-height:1.3}
 #list .last h2::after{content:"zadnje igrano";display:inline-block;margin-left:9px;font-size:13px;line-height:1;padding:4px 8px;border-radius:7px;background:var(--acc);color:var(--aink);vertical-align:3px}
-@media(max-width:620px){#list a{grid-column:span 3}#list a:first-child img{aspect-ratio:1.6}h2{font-size:18px}#list p{font-size:15px}}
+@media(max-width:620px){#list a{grid-column:span 3}#list a:last-child{grid-column:1/-1}#list a:last-child img{aspect-ratio:1.6}#list a:first-child img{aspect-ratio:1.6}h2{font-size:18px}#list p{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><main>
 <header><h1>Moje igre</h1><a id="any" href="kristalna_spirala/index.html">Iznenadi me</a></header>
@@ -27,14 +27,15 @@ h2{font-size:21px;line-height:1.15;font-weight:600}#list a:first-child h2{font-s
 <a data-id="td" href="kristalna_spirala/index.html"><img src="kristalna_spirala/td.webp" alt="Tornjevi uz vijugavu stazu gađaju kukce"><h2>Kristalna spirala</h2><p>Gradi tornjeve uz stazu i zaustavi 40 valova.</p></a>
 <a class="w" data-id="tenk" href="tenkovi/index.html"><img src="tenkovi/tenkovi.webp" alt="Tenkovi među zidovima od cigle na zelenkastom ekranu"><h2>Tenkovi</h2><p>Obrani zastavu kroz 40 razina i pet velikih tenkova.</p></a>
 <a class="w" data-id="brod" href="brodovi/index.html"><img src="brodovi/brodovi.webp" alt="Ploča s pogođenim i potopljenim brodovima"><h2>Potapanje brodova</h2><p>Kampanja od 40 razina i deset posebnih oružja.</p></a>
+<a data-id="bombe" href="bombe/index.html"><img src="bombe/bombe.webp" alt="Radnik s kacigom u labirintu zidova, iznad njega gori fitilj bombe"><h2>Bombe u kanalu</h2><p>Guraj zidove i stigni do bombe na vrijeme.</p></a>
 <a data-id="soli" href="solitaire/index.html"><img src="solitaire/soli.webp" alt="Karte složene u stupce"><h2>Solitaire</h2><p>Klasične karte, svaka podjela je rješiva.</p></a>
 <a data-id="mine" href="mine_u_moru/index.html"><img src="mine_u_moru/mine.webp" alt="Polja s brojkama i bovama"><h2>Mine u moru</h2><p>Minesweeper bez pogađanja napamet.</p></a>
 <a data-id="rijec" href="pogodi_rijec/index.html"><img src="pogodi_rijec/rijec.webp" alt="Redovi slova u zelenoj, žutoj i sivoj"><h2>Pogodi riječ</h2><p>Pet slova, šest pokušaja, na hrvatskom.</p></a>
 <a data-id="racun" href="pogodi_racun/index.html"><img src="pogodi_racun/racun.webp" alt="Računi s obojenim brojkama"><h2>Pogodi račun</h2><p>Otkrij skriveni račun u šest pokušaja.</p></a>
 <a data-id="cilj" href="do_cilja/index.html"><img src="do_cilja/cilj.webp" alt="Planinar pred vrhom i zastavom s brojem 431"><h2>Do cilja</h2><p>Računaj od zadanih brojeva do zastave.</p></a>
 <a data-id="krug" href="zadnji_krug/index.html"><img src="zadnji_krug/zadnji_krug.webp" alt="Trkaći auti na gradskoj stazi pred ciljnom crtom"><h2>Zadnji krug</h2><p>Utrke s oružjem, od gradskog auta do vrha ljestvice.</p></a>
-<a class="w" data-id="bura" href="bura/Bura.html"><img src="bura/bura.webp" alt="Crveno-bijela letjelica ispred planeta s prstenom"><h2>Bura</h2><p>Svemirska pucačina kroz osam svjetova.</p></a>
-<a class="w" data-id="sraz" href="sraz/sraz.html"><img src="sraz/sraz.webp" alt="Vojnik i vitez na konju pred utvrdom sa zastavom"><h2>Okršaj znanjem</h2><p>Kviz na ploči za dva do četiri igrača.</p></a>
+<a data-id="bura" href="bura/Bura.html"><img src="bura/bura.webp" alt="Crveno-bijela letjelica ispred planeta s prstenom"><h2>Bura</h2><p>Svemirska pucačina kroz osam svjetova.</p></a>
+<a data-id="sraz" href="sraz/sraz.html"><img src="sraz/sraz.webp" alt="Vojnik i vitez na konju pred utvrdom sa zastavom"><h2>Okršaj znanjem</h2><p>Kviz na ploči za dva do četiri igrača.</p></a>
 </nav></main>
 <script>{
 const A=[...document.querySelectorAll('#list a')],any=document.getElementById('any');let last=null;
