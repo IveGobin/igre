@@ -134,9 +134,9 @@ const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d'),C=40,TAU=
 const HUE={fire:'#f0562b',water:'#2f9be0',earth:'#a8743d',air:'#f4cf3d',arrow:'#d2453c',cannon:'#59636e'};
 const NAME={fire:'Vatra',water:'Voda',earth:'Zemlja',air:'Munja'},ACC={fire:'vatru',water:'vodu',earth:'zemlju',air:'munju'};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let g=newGame(),pick='arrow',sel=null,hov=null,paused=false,speed=1,auto=false,snd=false,started=false,fx=[],clock=0,saved=null,best=0,diff='mid',dirty=true;
+let g=newGame(),pick='arrow',sel=null,hov=null,paused=false,speed=1,auto=false,snd=true,started=false,fx=[],clock=0,saved=null,best=0,diff='mid',dirty=true;
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
-best=ls('spirala-best')||0;
+best=ls('spirala-best')||0;snd=ls('spirala-zvuk')!==false;
 // spremanje: uvijek zadnje stanje između valova
 function pack(){return{map:2,r6:1,k2:1,diff:g.diff,gold:g.gold,lives:g.lives,crystals:g.crystals,wave:g.wave,cleared:g.cleared,score:g.score,rate:g.rate,pow:g.pow,endless:g.endless,towers:g.towers.map(({k,x,y,l,spent,mode,kills,fresh})=>({k,x,y,l,spent,mode,kills,fresh}))}}
 function save(){if(started&&!g.over&&idle(g)){saved=pack();ls('spirala-save',saved)}}
@@ -212,8 +212,11 @@ function draw(){size();c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);c.setTran
  else if(hov&&!sel){c.strokeStyle='#fffbe0aa';c.lineWidth=2;c.strokeRect(hov[0]*C+1,hov[1]*C+1,38,38)}}
 
 // ---------- zvuk ----------
-let ac=null,lastS={};
-function tone(k,f,f2,d,type='square',v=.05){if(!snd)return;const n=performance.now();if(n-(lastS[k]||0)<70)return;lastS[k]=n;try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f2,ac.currentTime+d);a.gain.setValueAtTime(v,ac.currentTime);a.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(a).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
+let ac=null,out,lastS={};
+/* iPhone: "playback" is heard in silent mode too; a paused or interrupted context may only be resumed from a tap */
+function wake(){if(!snd)return;try{if(!ac){try{navigator.audioSession.type=snd?'playback':'auto'}catch{}ac=new AudioContext();out=ac.createGain();out.gain.value=2.5;out.connect(ac.destination)}if(ac.state!='running')ac.resume()}catch{}}
+for(const n of['touchend','pointerup','click','keydown'])addEventListener(n,wake,true);
+function tone(k,f,f2,d,type='square',v=.05){if(!snd)return;const n=performance.now();if(n-(lastS[k]||0)<70)return;lastS[k]=n;try{wake();const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f2,ac.currentTime+d);a.gain.setValueAtTime(v,ac.currentTime);a.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(a).connect(out);o.start();o.stop(ac.currentTime+d)}catch{}}
 const FIRE={arrow:[700,350,.06],cannon:[140,45,.18],fire:[300,90,.14],water:[500,900,.08],earth:[90,35,.25],air:[1500,200,.1]};
 function events(){for(const v of g.ev){const x=v.x*C,y=v.y*C;
  if(v.e=='fire')tone('f'+v.k,...FIRE[v.k],v.k=='air'?'sawtooth':'triangle',.04);
@@ -236,7 +239,7 @@ function ui(){dirty=false;for(const k of['gold','lives','score'])$(k).textConten
  $('lab').hidden=!g.crystals||!started;for(const b of $('labs').children){const k=b.dataset.l;if(k=='rate'){b.disabled=g.rate>=MAXR;b.textContent=b.disabled?`Kamata ${MAXR} % je najviša`:`Kamata ${g.rate} % → ${g.rate+2} %`}else{b.textContent=g.pow[k]==0?`Otključaj ${ACC[k]}`:g.pow[k]==1?`Ojačaj ${ACC[k]}: +30 % štete`:`${NAME[k]} je na vrhu`;b.disabled=g.pow[k]>1}}
  const done=g.wave>=LAST&&!g.endless;$('next').disabled=!started||!!g.over||g.spawn.length>0||done;$('next').textContent=g.wave?'Sljedeći val':'Pokreni val';
  $('pause').textContent=paused?'Nastavi':'Pauza';$('speed').textContent=speed+'×';
- for(const[i,v]of[['auto',auto],['snd',snd]]){$(i).classList.toggle('on',v);$(i).setAttribute('aria-pressed',v)}
+ for(const[i,v]of[['auto',auto],['snd',snd]]){$(i).classList.toggle('on',v);$(i).setAttribute('aria-pressed',v)}$('snd').textContent='Zvuk: '+(snd?'da':'ne');
  if(done)$('preview').textContent='Ovo je posljednji val.';else{const w=waveInfo(g.wave+1,g.diff),q=K[w.k];$('preview').innerHTML=`<b>Val ${w.w}: ${q.n}${w.el?` (${NAME[w.el].toLowerCase()})`:''}</b>, ${w.count} × ${w.hp} zdravlja, ${w.worth} zl. po komadu${q.tag?', '+q.tag:''}.${w.el?` Slabi su na ${ACC[WEAK[w.el]]}, otporni na ${ACC[w.el]}.`:''}`}
  info()}
 const stats=(k,l,n)=>{const a=stat(g,k,l),b=n?stat(g,k,l+1):null,f=v=>v.toLocaleString('hr'),q=T[k],r=(t,x,y)=>`<dt>${t}</dt><dd>${x}${y!=null&&y!=x?` <i>→ ${y}</i>`:''}</dd>`;
@@ -262,7 +265,7 @@ const doUp=()=>{if(sel&&!g.over&&upgrade(g,sel)){tone('u',400,900,.15,'triangle'
 $('pop').onclick=doUp;$('info').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='up')doUp();else if(b.id=='sell')doSell();else if(b.dataset.m){sel.mode=b.dataset.m;save();dirty=true}};
 function go(){if(!started)return;const i=nextWave(g);if(i!=null){paused=false;say(i?`Kamata: +${i} zlata (${g.rate} %, najviše ${CAP}).`:'');dirty=true}}
 $('next').onclick=go;const doPause=()=>{if(started&&!g.over){paused=!paused;dirty=true}};$('pause').onclick=doPause;
-$('speed').onclick=()=>{speed=speed%3+1;dirty=true};$('auto').onclick=()=>{auto=!auto;dirty=true};$('snd').onclick=()=>{snd=!snd;tone('on',500,800,.1);dirty=true};
+$('speed').onclick=()=>{speed=speed%3+1;dirty=true};$('auto').onclick=()=>{auto=!auto;dirty=true};$('snd').onclick=()=>{snd=!snd;ls('spirala-zvuk',snd);try{navigator.audioSession.type=snd?'playback':'auto'}catch{}if(!snd)ac?.suspend();tone('on',500,800,.1);dirty=true};
 $('reset').onclick=()=>{if(started&&!g.over&&!paused)paused=true;menu();dirty=true};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||!$('over').hidden)return;const k=e.key.toLowerCase(),n=+k;
  if(document.activeElement==cv){const m={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}[k];if(m){hov=hov||[9,5];hov=[Math.min(17,Math.max(0,hov[0]+m[0])),Math.min(17,Math.max(0,hov[1]+m[1]))];e.preventDefault();return}if(k=='enter'&&hov){act(...hov);return}}

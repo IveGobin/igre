@@ -8,7 +8,10 @@ const MUSIC=[
  {k:'kisa',n:'Kiša na limu',d:'Kiša i tihi klavir',bpm:56},
  {k:'nista',n:'Bez glazbe',d:'Samo motor i efekti',bpm:60}];
 const AU={on:true,track:'olovo',vol:{mus:70,eng:60,fx:75},ctx:null,
- init(){if(this.ctx){this.ctx.resume?.();return}try{const A=new(window.AudioContext||window.webkitAudioContext)();this.build(A);setInterval(()=>this.seq(),60)}catch(e){this.ctx=null}},
+ /* iPhone: "playback" is heard in silent mode too; a paused or interrupted context may only be resumed from a tap */
+ sess(){try{navigator.audioSession.type=this.on?'playback':'auto'}catch{}},
+ wake(){const c=AU.ctx;if(c&&AU.on&&c.state!=='running')c.resume()},
+ init(){this.sess();if(this.ctx){this.ctx.resume?.();return}try{const A=new(window.AudioContext||window.webkitAudioContext)();this.build(A);setInterval(()=>this.seq(),60)}catch(e){this.ctx=null}},
  build(A){this.ctx=A;const G=(to,v=1)=>{const g=A.createGain();g.gain.value=v;g.connect(to);return g};
   const k=A.createDynamicsCompressor();k.connect(A.destination);this.out=G(k);this.fx=G(this.out);this.eb=G(this.out);this.mg=G(this.out);
   const b=A.createBuffer(1,A.sampleRate*3,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.nb=b;

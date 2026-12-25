@@ -198,7 +198,8 @@ function build(L){const A=L.lay,mkc=w=>{const c=document.createElement('canvas')
 
 /* ---------- audio ---------- */
 let ac,mg,sg,nb,song=null,nextT=0,stepN=0;
-function audio(){if(ac){if(ac.state==='suspended'&&!store.mute)ac.resume();return}
+/* iPhone: "playback" is heard in silent mode too; a paused or interrupted context may only be resumed from a tap */
+function audio(){try{navigator.audioSession.type=!store.mute?'playback':'auto'}catch{}if(ac){if(ac.state!=='running'&&!store.mute)ac.resume();return}
  try{ac=new(self.AudioContext||self.webkitAudioContext)();const out=ac.createDynamicsCompressor();out.connect(ac.destination);mg=ac.createGain();mg.gain.value=.2;mg.connect(out);sg=ac.createGain();sg.gain.value=.3;sg.connect(out);
  nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=random()*2-1;if(store.mute)ac.suspend();setInterval(seq,60)}catch(e){ac=null}}
 function osc(type,f0,f1,t,d,v,dst=sg){const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(max(20,f1),t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a);a.connect(dst);o.start(t);o.stop(t+d+.02)}
@@ -437,6 +438,7 @@ let pid=null,lx,ly;
 addEventListener('pointerdown',e=>{if(mode!=='play'||paused||e.target.closest('button'))return;audio();if(pid!==null){power();return}pid=e.pointerId;lx=e.clientX;ly=e.clientY;touch.on=1;if(e.pointerType==='touch')touch.auto=1});
 addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const k=W/$('stage').clientWidth*1.25;touch.dx+=(e.clientX-lx)*k;touch.dy+=(e.clientY-ly)*k;lx=e.clientX;ly=e.clientY});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerId===pid){pid=null;touch.on=0;touch.dx=touch.dy=0}});
+for(const n of['touchend','pointerup'])addEventListener(n,()=>{if(ac)audio()},true);
 addEventListener('contextmenu',e=>{if(mode==='play')e.preventDefault()});
 const auto=()=>{if(mode==='play'&&!paused)pause()};addEventListener('blur',()=>{if(performance.now()-fsT>1500)auto()});document.addEventListener('visibilitychange',()=>{if(document.hidden)auto()});
 function fit(){const m=mode==='menu',aw=innerWidth,ih=innerHeight,st=$('stage');full=!m&&aw>ih&&(coarse.matches||ih<=520);document.body.classList.toggle('full',full);

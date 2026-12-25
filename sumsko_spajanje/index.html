@@ -68,9 +68,9 @@ function step(g,dt){if(g.over)return;g.wait-=dt;const h=dt/SUB,B=g.b;
 </script>
 <script>{
 const $=i=>document.getElementById(i),KEY='spoj-1',TAU=Math.PI*2,cv=$('cv'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let g=newGame(),best=0,seen=0,snd=false,aim=200,held=false,fx=[],sc=1,last=0,acc=0,dirty=true,saveT=0;
+let g=newGame(),best=0,seen=0,snd=true,aim=200,held=false,fx=[],sc=1,last=0,acc=0,dirty=true,saveT=0;
 const ls=v=>{try{if(v)localStorage.setItem(KEY,JSON.stringify(v));else return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
-const pack=()=>({best,seen,snd,g:g.over?null:{score:g.score,cur:g.cur,next:g.next,shakes:g.shakes,top:g.top,b:g.b.map(b=>[b.k,...[b.x,b.y,b.vx,b.vy,b.a].map(v=>Math.round(v*100)/100)])}});
+const pack=()=>({best,seen,zvuk:snd,g:g.over?null:{score:g.score,cur:g.cur,next:g.next,shakes:g.shakes,top:g.top,b:g.b.map(b=>[b.k,...[b.x,b.y,b.vx,b.vy,b.a].map(v=>Math.round(v*100)/100)])}});
 // ---------- životinje, nacrtane u krugu polumjera 1 ----------
 function animal(c,k){const O=(x,y,a,b,f,r=0)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,r,0,TAU);c.fill()},P=(f,...p)=>{c.fillStyle=f;c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()},
   Ln=(w,s,...p)=>{c.strokeStyle=s;c.lineWidth=w;c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke()},
@@ -100,9 +100,12 @@ function draw(){const w=Math.round(cv.clientWidth*Math.min(2.5,devicePixelRatio|
  for(const b of g.b)put(c,b.k,b.x,b.y,rad(b),b.a);
  for(const f of fx){const p=f.t/f.d;c.globalAlpha=1-p;if(f.s){c.font='600 '+f.z+'px Fredoka,sans-serif';c.textAlign='center';c.lineWidth=5;c.lineJoin='round';c.strokeStyle='#4a3230';c.strokeText(f.s,f.x,f.y-p*34);c.fillStyle='#fff3d6';c.fillText(f.s,f.x,f.y-p*34)}else{c.fillStyle=f.c;c.beginPath();c.arc(f.x+f.vx*f.t,f.y+f.vy*f.t+300*f.t*f.t,f.r*(1-p*.6),0,TAU);c.fill()}c.globalAlpha=1}}
 function ui(){dirty=false;$('score').textContent=g.score.toLocaleString('hr');$('best').textContent=best.toLocaleString('hr');icon($('nx').querySelector('canvas'),g.next);
- [...$('chain').children].forEach((e,i)=>e.className=i<5||i<=seen?'got':'');$('shake').textContent=`Protresi (${g.shakes})`;$('shake').disabled=!g.shakes||g.over;$('snd').className=snd?'on':'';$('snd').setAttribute('aria-pressed',snd);
+ [...$('chain').children].forEach((e,i)=>e.className=i<5||i<=seen?'got':'');$('shake').textContent=`Protresi (${g.shakes})`;$('shake').disabled=!g.shakes||g.over;$('snd').className=snd?'on':'';$('snd').setAttribute('aria-pressed',snd);$('snd').textContent='Zvuk: '+(snd?'da':'ne');
  $('over').hidden=!g.over;if(g.over)$('res').textContent=`${g.score.toLocaleString('hr')} bodova${g.rec?', novi rekord!':'.'} Najveća životinja: ${NAMES[g.top]}.`}
-let ac;function tone(f,f2,d,v=.07){if(!snd)return;try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(a).connect(ac.destination);o.start();o.stop(n+d)}catch{}}
+/* iPhone: "playback" is heard in silent mode too; a paused or interrupted context may only be resumed from a tap */
+let ac;function wake(){if(!snd)return;try{if(!ac){try{navigator.audioSession.type=snd?'playback':'auto'}catch{}ac=new AudioContext()}if(ac.state!='running')ac.resume()}catch{}}
+for(const n of['touchend','pointerup','click','keydown'])addEventListener(n,wake,true);
+function tone(f,f2,d,v=.07){if(!snd)return;try{wake();const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(a).connect(ac.destination);o.start();o.stop(n+d)}catch{}}
 const COL=['#cf5146','#eebf4f','#a6a4ad','#5f8fb5','#7fae68','#7a5b45','#d8c7b4','#d9824a','#5b5759','#8a6f8e','#8c6243'];
 const START='Pomakni i klikni da ispustiš životinju. Dvije iste se spoje.';let msg=START;const say=s=>{$('msg').textContent=msg=s};
 function go(x){aim=x;if(drop(g,x)){tone(320,190,.09);if(msg==START)say('Ne daj im da prijeđu isprekidanu crtu.');dirty=true}}
@@ -112,7 +115,7 @@ cv.onpointerup=e=>{if(held){held=false;go(px(e))}};cv.onpointercancel=()=>held=f
 const keys={};addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key=='ArrowLeft'||e.key=='ArrowRight'){keys[e.key]=1;e.preventDefault()}else if((e.key==' '||e.key=='ArrowDown')&&e.target.tagName!='BUTTON'){e.preventDefault();if(!e.repeat)go(aim)}});addEventListener('keyup',e=>keys[e.key]=0);
 function fresh(){g=newGame();fx=[];say(START);dirty=true;ls(pack())}let sure=0;
 $('new').onclick=()=>{fresh();cv.focus({preventScroll:true})};$('re').onclick=()=>{if(g.b.length>4&&!g.over&&Date.now()-sure>4000){sure=Date.now();return say('Pritisni „Nova” još jednom ako želiš prekinuti ovu igru.')}sure=0;fresh()};
-$('shake').onclick=()=>{if(shake(g)){tone(120,60,.3,.1);dirty=true}};$('snd').onclick=()=>{snd=!snd;tone(400,700,.12);dirty=true};
+$('shake').onclick=()=>{if(shake(g)){tone(120,60,.3,.1);dirty=true}};$('snd').onclick=()=>{snd=!snd;ls(pack());try{navigator.audioSession.type=snd?'playback':'auto'}catch{}if(!snd)ac?.suspend();tone(400,700,.12);dirty=true};
 addEventListener('click',e=>{if(e.detail&&e.target.tagName=='BUTTON')e.target.blur()});
 function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(keys.ArrowLeft)aim-=260*dt;if(keys.ArrowRight)aim+=260*dt;aim=Math.max(15,Math.min(W-15,aim));
  if(!g.over){acc+=dt;while(acc>=1/60){acc-=1/60;step(g,1/60)}
@@ -123,7 +126,7 @@ function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(keys.ArrowLe
   if(g.over){dirty=true;tone(300,80,.6,.1);ls(pack())}else if((saveT+=dt)>1){saveT=0;ls(pack())}}
  for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<f.d);if(dirty)ui();draw();requestAnimationFrame(frame)}
 addEventListener('pagehide',()=>ls(pack()));
-const boot=s=>{if(!s)return;best=s.best||0;seen=s.seen||0;snd=!!s.snd;if(s.g){g=newGame();const{b,...r}=s.g;Object.assign(g,r);for(const[k,x,y,vx,vy,a]of b)Object.assign(add(g,k,x,y,1),{vx,vy,a});if(b.length)say('Nastavi gdje si stao.')}dirty=true};
+const boot=s=>{if(!s)return;best=s.best||0;seen=s.seen||0;snd=s.zvuk!==false;if(s.g){g=newGame();const{b,...r}=s.g;Object.assign(g,r);for(const[k,x,y,vx,vy,a]of b)Object.assign(add(g,k,x,y,1),{vx,vy,a});if(b.length)say('Nastavi gdje si stao.')}dirty=true};
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({S:pack()}));boot(ls());say(msg);if(hot?.ready)hot.ready(d=>boot(d?.S));else boot(hot?.data?.S);
 requestAnimationFrame(frame);
 }</script></body></html>

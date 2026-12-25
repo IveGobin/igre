@@ -48,7 +48,10 @@ $('scene').innerHTML=s}
 let Q=[],by=[],G=null,busy=false,gen=0,snd=LS.get('zvuk')!==false,used=new Set(LS.get('vidjena')||[]);
 const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
 const save=()=>{if(G&&!G.kraj)LS.set('partija',G);else LS.del('partija')};
-let ac;const tone=(...f)=>{if(!snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();f.forEach((x,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;o.type='triangle';o.frequency.value=x;g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)})}catch{}};
+/* iPhone: "playback" is heard in silent mode too; a paused or interrupted context may only be resumed from a tap */
+let ac;const wake=()=>{if(!snd)return;try{if(!ac){try{navigator.audioSession.type=snd?'playback':'auto'}catch{}ac=new(window.AudioContext||window.webkitAudioContext)()}if(ac.state!='running')ac.resume()}catch{}};
+for(const n of['touchend','pointerup','click','keydown'])addEventListener(n,wake,true);
+const tone=(...f)=>{if(!snd)return;try{wake();f.forEach((x,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;o.type='triangle';o.frequency.value=x;g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)})}catch{}};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 const setup=LS.get('igraci')||[['Igrač 1','0'],['Računalo','2'],['','x'],['','x']];
@@ -176,7 +179,7 @@ $('board').onclick=e=>{const t=e.target.closest('.t');if(!t||busy||G.kraj||G.pl[
  if(s&&cilj(s).some(m=>m.r==r&&m.c==c))potez(s,r,c);else if(!s)$('mt').textContent='Najprije odaberi svoju figuru s isprekidanim krugom.'};
 $('b-new').onclick=novi;$('b-cont').onclick=()=>{const g=LS.get('partija');if(g)nastavi(g)};
 $('b-end').onclick=()=>{if(!busy)sljedeci()};$('b-exit').onclick=izlaz;
-const zv=()=>$('b-snd').textContent='Zvuk: '+(snd?'da':'ne');zv();$('b-snd').onclick=()=>{snd=!snd;LS.set('zvuk',snd);zv();tone(523)};
+const zv=()=>$('b-snd').textContent='Zvuk: '+(snd?'da':'ne');zv();$('b-snd').onclick=()=>{snd=!snd;try{navigator.audioSession.type=snd?'playback':'auto'}catch{}if(!snd)ac?.suspend();LS.set('zvuk',snd);zv();tone(523)};
 document.querySelectorAll('[data-rules]').forEach(b=>b.onclick=()=>$('dr').showModal());$('r-x').onclick=()=>$('dr').close();
 
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({G:G&&!G.kraj&&!$('game').hidden?G:null}));
