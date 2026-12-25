@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8">
 <title>Potapanje brodova</title>
-<meta name="claude:search" content="Potapanje brodova na hrvatskom, u stilu ručnih konzola s kraja osamdesetih, nadahnuto klasikom Battleship. Igrač razmjesti pet brodova i gađa protivničko more. Tri težine, klasična pravila, salva ili posebna oružja, četiri nijanse, dodir, miš i tipkovnica. Sea battle, naval strategy.">
+<meta name="claude:search" content="Potapanje brodova na hrvatskom, u stilu ručnih konzola s kraja osamdesetih, nadahnuto klasikom Battleship. Igrač razmjesti pet brodova i gađa protivničko more. Kampanja od 40 razina s deset posebnih oružja, brza bitka s tri težine i troje pravila, četiri nijanse, dodir, miš i tipkovnica. Sea battle, naval strategy.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&display=swap">
@@ -14,11 +14,13 @@ button[aria-pressed=true]{background:var(--on);color:var(--deep)}button:disabled
 .go{background:var(--red);color:#fff;font-weight:700}a{color:inherit}
 :focus-visible{outline:3px solid var(--on);outline-offset:2px}[hidden]{display:none!important}
 h1,h2,p{margin:0}h1{font-size:clamp(38px,11vw,64px);line-height:.95;font-weight:700}h2{font-size:20px;font-weight:400;color:var(--soft)}
-#title,#game{min-height:100dvh;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#title,#game,#camp{min-height:100dvh;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 #title{display:grid;align-content:center;justify-content:center;gap:18px;grid-template-columns:minmax(0,440px)}
 #title canvas{width:100%;image-rendering:pixelated;border:10px solid var(--deep);border-radius:10px 10px 26px 10px}
 .set{display:grid;gap:6px}.row{display:flex;gap:8px;flex-wrap:wrap}.set .row>*{flex:1}.set p{color:var(--soft);min-height:2.6em}
-#play{font-size:30px;min-height:56px}
+#play,#tocamp{font-size:28px;min-height:54px}
+#camp{max-width:640px;margin:auto;display:grid;gap:14px;align-content:start}#camp header{display:flex;justify-content:space-between;align-items:center}#camp header b{font-size:26px;font-weight:400}
+.lv{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}.lv button{padding:4px 0;min-height:52px;font-size:22px;line-height:1;display:grid;justify-items:center;align-content:center;gap:5px}.lv i{display:flex;gap:2px;height:5px}.lv s{width:7px;height:5px;background:#ffffff2e}.lv s.on{background:var(--p1)}.lv .now{background:var(--red)}.lv .now s{background:#fff6}
 #game{--b:min(100vw - 24px,100dvh - 300px,560px);display:grid;grid-template:"top" auto "big" auto "say" auto "ctl" auto "side" auto/minmax(0,var(--b));justify-content:center;align-content:start;gap:8px}
 #top{grid-area:top;display:flex;align-items:center;gap:10px;justify-content:space-between}#top b{font-size:26px}
 #big{grid-area:big;width:100%;aspect-ratio:1;image-rendering:pixelated;background:var(--p0);border:6px solid var(--deep);border-radius:8px;touch-action:none;cursor:crosshair}
@@ -34,12 +36,14 @@ h1,h2,p{margin:0}h1{font-size:clamp(38px,11vw,64px);line-height:.95;font-weight:
 <main id="title">
  <canvas id="art" width="160" height="72" aria-hidden="true"></canvas>
  <h1>Potapanje brodova</h1>
- <div class="set"><h2>Protivnik</h2><div class="row" id="s-dif"></div></div>
+ <button class="go" id="tocamp"></button>
+ <div class="set"><h2>Brza bitka, protivnik</h2><div class="row" id="s-dif"></div></div>
  <div class="set"><h2>Pravila</h2><div class="row" id="s-rul"></div><p id="s-txt"></p></div>
- <button class="go" id="play">Razmjesti flotu</button>
+ <button id="play">Brza bitka</button>
  <div class="row"><button id="snd"></button><button id="pal"></button><a href="../index.html" style="padding:10px">Sve igre</a></div>
  <p id="stat"></p>
 </main>
+<main id="camp" hidden><header><b>Kampanja</b><button id="cback">Izbornik</button></header><div id="seas" style="display:grid;gap:14px"></div></main>
 <main id="game" hidden>
  <div id="top"><b id="who"></b><button id="quit">Izbornik</button></div>
  <canvas id="big" width="170" height="170" tabindex="0" aria-label="Ploča, strelice pomiču nišan"></canvas>
@@ -49,24 +53,39 @@ h1,h2,p{margin:0}h1{font-size:clamp(38px,11vw,64px);line-height:.95;font-weight:
 <script>
 {
 const $=i=>document.getElementById(i),rnd=n=>Math.floor(Math.random()*n),KEY='brodovi-1',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let st={dif:1,rul:0,snd:true,pal:0,w:[0,0,0],l:[0,0,0]};try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+let st={dif:1,rul:0,snd:true,pal:0,w:[0,0,0],l:[0,0,0],c:1,cs:[]};try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
 const PALS=[['Zelena','#dbe8b0','#9db765','#4f7a3f','#17301f'],['Siva','#eceade','#b3b1a6','#6d6c68','#1d1d22'],['Jantar','#ffe9b8','#e8ae55','#a55a25','#3a1712']];let P=PALS[st.pal]||PALS[0];
 const DIF=['Mornar','Kapetan','Admiral'],RUL=[['Klasično','Svatko puca jednom, pa je na redu drugi.'],['Salva','Imaš onoliko hitaca koliko ti brodova još plovi.'],['Oružja','Jedan hitac po potezu, a tri broda nose i posebno oružje.']];
-const FLEET=[[5,'Nosač','Nosač je potopljen'],[4,'Bojni brod','Bojni brod je potopljen'],[3,'Krstarica','Krstarica je potopljena'],[3,'Podmornica','Podmornica je potopljena'],[2,'Razarač','Razarač je potopljen']];
-/* weapon: carried by ship i, usable while that ship floats */
-const WEP={raf:{s:1,n:'Rafal',c:2,h:'Rafal gađa pet polja u križ.'},tor:{s:3,n:'Torpedo',c:2,h:'Torpedo ide stupcem odozdo i pogađa prvi brod.'},izv:{s:0,n:'Izviđač',c:1,h:'Izviđač otkriva devet polja, ali ne puca.'}};
+const FLEET=[[5,'Nosač','Nosač je potopljen'],[4,'Bojni brod','Bojni brod je potopljen'],[3,'Krstarica','Krstarica je potopljena'],[3,'Podmornica','Podmornica je potopljena'],[2,'Razarač','Razarač je potopljen'],[1,'Čamac','Čamac je potopljen']];
+/* s, c: carrying ship and supply in quick battle; u: campaign level that unlocks it; t: v = can be turned, f = needs no target */
+const WEP={raf:{s:1,n:'Rafal',c:2,u:9,h:'Rafal gađa pet polja u križ.'},tor:{s:3,n:'Torpedo',c:2,u:12,h:'Torpedo ide stupcem odozdo i pogađa prvi brod.'},izv:{s:0,n:'Izviđač',c:1,u:4,h:'Izviđač otkriva devet polja, ali ne puca.'},
+ dup:{n:'Dvojka',u:2,t:'v',h:'Dvojka gađa dva susjedna polja.'},red:{n:'Trojka',u:6,t:'v',h:'Trojka gađa tri polja u nizu.'},son:{n:'Sonar',u:16,t:'f',h:'Sonar bilo gdje na ploči otkriva jedno polje s brodom.'},bok:{n:'Bočni',u:20,h:'Bočni torpedo ide redom slijeva i pogađa prvi brod.'},tes:{n:'Teška',u:25,h:'Teška raketa gađa svih devet polja oko nišana.'},kis:{n:'Kiša',u:30,t:'f',h:'Kiša raketa gađa osam nasumičnih polja.'},nav:{n:'Navođena',u:35,h:'Navođena raketa skreće na brod do dva polja od nišana.'}};
+const ORD=Object.keys(WEP).sort((a,b)=>WEP[a].u-WEP[b].u),SEAS=['Jadran','Sredozemlje','Atlantik','Tihi ocean','Ledeno more'];
+/* campaign level 1-40: enemy fleet, supplies of both sides and how well the enemy aims */
+function level(n){const own=ORD.filter(k=>WEP[k].u<=n),w={},e={};let pick=own.slice(-1);if(own.length>5){const rest=own.slice(0,-1);if(!['izv','son'].includes(pick[0]))pick.push(n%2&&rest.includes('son')?'son':'izv');for(let i=0;pick.length<5;i++){const k=rest[(n*3+i)%rest.length];if(!pick.includes(k))pick.push(k)}}else pick=own;
+ for(const k of ORD)if(pick.includes(k))w[k]=(['dup','red'].includes(k)?2:1)+EXTRA.filter(x=>n>=x).length;
+ const ek=['raf','tor','izv','red','bok','tes'];for(let i=0;i<Math.max(0,Math.floor((n-6)/8));i++){const k=ek[(i+n)%(n<28?4:6)];e[k]=(e[k]||0)+1}
+ const f=n<4?[1,2,4]:n<9?[1,2,3,4]:[0,1,2,3,4];if(n>18)f.push(4);if(n>26)f.push(2);if(n>34)f.push(4);if(n>31&&n%8===0){f.push(5);w.son=(w.son||0)+2}/* a one-square boat needs sonar */
+ return{n,w,e,f,q:n<=14?[0,1,(n-1)/13]:[1,2,(n-14)/50],nw:ORD.find(k=>WEP[k].u===n)}}
+const EXTRA=[20,28,33,37];
 
 /* ---------- rules ---------- */
 const cells=s=>Array.from({length:s.n},(_,i)=>s.v?s.x+(s.y+i)*10:s.x+i+s.y*10);
-const fits=(ships,s)=>s.x>=0&&s.y>=0&&(s.v?s.x<10&&s.y+s.n<=10:s.y<10&&s.x+s.n<=10)&&!ships.some(o=>o!==s&&o.i!==s.i&&cells(o).some(c=>cells(s).includes(c)));
-function randomFleet(){const a=[];for(let i=0;i<5;i++){let s;do s={i,n:FLEET[i][0],x:rnd(10),y:rnd(10),v:rnd(2),h:0};while(!fits(a,s));a.push(s)}return a}
-const board=()=>({ships:randomFleet(),shot:Array(100).fill(0),seen:Array(100).fill(0),w:{raf:WEP.raf.c,tor:WEP.tor.c,izv:WEP.izv.c}});
+const fits=(ships,s)=>s.x>=0&&s.y>=0&&(s.v?s.x<10&&s.y+s.n<=10:s.y<10&&s.x+s.n<=10)&&!ships.some(o=>o!==s&&o.k!==s.k&&cells(o).some(c=>cells(s).includes(c)));
+function randomFleet(t=[0,1,2,3,4]){const a=[];t.forEach((i,k)=>{let s;do s={k,i,n:FLEET[i][0],x:rnd(10),y:rnd(10),v:rnd(2),h:0};while(!fits(a,s));a.push(s)});return a}
+const board=(t,w)=>({ships:randomFleet(t),shot:Array(100).fill(0),seen:Array(100).fill(0),w:w||{raf:2,tor:2,izv:1}});
 const at=(b,c)=>b.ships.find(s=>cells(s).includes(c)),alive=b=>b.ships.filter(s=>s.h<s.n).length;
 /* shot: 1 miss, 2 hit, 3 sunk */
 function hit(b,c){if(b.shot[c])return null;const s=at(b,c);if(!s){b.shot[c]=1;return{c,r:1}}s.h++;b.shot[c]=2;if(s.h===s.n){for(const k of cells(s))b.shot[k]=3;return{c,r:3,s}}return{c,r:2}}
 const near=(c,full)=>{const x=c%10,y=c/10|0,o=[];for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if((full||!i||!j)&&x+i>=0&&x+i<10&&y+j>=0&&y+j<10)o.push(x+i+(y+j)*10);return o};
-function torPath(b,x){const p=[];for(let y=9;y>=0;y--){const c=x+y*10;p.push(c);if(at(b,c)&&!b.shot[c])break}return p}
+function torPath(b,x,row){const p=[];for(let i=0;i<10;i++){const c=row?i+x*10:x+(9-i)*10;p.push(c);if(at(b,c)&&!b.shot[c])break}return p}
+const line=(c,n,v)=>{const x=c%10,y=c/10|0,o=[];for(let i=0;i<n;i++){const d=n===2?i:i-1,X=v?x:x+d,Y=v?y+d:y;if(X>=0&&Y>=0&&X<10&&Y<10)o.push(X+Y*10)}return o};
+/* squares shown under the aim, and the squares really hit */
+const foot=(k,c,v)=>k==='raf'?near(c):k==='izv'||k==='tes'?near(c,1):k==='tor'?torCol(c):k==='bok'?Array.from({length:10},(_,i)=>i+(c/10|0)*10):k==='dup'?line(c,2,v):k==='red'?line(c,3,v):k==='son'||k==='kis'?[]:[c];
+const torCol=c=>Array.from({length:10},(_,i)=>c%10+i*10);
+function targets(b,k,c,v){if(k==='tor')return torPath(b,c%10);if(k==='bok')return torPath(b,c/10|0,1);if(k==='kis'){const f=[...Array(100).keys()].filter(q=>!b.shot[q]&&b.seen[q]!==1),o=[];while(f.length&&o.length<8)o.push(f.splice(rnd(f.length),1)[0]);return o}
+ if(k==='nav'){let best=c,m=9;for(let q=0;q<100;q++){const d=Math.max(Math.abs(q%10-c%10),Math.abs((q/10|0)-(c/10|0)));if(d<3&&d<m&&!b.shot[q]&&at(b,q)){m=d;best=q}}return[best]}return foot(k,c,v)}
 
 /* ---------- computer: counts how many ways the remaining ships could cover each square ---------- */
 function density(b){const d=Array(100).fill(0),open=b.shot.some(v=>v===2);for(const s of b.ships){if(s.h===s.n)continue;for(let v=0;v<2;v++)for(let y=0;y<10;y++)for(let x=0;x<10;x++){if(v?y+s.n>10:x+s.n>10)continue;let k=0,ok=1;const q=cells({x,y,v,n:s.n});for(const c of q){if(b.shot[c]===1||b.shot[c]===3||(b.seen[c]===1&&!b.shot[c])){ok=0;break}if(b.shot[c]===2)k+=2;else if(b.seen[c]===2)k+=1}if(!ok)continue;const w=k?20**Math.min(4,k):open?.01:1;for(const c of q)if(!b.shot[c])d[c]+=w}}return d}
@@ -74,9 +93,10 @@ function pick(b,dif){const fr=[...Array(100).keys()].filter(c=>!b.shot[c]&&b.see
  const nx=any.filter(c=>near(c).some(k=>b.shot[k]===2));if(dif===0)return nx.length&&Math.random()<.55?nx[rnd(nx.length)]:any[rnd(any.length)];
  if(dif===1&&!b.shot.includes(2)&&!any.some(c=>b.seen[c]===2)){const e=any.filter(c=>(c%10+(c/10|0))%2===0),q=e.length?e:any;return q[rnd(q.length)]}
  const d=density(b),m=Math.max(...any.map(c=>d[c])),q=any.filter(c=>d[c]>=m*.999);return q[rnd(q.length)]}
-function aiWeapon(){const b=mine,own=foe;if(st.rul!==2||b.shot.includes(2)||Math.random()>[.12,.25,.4][st.dif])return null;const u=Object.keys(WEP).filter(k=>own.w[k]&&own.ships[WEP[k].s].h<own.ships[WEP[k].s].n);if(!u.length)return null;const k=u[rnd(u.length)],d=density(b);
- if(k==='tor'){let best=0,v=-1;for(let x=0;x<10;x++){let q=0;for(let y=0;y<10;y++)q+=d[x+y*10];if(q>v){v=q;best=x}}return[k,best]}
- let best=0,v=-1;for(let c=0;c<100;c++){const q=near(c,k==='izv').reduce((a,n)=>a+d[n],0);if(q>v){v=q;best=c}}return[k,best]}
+/* best weapon, square and direction against board b; used by the enemy (and by test games) */
+function bestWep(b,own,u){const k=u[rnd(u.length)],d=density(b);let best=0,v=-1,dir=0;for(let c=0;c<100;c++)for(let z=0;z<(WEP[k].t==='v'?2:1);z++){const q=foot(k,c,z).reduce((a,n)=>a+d[n],0);if(q>v){v=q;best=c;dir=z}}return[k,best,dir]}
+const skill=q=>Math.random()<q[2]?q[1]:q[0];
+function aiWeapon(){if(!camp&&st.rul!==2||mine.shot.includes(2)||Math.random()>(camp?.12+camp*.006:[.12,.25,.4][st.dif]))return null;const u=Object.keys(foe.w).filter(k=>foe.w[k]&&(camp||foe.ships[WEP[k].s].h<foe.ships[WEP[k].s].n));return u.length?bestWep(mine,foe,u):null}
 
 /* ---------- pixel art ---------- */
 const R=(g,k,x,y,w,h)=>{g.fillStyle=P[k+1];g.fillRect(x,y,w,h)};
@@ -89,7 +109,8 @@ function shipArt(g,s){const L=s.n*16;/* pointing right, 16 px high */R(g,3,2,4,L
 function drawShip(g,s,x,y){g.save();g.translate(x,y);if(s.v){g.translate(16,0);g.rotate(Math.PI/2)}shipArt(g,s);g.restore()}
 let T=0;
 function drawBoard(g,b,o){R(g,0,0,0,170,170);for(let i=0;i<10;i++){glyph(g,'ABCDEFGHIJ'[i],16+i*16,2,3);if(i<9)glyph(g,i+1,4,16+i*16,3);else{glyph(g,1,1,160,3);glyph(g,0,5,160,3)}}
- g.save();g.translate(10,10);R(g,1,0,0,160,160);const w=T>>5;for(let c=0;c<100;c++){const x=c%10*16,y=(c/10|0)*16;if((c*7+w)%5===0)R(g,0,x+3+(w%2)*2,y+6,5,1);if((c*3+w)%7===0)R(g,2,x+8,y+11,4,1)}
+ g.save();g.translate(10,10);R(g,1,0,0,160,160);/* calm sea: waves keep their place, each one drifts a single pixel every five seconds, never all at once */
+ for(let c=0;c<100;c++){const x=c%10*16,y=(c/10|0)*16,m=calm?0:Math.floor((T+c*97)/300)%2;if((c*7+(c/10|0)*3)%11===0)R(g,0,x+4+m,y+6,5,1);if((c*3+(c/10|0)*5)%13===0)R(g,2,x+7+m,y+11,4,1)}
  for(let i=0;i<=10;i++){R(g,2,i*16,0,1,160);R(g,2,0,i*16,160,1)}
  for(const s of b.ships)if(o.all||s.h===s.n)if(!(o.drag&&o.drag.s===s))drawShip(g,s,s.x*16,s.y*16);
  if(o.sel){const s=o.sel;frameR(g,s.x*16,s.y*16,(s.v?1:s.n)*16,(s.v?s.n:1)*16)}
@@ -103,7 +124,7 @@ function drawBoard(g,b,o){R(g,0,0,0,170,170);for(let i=0;i<10;i++){glyph(g,'ABCD
  g.restore()}
 const frameR=(g,x,y,w,h,k=3)=>{R(g,k,x,y,w+1,1);R(g,k,x,y+h,w+1,1);R(g,k,x,y,1,h+1);R(g,k,x+w,y,1,h+1)};
 function art(){const g=$('art').getContext('2d');R(g,0,0,0,160,72);R(g,1,112,10,18,18);R(g,1,110,12,22,14);R(g,1,0,44,160,28);
- for(let i=0;i<26;i++)R(g,i%3?2:0,(i*37+(T>>4)*(i%2?1:2))%170-8,46+i*13%25,6+i%4,1);const y=(T>>5)%2;
+ for(let i=0;i<26;i++)R(g,i%3?2:0,(i*37+(calm?0:T>>6)*(i%2?1:2))%170-8,46+i*13%25,6+i%4,1);const y=(T>>5)%2;
  R(g,3,18,40+y,92,8);R(g,3,22,48+y,82,3);R(g,3,110,39+y,8,5);R(g,2,22,42+y,84,2);R(g,3,48,30+y,30,10);R(g,2,50,32+y,26,3);R(g,3,58,20+y,10,10);R(g,3,62,10+y,2,10);R(g,3,56,14+y,14,1);
  for(const x of[28,84]){R(g,3,x,35+y,13,5);R(g,3,x+13,35+y,10,2)}for(let i=0;i<6;i++)R(g,0,52+i*4,37+y,2,1);R(g,0,14,52,100,1);
  const u=T%240;if(u<70){R(g,3,108+u*.7,30+y-Math.sin(u/70*3)*16,3,2)}else if(u<95){const h=(u-70);R(g,3,152,44-h*.8,3,h*.8);R(g,0,149,46-h*.5,2,h*.4);R(g,0,156,46-h*.6,2,h*.4)}}
@@ -119,43 +140,49 @@ function sfx(k){if(!st.snd||!ac||ac.state!=='running')return;const t=ac.currentT
  ({fall:()=>osc(1500,350,t,.42,.07),miss:()=>nz(t,.35,.25,700,3000),boom:()=>{nz(t,.5,.6,1800,120);osc(180,45,t,.4,.2,'triangle')},sunk:()=>{nz(t,1.1,.7,1500,90);osc(300,40,t+.1,.9,.12)},ping:()=>{osc(1200,1180,t,.5,.1,'sine');osc(1200,1180,t+.4,.5,.04,'sine')},tick:()=>osc(700,700,t,.03,.05),win:()=>sq([523,659,784,1047,784,1047],.12),lose:()=>sq([392,349,311,262],.2)})[k]?.()}
 
 /* ---------- game flow ---------- */
-let phase='title',mine,foe,cur=44,wep=null,left=1,drag=null,sel=null,anim=[],busy=false,gid=0,res='';
+let phase='title',mine,foe,cur=44,wep=null,wv=0,camp=0,LV=null,left=1,drag=null,sel=null,anim=[],busy=false,gid=0,won=0,res='';
 const wait=t=>new Promise(r=>setTimeout(r,window.brodovi.fast?0:t)),say=s=>$('say').textContent=s,nm=c=>'ABCDEFGHIJ'[c%10]+((c/10|0)+1);
-const usable=k=>st.rul===2&&mine.w[k]>0&&mine.ships[WEP[k].s].h<mine.ships[WEP[k].s].n;
-const aimAt=()=>wep==='raf'?near(cur):wep==='izv'?near(cur,1):wep==='tor'?Array.from({length:10},(_,y)=>cur%10+y*10):[cur];
-function place(){gid++;mine=board();foe=board();phase='place';wep=null;sel=null;anim=[];busy=false;$('title').hidden=true;$('game').hidden=false;say('Povuci brod da ga pomakneš, dodirni ga da ga okreneš.');ui();scrollTo(0,0)}
+const usable=k=>mine.w[k]>0&&(camp||st.rul===2&&mine.ships[WEP[k].s].h<mine.ships[WEP[k].s].n);
+const aimAt=()=>wep?foot(wep,cur,wv):[cur];
+const SCR=['title','camp','game'],screen=k=>{for(const q of SCR)$(q).hidden=q!==k;scrollTo(0,0)};
+function place(n=0){gid++;camp=n;LV=n?level(n):null;mine=board(undefined,n?{...LV.w}:0);foe=n?board(LV.f,{...LV.e}):board();phase='place';wep=null;sel=null;anim=[];busy=false;screen('game');
+ say(LV?.nw?`Novo oružje! ${WEP[LV.nw].h}`:n?`Protivnik ima ${LV.f.length} ${LV.f.length<5?'broda':'brodova'}. Povuci svoj brod ili ga dodirni da se okrene.`:'Povuci brod da ga pomakneš, dodirni ga da ga okreneš.');ui()}
 function start(){phase='me';sel=null;cur=44;newTurn();ui()}
-function newTurn(){left=st.rul===1?alive(mine):1;wep=null;say(left>1?`Na redu si, imaš ${left} ${left<5?'hica':'hitaca'}.`:'Na redu si. Odaberi polje i pali.')}
+function newTurn(){left=!camp&&st.rul===1?alive(mine):1;wep=null;say(left>1?`Na redu si, imaš ${left} ${left<5?'hica':'hitaca'}.`:'Na redu si. Odaberi polje i pali.')}
 async function volley(b,list,quick){const id=gid,out=[];for(const c of list.filter(c=>!b.shot[c])){const f=calm?6:quick?10:24;sfx('fall');anim.push({k:'fall',b,c,t:0,l:f});await wait(f*17);if(id!==gid)return out;
   const r=hit(b,c);if(!r)continue;out.push(r);anim.push({k:r.r>1?'boom':'splash',b,c,t:0,l:26});sfx(r.r===3?'sunk':r.r===2?'boom':'miss');ui();await wait(quick?90:150);if(id!==gid)return out}return out}
 const tell=(o,who)=>{const sunk=o.filter(r=>r.r===3).map(r=>FLEET[r.s.i][2]),h=o.filter(r=>r.r>1).length;if(sunk.length)return sunk.join(', ')+'!';if(o.length===1)return`${who}${nm(o[0].c)}: ${h?'pogodak!':'promašaj.'}`;return h?`${who}${h} ${h===1?'pogodak':h<5?'pogotka':'pogodaka'}!`:who+'sve promašeno.'};
 function scan(b,c){for(const k of near(c,1))if(!b.shot[k])b.seen[k]=at(b,k)?2:1;sfx('ping')}
-async function useWep(b,own,k,c){own.w[k]--;if(k==='izv'){scan(b,c);const n=near(c,1).filter(q=>b.seen[q]===2&&!b.shot[q]).length;return{t:n?`Izviđač javlja: ${n} ${n===1?'polje':n<5?'polja':'polja'} s brodom.`:'Izviđač javlja: ovdje nema ničega.'}}
- const l=k==='raf'?near(c):torPath(b,c%10);const o=await volley(b,l,1);return{o,t:tell(o,k==='raf'?'Rafal: ':'Torpedo: ')}}
+async function useWep(b,own,k,c,v){own.w[k]--;if(k==='son'){const h=[...Array(100).keys()].filter(q=>!b.shot[q]&&!b.seen[q]&&at(b,q));sfx('ping');if(!h.length)return{t:'Sonar ne javlja ništa novo.'};const q=h[rnd(h.length)];b.seen[q]=2;return{t:`Sonar javlja brod na polju ${nm(q)}.`}}
+ if(k==='izv'){scan(b,c);const n=near(c,1).filter(q=>b.seen[q]===2&&!b.shot[q]).length;return{t:n?`Izviđač javlja: ${n} ${n===1?'polje':'polja'} s brodom.`:'Izviđač javlja: ovdje nema ničega.'}}
+ const o=await volley(b,targets(b,k,c,v),1);return{o,t:tell(o,WEP[k].n+': ')}}
 async function fire(){if(phase!=='me'||busy)return;const id=gid;if(!wep&&foe.shot[cur]){say('To si polje već gađao.');return}
- if(wep==='raf'&&near(cur).every(c=>foe.shot[c])||wep==='tor'&&aimAt().every(c=>foe.shot[c])){say('Tu više nema što gađati.');return}
- busy=true;ui();let t;if(wep){const k=wep;wep=null;t=(await useWep(foe,mine,k,cur)).t}else t=tell(await volley(foe,[cur]),'');
+ if(wep&&WEP[wep].t!=='f'&&wep!=='nav'&&aimAt().every(c=>foe.shot[c])){say('Tu više nema što gađati.');return}
+ busy=true;ui();let t;if(wep){const k=wep;wep=null;t=(await useWep(foe,mine,k,cur,wv)).t}else t=tell(await volley(foe,[cur]),'');
  if(id!==gid)return;left--;if(!alive(foe))return end(1);say(left>0?`${t} Još ${left}.`:t);
  if(left>0){busy=false;ui();return}await wait(1100);if(id===gid)ai()}
-async function ai(){const id=gid;phase='ai';ui();let n=st.rul===1?alive(foe):1;
- while(n-->0){await wait(350);if(id!==gid)return;const w=aiWeapon();let t;if(w)t=(await useWep(mine,foe,...w)).t;else t=tell(await volley(mine,[pick(mine,st.dif)]),'');if(id!==gid)return;say('Protivnik: '+t);ui();if(!alive(mine))return end(0);await wait(n?450:1100);if(id!==gid)return}
+async function ai(){const id=gid;phase='ai';ui();let n=!camp&&st.rul===1?alive(foe):1;
+ while(n-->0){await wait(350);if(id!==gid)return;const w=aiWeapon();let t;if(w)t=(await useWep(mine,foe,...w)).t;else t=tell(await volley(mine,[pick(mine,camp?skill(LV.q):st.dif)]),'');if(id!==gid)return;say('Protivnik: '+t);ui();if(!alive(mine))return end(0);await wait(n?450:1100);if(id!==gid)return}
  phase='me';busy=false;newTurn();ui()}
-function end(w){phase='over';busy=false;(w?st.w:st.l)[st.dif]++;save();res=w?'Pobjeda!':'Poraz';sfx(w?'win':'lose');say(w?`Cijela protivnička flota je na dnu, a tebi ${plov(alive(mine))}.`:`Tvoja je flota potopljena. Protivniku ${plov(alive(foe))}.`);ui()}
-const plov=n=>n===1?'plovi još jedan brod':n<5?`plove još ${n} broda`:'plovi svih 5 brodova';
+function end(w){phase='over';busy=false;const a=alive(mine);if(!camp)(w?st.w:st.l)[st.dif]++;else if(w){st.c=Math.max(st.c,Math.min(40,camp+1));st.cs[camp]=Math.max(st.cs[camp]||0,a>3?3:a>1?2:1)}save();won=w;res=w?'Pobjeda!':'Poraz';sfx(w?'win':'lose');say(w&&camp===40?`Kampanja je završena, sva su mora tvoja! Tebi ${plov(a)}.`:w?`Cijela protivnička flota je na dnu, a tebi ${plov(alive(mine))}.`:`Tvoja je flota potopljena. Protivniku ${plov(alive(foe))}.`);ui()}
+const plov=n=>n===1?'plovi još jedan brod':n<5?`plove još ${n} broda`:`plovi još ${n} brodova`;
 
 /* ---------- interface ---------- */
 function btn(id,t,cls='',dis=0,pr){return`<button data-a="${id}" class="${cls}" ${dis?'disabled':''} ${pr===undefined?'':`aria-pressed="${pr}"`}>${t}</button>`}
-function ui(){const p=phase==='place';$('who').textContent=p?'Tvoja flota':phase==='me'?'Protivničko more':phase==='ai'?'Protivnik gađa':res;$('side').hidden=p;
- $('ctl').innerHTML=p?btn('mix','Promiješaj')+btn('go','U boj','go'):phase==='over'?btn('again','Nova bitka','go'):(st.rul===2?Object.keys(WEP).map(k=>btn(k,`${WEP[k].n} ${mine.w[k]}`,'',!usable(k)||phase!=='me'||busy,wep===k)).join(''):'')+btn('fire','Pali','go',phase!=='me'||busy);
+const wname=k=>WEP[k].n+(wep===k&&WEP[k].t==='v'?(wv?' ↓':' →'):'')+' '+mine.w[k];
+function ui(){const p=phase==='place',L=camp?`Razina ${camp}: `:'';$('who').textContent=p?(camp?`Razina ${camp}, ${SEAS[(camp-1)/8|0]}`:'Tvoja flota'):phase==='me'?L+(L?'gađaj':'Protivničko more'):phase==='ai'?L+(L?'protivnik gađa':'Protivnik gađa'):res;$('side').hidden=p;$('quit').textContent=camp?'Razine':'Izbornik';
+ $('ctl').innerHTML=p?btn('mix','Promiješaj')+btn('go','U boj','go'):phase==='over'?(camp?(won&&camp<40?btn('next','Sljedeća razina','go'):btn('again',won?'Igraj ponovno':'Pokušaj ponovno','go')):btn('again','Nova bitka','go')):(camp||st.rul===2?Object.keys(mine.w).map(k=>btn(k,wname(k),'',!usable(k)||phase!=='me'||busy,wep===k)).join(''):'')+btn('fire','Pali','go',phase!=='me'||busy);
  if(!p)$('fleet').innerHTML=foe.ships.map(s=>`<div class="${s.h===s.n?'x':''}">${FLEET[s.i][1]}<i>${'<s></s>'.repeat(s.n)}</i></div>`).join('')}
-function menu(){gid++;phase='title';$('title').hidden=false;$('game').hidden=true;busy=false;
+function campaign(){gid++;phase='title';busy=false;screen('camp');$('seas').innerHTML=SEAS.map((m,i)=>`<section class="set"><h2>${m}</h2><div class="lv">${Array.from({length:8},(_,j)=>{const n=i*8+j+1,z=st.cs[n]||0;return`<button data-n="${n}" class="${n===st.c&&!z?'now':''}" ${n>st.c?'disabled':''} aria-label="Razina ${n}${z?', zvjezdice: '+z:''}">${n}<i>${[1,2,3].map(q=>`<s class="${q<=z?'on':''}"></s>`).join('')}</i></button>`}).join('')}</div></section>`).join('');$('seas').querySelector(`[data-n="${st.c}"]`).scrollIntoView({block:'nearest'})}
+function menu(){gid++;phase='title';camp=0;screen('title');busy=false;$('tocamp').textContent=st.cs[40]?'Kampanja':'Kampanja, razina '+st.c;
  $('s-dif').innerHTML=DIF.map((d,i)=>btn(i,d,'',0,st.dif===i)).join('');$('s-rul').innerHTML=RUL.map((d,i)=>btn(i,d[0],'',0,st.rul===i)).join('');$('s-txt').textContent=RUL[st.rul][1];
  $('snd').textContent='Zvuk: '+(st.snd?'da':'ne');$('pal').textContent='Ekran: '+P[0].toLowerCase();const w=st.w[st.dif],l=st.l[st.dif];$('stat').textContent=w+l?`${DIF[st.dif]}: pobjede ${w}, porazi ${l}.`:''}
 function setPal(){P=PALS[st.pal]||PALS[0];for(let i=0;i<4;i++)document.documentElement.style.setProperty('--p'+i,P[i+1])}
 for(const[id,k]of[['s-dif','dif'],['s-rul','rul']])$(id).onclick=e=>{const b=e.target.closest('button');if(b){st[k]=+b.dataset.a;save();menu();$(id).children[st[k]].focus()}};
 $('snd').onclick=()=>{st.snd=!st.snd;save();sess();if(st.snd)wake();else ac?.suspend();menu()};$('pal').onclick=()=>{st.pal=(st.pal+1)%3;save();setPal();menu()};
-$('play').onclick=place;$('quit').onclick=menu;
-$('ctl').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;if(a==='mix'){mine.ships=randomFleet();sel=null;sfx('tick')}else if(a==='go')start();else if(a==='again')place();else if(a==='fire')fire();else if(WEP[a]){wep=wep===a?null:a;say(wep?WEP[a].h:'Odaberi polje i pali.');ui()}};
+$('play').onclick=()=>place();$('tocamp').onclick=campaign;$('cback').onclick=menu;$('quit').onclick=()=>camp?campaign():menu();
+$('seas').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)place(+b.dataset.n)};
+$('ctl').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;if(a==='mix'){mine.ships=randomFleet();sel=null;sfx('tick')}else if(a==='go')start();else if(a==='again')place(camp);else if(a==='next')place(camp+1);else if(a==='fire')fire();else if(WEP[a]){if(wep===a&&WEP[a].t==='v'&&!wv)wv=1;else{wep=wep===a?null:a;wv=0}say(!wep?'Odaberi polje i pali.':WEP[a].h+(WEP[a].t==='v'?(wv?' Sada okomito.':' Dodirni gumb opet za okomito.'):WEP[a].t==='f'?' Stisni Pali.':''));ui()}};
 
 const big=$('big'),cellAt=e=>{const r=big.getBoundingClientRect(),b=big.clientLeft,k=170/big.clientWidth,x=Math.floor(((e.clientX-r.x-b)*k-10)/16),y=Math.floor(((e.clientY-r.y-b)*k-10)/16);return[x,y]},cl=v=>Math.max(0,Math.min(9,v));
 function rotate(s,c){const k=cells(s).indexOf(c),o={...s,v:s.v?0:1};if(k>0){if(s.v){o.x=s.x-k;o.y=s.y+k}else{o.x=s.x+k;o.y=s.y-k}}
@@ -170,14 +197,14 @@ big.onpointerup=e=>{if(drag){const d=drag;drag=null;if(!d.mv)rotate(d.s,d.c);els
 big.onpointercancel=()=>{drag=null;down=null};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||phase==='title')return;const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
  if(d){e.preventDefault();if(phase==='me'){cur=cl(cur%10+d[0])+cl((cur/10|0)+d[1])*10}else if(phase==='place'){sel??=mine.ships[0];for(let k=1;k<10;k++){const q={...sel,x:sel.x+d[0]*k,y:sel.y+d[1]*k};if(fits(mine.ships,q)){Object.assign(sel,q);break}}}return}
- if(phase==='place'&&sel&&e.key.toLowerCase()==='r')rotate(sel,cells(sel)[0]);if(phase==='place'&&e.key.toLowerCase()==='n')sel=mine.ships[((sel?.i??-1)+1)%5];
+ if(phase==='place'&&sel&&e.key.toLowerCase()==='r')rotate(sel,cells(sel)[0]);if(phase==='place'&&e.key.toLowerCase()==='n')sel=mine.ships[((sel?.k??-1)+1)%5];
  if((e.key===' '||e.key==='Enter')&&document.activeElement?.tagName!=='BUTTON'&&phase==='me'&&!e.repeat){e.preventDefault();fire()}});
 
 const G=big.getContext('2d'),g2=$('small').getContext('2d');let last=0,acc=0;
 function draw(){if(phase==='title'){art();return}if(phase==='place')drawBoard(G,mine,{all:1,drag,sel:drag?null:sel});else{drawBoard(G,foe,{all:phase==='over',aim:phase==='me'&&!busy?aimAt():null});drawBoard(g2,mine,{all:1})}}
 function frame(t){requestAnimationFrame(frame);acc+=Math.min(100,t-last||0);last=t;while(acc>=16.6){acc-=16.667;T++;for(const a of anim)a.t++;anim=anim.filter(a=>a.t<a.l)}draw()}
 /* console handle, also used for automated play-testing */
-window.brodovi={board,hit,pick,density,alive,near,cells,fits,place,start,fire,draw,aim(c,w){cur=c;wep=w||null},st,get s(){return{phase,mine,foe,busy,left}}};
+window.brodovi={board,hit,pick,density,alive,near,cells,fits,place,start,fire,draw,aim(c,w,v){cur=c;wep=w||null;wv=v||0},st,level,targets,bestWep,skill,at,campaign,menu,scan,EXTRA,get s(){return{phase,mine,foe,busy,left}}};
 setPal();menu();requestAnimationFrame(frame);
 }
 </script></body></html>
