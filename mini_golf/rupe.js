@@ -1,7 +1,9 @@
 'use strict';
 /* Every hole lives in a 360 x 600 space, tee at the bottom. All shapes are polygons.
    out: edge of the course, blocks: solid walls, zones: ground types, slope g is acceleration,
-   wells: geysers that push the ball away, movers: blocks on a sine path, mills: turning arms, bumps: round bumpers, pipes: one-way tunnels. */
+   wells: geysers that push the ball away, movers: blocks on a sine path, mills: turning arms, bumps: round bumpers, pipes: one-way tunnels,
+   roofs: cover over a passage, flaps: switch arms at x,y whose tip is at a or b and swaps after each pass,
+   doors: wall p that opens for good once the ball rolls over the button at k. */
 const R=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
 const O=(x,y,a,b=a,n=26)=>[...Array(n).keys()].map(i=>[x+a*Math.cos(i/n*6.28319),y+b*Math.sin(i/n*6.28319)]);
 /* rectangle with cut corners */
@@ -9,7 +11,8 @@ const C=(x,y,w,h,c)=>[[x+c,y],[x+w-c,y],[x+w,y+c],[x+w,y+h-c],[x+w-c,y+h],[x+c,y
 const sand=p=>({t:'sand',p}),water=p=>({t:'water',p}),ice=p=>({t:'ice',p}),slope=(p,x,y)=>({t:'slope',p,g:[x,y]});
 /* piece of a ring between two angles */
 const L=(x,y,r,q,a,b,n=16)=>[...Array(n+1).keys()].map(i=>[x+q*Math.cos(a+(b-a)*i/n),y+q*Math.sin(a+(b-a)*i/n)]).concat([...Array(n+1).keys()].map(i=>[x+r*Math.cos(b-(b-a)*i/n),y+r*Math.sin(b-(b-a)*i/n)]));
-const STAZE=[{ime:'Šetnica',opis:'Pijesak, mostić i prva vjetrenjača'},{ime:'Luka',opis:'Pomični sanduci, tuneli i kosine'},{ime:'Noćni sajam',opis:'Led, ubrzivači i rotirajuće prepreke'},{ime:'Stari grad',opis:'Kule, vrata i tajni prolazi'},{ime:'Planina',opis:'Snijeg, zaleđeno jezero i strme padine'},{ime:'Vulkan',opis:'Lava i gejziri koji odguruju lopticu'}];
+const PI=Math.PI;
+const STAZE=[{ime:'Šetnica',opis:'Pijesak, mostić i prva vjetrenjača'},{ime:'Luka',opis:'Pomični sanduci, tuneli i kosine'},{ime:'Noćni sajam',opis:'Led, ubrzivači i rotirajuće prepreke'},{ime:'Stari grad',opis:'Kule, vrata i tajni prolazi'},{ime:'Planina',opis:'Snijeg, zaleđeno jezero i strme padine'},{ime:'Vulkan',opis:'Lava i gejziri koji odguruju lopticu'},{ime:'Rudnik',opis:'Mračni tuneli, skretnice i vrata na tipku'},{ime:'Tvornica igračaka',opis:'Uski prolazi, lijevci i zamršene cijevi'}];
 const RUPE=[
 /* Šetnica */
 {ime:'Ravno do cilja',par:2,out:C(110,40,140,520,20),tee:[180,510],cup:[180,110]},
@@ -52,5 +55,19 @@ const RUPE=[
 {ime:'Tri jezera',par:3,out:C(40,30,280,540,40),tee:[180,525],cup:[180,105],zones:[water(O(100,370,46,60)),water(O(260,370,46,60)),water(O(180,220,62,46))]},
 {ime:'Kameni malj',par:3,out:C(40,30,280,540,26),tee:[180,525],cup:[180,85],zones:[water(R(40,170,30,250)),water(R(290,170,30,250))],mills:[{x:180,y:370,r:62,n:2,w:1.5},{x:180,y:220,r:62,n:2,w:-1.5}]},
 {ime:'Krater',par:3,out:C(40,30,280,540,50),tee:[180,525],cup:[180,230],zones:[water(L(180,230,58,96,.5,2.6416)),water(L(180,230,58,96,3.6416,5.7832))]},
-{ime:'Srce vulkana',par:4,out:C(30,30,300,540,36),tee:[180,530],cup:[180,80],zones:[water(R(30,385,80,55)),water(R(250,385,80,55))],wells:[{x:180,y:410,r:46,g:600}],blocks:[R(30,245,110,22),R(220,245,110,22)],movers:[{x:180,y:300,w:70,h:22,ax:80,ay:0,T:3.2}],mills:[{x:180,y:160,r:42,n:4,w:1.2}]}
+{ime:'Srce vulkana',par:4,out:C(30,30,300,540,36),tee:[180,530],cup:[180,80],zones:[water(R(30,385,80,55)),water(R(250,385,80,55))],wells:[{x:180,y:410,r:46,g:600}],blocks:[R(30,245,110,22),R(220,245,110,22)],movers:[{x:180,y:300,w:70,h:22,ax:80,ay:0,T:3.2}],mills:[{x:180,y:160,r:42,n:4,w:1.2}]},
+/* Rudnik */
+{ime:'Kroz tunel',par:2,out:C(40,30,280,540,26),tee:[180,520],cup:[180,90],blocks:[R(40,230,122,150),R(198,230,122,150)],roofs:[R(158,238,44,134)]},
+{ime:'Podzemni zavoj',par:3,out:C(40,150,280,420,30),tee:[100,525],cup:[250,490],blocks:[[[40,300],...L(180,300,98,98,PI,2*PI,24).slice(0,25),[320,300],[320,150],[40,150]],[...L(180,300,62,62,PI,2*PI,24).slice(0,25),[190,300],[190,570],[170,570],[170,300]]],roofs:[L(180,300,58,102,PI+.08,2*PI-.08,24)]},
+{ime:'Skretnica',par:3,out:C(40,30,280,540,26),tee:[180,525],cup:[260,120],blocks:[R(40,250,100,140),R(220,250,100,140),R(173,110,14,140)],flaps:[{x:180,y:250,a:[140,312],b:[220,312]}],zones:[sand(O(105,170,40,34))]},
+{ime:'Vrata na tipku',par:3,out:C(40,30,280,540,26),tee:[180,525],cup:[180,90],blocks:[R(40,270,110,26),R(210,270,110,26)],doors:[{k:[270,375],p:R(150,275,60,16)}]},
+{ime:'Drugi put pravo',par:4,out:C(40,30,280,540,26),tee:[180,525],cup:[250,90],blocks:[R(40,250,100,140),R(220,250,100,140),R(173,30,14,220)],flaps:[{x:180,y:250,a:[220,312],b:[140,312]}],pipes:[{a:[105,110],b:[80,440],d:.9,c:0}],zones:[slope(R(40,130,133,110),0,-200)]},
+{ime:'Duboko okno',par:5,out:C(40,30,280,540,26),tee:[250,525],cup:[90,90],blocks:[R(40,390,42,76),R(118,390,202,76),R(40,190,180,40),R(290,190,30,40)],roofs:[R(78,396,44,64)],doors:[{k:[80,290],p:R(220,202,70,16)}],movers:[{x:180,y:330,w:64,h:22,ax:80,ay:0,T:3.6}]},
+/* Tvornica igračaka */
+{ime:'Uski prolazi',par:3,out:C(40,30,280,540,30),tee:[180,525],cup:[250,90],blocks:[R(40,390,122,20),R(198,390,122,20),R(40,240,62,20),R(138,240,182,20)]},
+{ime:'Lijevak',par:3,out:C(40,30,280,540,26),tee:[110,525],cup:[180,85],blocks:[[[40,420],[163,300],[163,220],[40,220]],[[320,420],[197,300],[197,220],[320,220]]],zones:[sand(O(95,140,34,40)),sand(O(265,140,34,40))]},
+{ime:'Dvije cijevi',par:4,out:C(40,30,280,540,26),tee:[180,525],cup:[100,85],blocks:[R(40,330,100,110),R(220,330,100,110),R(165,180,30,150),R(40,180,42,100),R(120,180,45,100),R(195,180,45,100),R(278,180,42,100)],flaps:[{x:180,y:330,a:[140,392],b:[220,392]}],roofs:[R(78,186,46,88),R(236,186,46,88)],zones:[water(R(265,60,55,70))]},
+{ime:'Dvije tipke',par:4,out:C(40,30,280,540,26),tee:[180,525],cup:[180,85],blocks:[R(40,370,60,22),R(160,370,160,22),R(40,210,160,22),R(260,210,60,22)],doors:[{k:[275,450],p:R(100,373,60,16)},{k:[80,290],p:R(200,213,60,16)}]},
+{ime:'Vijugava cijev',par:3,out:C(40,30,280,540,26),tee:[180,525],cup:[90,95],blocks:[[[40,400],...L(180,400,98,98,PI,1.5*PI).slice(0,17),...L(180,240,62,62,.5*PI,0).slice(0,17),[40,240]],[[118,400],...L(180,400,62,62,PI,1.5*PI).slice(0,17),...L(180,240,98,98,.5*PI,0).slice(0,17),[320,240],[320,400]]],roofs:[[...L(180,400,102,102,PI+.08,1.5*PI).slice(0,17),...L(180,240,58,58,.5*PI,.08).slice(0,17),...L(180,240,102,102,.08,.5*PI).slice(0,17),...L(180,400,58,58,1.5*PI,PI+.08).slice(0,17)]]},
+{ime:'Velika tvornica',par:5,out:C(30,30,300,540,36),tee:[180,532],cup:[80,85],blocks:[R(30,420,130,22),R(200,420,130,22),R(30,170,110,120),R(220,170,110,120),R(173,100,14,70)],bumps:[[285,355,16]],doors:[{k:[75,355],p:R(140,272,80,14)}],flaps:[{x:180,y:170,a:[220,232],b:[140,232]}]}
 ];

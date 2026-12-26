@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8">
 <title>Mini golf</title>
-<meta name="claude:search" content="Mini golf na hrvatskom, pogled odozgo, napravljen za mobitel. Povuci prst unatrag i pusti lopticu kroz 36 rupa na šest staza, od šetnice i luke do planine i vulkana, s vjetrenjačama, tunelima, vodom, ledom, lavom i gejzirima. Jedan igrač ima zalihu udaraca za cijelu partiju i tri težine, a mogu igrati i do četiri na istom uređaju, uz tablicu rezultata. Minigolf, crazy golf, putt putt game.">
+<meta name="claude:search" content="Mini golf na hrvatskom, pogled odozgo, napravljen za mobitel. Povuci prst unatrag i pusti lopticu kroz 48 rupa na osam staza, od šetnice i luke do vulkana, rudnika i tvornice igračaka, s vjetrenjačama, tunelima, skretnicama, vodom, ledom i lavom. Jedan igrač ima zalihu udaraca za cijelu partiju i tri težine, a mogu igrati i do četiri na istom uređaju, uz tablicu rezultata. Minigolf, crazy golf, putt putt game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -17,7 +17,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;min-height:48px;
 h1{font-size:clamp(36px,10vw,52px)}
 #all{color:var(--ink)}#who,#tez{flex-wrap:wrap}#who span,#tez span{min-width:58px}#who button,#tez button{background:#ffffff2b;color:#fff;padding:0 14px}#who button{width:52px;padding:0}#menu header>#tez,#menu header>#who{gap:10px}#menu header button[aria-pressed=true]{background:#fff;color:var(--ink)}
 section{display:grid;gap:14px}section h2{font-size:30px}.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}.top div{flex:1 1 200px}
-.s0{background:#efc88b}.s1{background:#1c7f98;color:#fff}.s2{background:#271a47;color:#fff}.s3{background:#d8cbb4}.s4{background:#e6eff4}.s5{background:#33262a;color:#fff}
+.s0{background:#efc88b}.s1{background:#1c7f98;color:#fff}.s2{background:#271a47;color:#fff}.s3{background:#d8cbb4}.s4{background:#e6eff4}.s5{background:#33262a;color:#fff}.s6{background:#4d382b;color:#fff}.s7{background:#f9c6d2}
 .zv{font:400 24px/1 sans-serif;letter-spacing:2px;margin-left:10px;white-space:nowrap}#stars{font-size:44px;line-height:1;letter-spacing:5px;color:#d98a12}
 .lv{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.lv button{padding:0;background:none;display:grid;gap:4px;text-align:center;font-size:15px;line-height:1.2;align-content:start}
 .lv canvas{width:100%;aspect-ratio:3/5;display:block;border-radius:12px}.lv small{font-size:14px;font-weight:600}
@@ -25,7 +25,11 @@ section{display:grid;gap:14px}section h2{font-size:30px}.top{display:flex;flex-w
 #play{position:fixed;inset:0;overflow:hidden}#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #hud{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:8px;pointer-events:none}#hud button{pointer-events:auto}
 #info{flex:1;max-width:420px;background:#fff;border-radius:12px;padding:4px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;line-height:1.15;min-height:48px}
-#ttl{font-size:18px}#sub{font-size:14px;display:flex;align-items:center;gap:6px}#sub i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}#k{font-size:28px;text-align:right}#k.low{color:#c9301a}#k small{display:block;font:600 13px/1 Nunito,sans-serif}
+#ttl{font-size:18px}#sub{font-size:14px;display:flex;align-items:center;gap:6px}#sub i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}#k{font-size:28px;text-align:right}#hud{flex-wrap:wrap}#zal{order:9;flex:1 0 100%;display:flex;align-items:center;gap:10px;min-height:38px;background:#23312b;color:#fff;border-radius:12px;padding:3px 12px;font-size:15px;line-height:1.15;white-space:nowrap}#zn{font-size:26px;min-width:30px;text-align:center}
+#zt{flex:1;height:10px;min-width:30px;border-radius:5px;background:#ffffff30;overflow:hidden}#zt i{display:block;height:100%;border-radius:5px;background:#5fd08a;transition:width .3s}.low #zt i{background:#ff6a4d}.low #zn{color:#ff9a84}
+@keyframes pop{35%{transform:scale(1.55)}}.pop{animation:pop .35s}
+@media(min-width:700px){#zal{order:0;flex:0 1 330px;min-height:48px}}@media(prefers-reduced-motion:reduce){.pop{animation:none}#zt i{transition:none}}
+#k small{display:block;font:600 13px/1 Nunito,sans-serif}
 #snd{margin-left:auto}
 #msg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:#23312bee;color:#fff;border-radius:12px;padding:8px 14px;text-align:center;pointer-events:none;font-size:16px;line-height:1.25}
 dialog{border:0;border-radius:22px;padding:22px 18px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 20px);background:#fff;color:var(--ink);text-align:center}dialog::backdrop{background:#1119}
@@ -42,6 +46,7 @@ th i{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px so
 <main id="play" hidden><canvas id="cv" tabindex="0" aria-label="Teren. Strelice lijevo i desno mijenjaju smjer, gore i dolje snagu, razmaknica udara."></canvas>
 <div id="hud"><button class="bk" id="back" aria-label="Izbornik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button>
 <div id="info"><div><div id="ttl" class="big"></div><div id="sub"></div></div><div id="k" class="big"></div></div>
+<div id="zal"><span id="zl"></span><span id="zn" class="big"></span><div id="zt"><i></i></div></div>
 <button class="bk" id="snd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="s1" d="M17 9q2 3 0 6M20 6q4 6 0 12"/><path id="s0" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
 <p id="msg" role="status"></p></main>
 <dialog id="dlg"><form method="dialog"><h2 id="dt"></h2><div id="stars" role="img" hidden></div><p id="dp"></p><div id="dc"></div><button class="go" value="next" id="dn"></button><button value="again" id="da">Ponovi rupu</button><button value="menu">Izbornik</button></form></dialog>
