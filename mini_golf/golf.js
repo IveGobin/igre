@@ -2,9 +2,12 @@
 const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d'),bg=document.createElement('canvas'),KEY='mini-golf-1',MAXK=10,BOJE=['Bijela','Crvena','Plava','Žuta'];
 let st={best:{},naj:{},n:1,tez:0,snd:true,r:null};try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)))}catch{}
 /* the first version numbered its kinds: 3 was all 18 holes, 4 a single hole */
-if(st.naj[3]&&!st.v)delete st.naj[3];if(st.r&&!st.v)st.r.kind=st.r.kind===3?'all':st.r.kind===4?'one':st.r.kind;if((st.v||1)<3)delete st.naj.all;st.v=3;
+if(st.naj[3]&&!st.v)delete st.naj[3];if(st.r&&!st.v)st.r.kind=st.r.kind===3?'all':st.r.kind===4?'one':st.r.kind;if((st.v||1)<3)delete st.naj.all;
+/* otk is the highest open course; saves from before locking open everything reached so far, and a round over all holes becomes a round of its current course */
+if(st.otk===undefined){st.otk=Math.max(0,...Object.keys(st.naj).filter(k=>k<STAZE.length).map(k=>Math.min(+k+1,STAZE.length-1)));const o=st.r;if(o){const c=o.hs[o.i]/6|0;if(o.kind!=='one')st.otk=Math.max(st.otk,c);if(o.kind==='all'){const a=o.i-o.i%6;o.kind=c;o.hs=o.hs.slice(a,a+6);o.sc=o.sc.map(s=>s.slice(a,a+6));o.i%=6;o.lim=o.n===1?o.hs.reduce((s,h)=>s+RUPE[h].par,0)+[10,6,2][st.tez]:0;o.fail=false}}}
+st.v=4;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
-/* r is the round: hs holes, i which one, p player, sc[player][hole], k strokes so far, pos ball at rest, kind 0-5 course, 'all', 'one' single hole,
+/* r is the round: hs holes, i which one, p player, sc[player][hole], k strokes so far, pos ball at rest, kind 0-7 course, 'one' single hole,
    lim strokes for the whole round (one player only), fail when they ran out */
 let r=null,H=null,V=null,ball=null,mode='rest',T=0,acc=0,lt=0,start=null,aim=null,key={a:-Math.PI/2,p:.5,on:false},drop=0,fx=[],dpr=1,ms=0,shotT=0,wait=0;
 let ac=null;const tone=(f,d,g=.12,type='sine',at=0,to=f)=>{if(!st.snd)return;try{ac??=new(self.AudioContext||self.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}};
@@ -25,7 +28,7 @@ function shoot(a,p){if(mode!=='rest'||r.done)return;start=[ball.x,ball.y];ball.v
 function rest(){mode='rest';ball.vx=ball.vy=0;if(r.lim){if(!left()){finish();return}}else if(r.k>=MAXK){say(`Najviše ${MAXK} udaraca po rupi`);finish();return}r.pos=[ball.x,ball.y];r.sw=[...ball.sw];key.a=Math.atan2(H.cup[1]-ball.y,H.cup[0]-ball.x);save()}
 function back(){ball.x=start[0];ball.y=start[1];rest()}
 function finish(){mode='end';if(!r.lim)r.k=Math.min(r.k,MAXK);r.fail=!!r.lim&&!left()&&(!ball.in||r.i<r.hs.length-1);if(ball.in||!r.lim)r.sc[r.p][r.i]=r.k;r.done=true;if(r.fail)tone(330,.6,.15,'triangle',.5,120);r.pos=null;const h=r.hs[r.i];if(ball.in)st.best[h]=Math.min(st.best[h]??99,r.k);
- if(!r.fail&&r.i===r.hs.length-1&&r.kind!=='one'&&(r.kind!=='all'||r.hs.length===RUPE.length)){const s=sum(r.sc[r.p]);r.rec=s<(st.naj[r.kind]??999);if(r.rec)st.naj[r.kind]=s}
+ if(!r.fail&&r.i===r.hs.length-1&&r.kind!=='one'){const s=sum(r.sc[r.p]);r.rec=s<(st.naj[r.kind]??999);if(r.rec)st.naj[r.kind]=s;if(r.n===1&&r.kind===st.otk&&st.otk<STAZE.length-1){st.otk++;r.novo=true}}
  save();hud();wait=1}
 function event(o){if(!o)return;const s=[ball.x,ball.y];
  if(o.e==='hit'){if(o.v>30)tone(190+Math.random()*50,.06,Math.min(.2,o.v/2200),'triangle')}
@@ -51,32 +54,35 @@ function draw(){cx.setTransform(1,0,0,1,0,0);cx.drawImage(bg,0,0);const n=r.hs[r
 function frame(t){requestAnimationFrame(frame);const d=Math.min(.05,(t-lt)/1000||0);lt=t;if($('play').hidden||!r)return;acc+=d;while(acc>=DT){acc-=DT;tick()}
  if(ball.in)drop+=d;if(ms>0&&(ms-=d)<=0)say('');if(wait>0&&(wait-=d)<=0){if(mode==='wet')back();else if(!$('dlg').open)sheet()}draw()}
 
-function card(){const o=r.kind==='all'?(r.i/6|0)*6:0,c=r.hs.slice(o,o+6);return`<table><thead><tr><th>Rupa</th>${c.map(h=>`<th>${h+1}</th>`).join('')}<th>${r.kind==='all'?'Sve':'Zbroj'}</th></tr></thead><tbody>${r.sc.map((s,p)=>`<tr><th aria-label="${BOJE[p]}">${dot(p)}${r.n>1?BOJE[p]:'Ti'}</th>${c.map((h,j)=>{const x=s[o+j];return`<td>${x===undefined?'':x<RUPE[h].par?`<b>${x}</b>`:x}</td>`}).join('')}<td>${sum(s)}</td></tr>`).join('')}<tr><th>Par</th>${c.map(h=>`<td>${RUPE[h].par}</td>`).join('')}<td>${parOf(r.hs)}</td></tr></tbody></table>`}
+function card(){const o=0,c=r.hs;return`<table><thead><tr><th>Rupa</th>${c.map(h=>`<th>${h+1}</th>`).join('')}<th>Zbroj</th></tr></thead><tbody>${r.sc.map((s,p)=>`<tr><th aria-label="${BOJE[p]}">${dot(p)}${r.n>1?BOJE[p]:'Ti'}</th>${c.map((h,j)=>{const x=s[o+j];return`<td>${x===undefined?'':x<RUPE[h].par?`<b>${x}</b>`:x}</td>`}).join('')}<td>${sum(s)}</td></tr>`).join('')}<tr><th>Par</th>${c.map(h=>`<td>${RUPE[h].par}</td>`).join('')}<td>${parOf(r.hs)}</td></tr></tbody></table>`}
+/* a finished course of one player leads on to the next one */
+const dalje=()=>r.kind!=='one'&&r.n===1&&!r.fail&&r.i===r.hs.length-1&&r.kind<STAZE.length-1;
 function sheet(){if($('play').hidden)return;const k=r.sc[r.p][r.i],d=k-H.par,lastP=r.p===r.n-1,end=r.fail||lastP&&r.i===r.hs.length-1,one=r.kind==='one';
  let t=k===1?'Iz prve!':d<-1?'Eagle!':d===-1?'Birdie!':d===0?'Par':d===1?'Bogey':k>=MAXK?'Idemo dalje':'U rupi!',s=`${ud(k)}, par je ${H.par}.`;
  if(r.fail){t='Nema više udaraca';s=`Partija je stala na ${r.i+1}. od ${r.hs.length} rupa. Imaš ${ud(r.lim)} za cijeli krug, pa ih na lakšim rupama čuvaj za teže.`}
- else if(end&&!one){const a=r.sc.map(sum),m=Math.min(...a),w=a.flatMap((x,p)=>x===m?[BOJE[p].toLowerCase()]:[]),q=m-parOf(r.hs);t=r.n===1?'Kraj kruga':w.length>1?'Neriješeno!':`Pobjeđuje ${w[0]}!`;s=r.n===1?`${ud(m)}, ${q?ud(Math.abs(q))+(q<0?' ispod para':' iznad para'):'točno par'}.${r.rec?' To je tvoj najbolji rezultat.':st.naj[r.kind]?` Najbolji rezultat: ${st.naj[r.kind]}.`:''}`+(r.lim?` U zalihi je ostalo: ${left()}.`:''):w.length>1?`Izjednačeni su: ${w.join(', ')}.`:`${ud(m)} ukupno.`}
+ else if(end&&!one){const a=r.sc.map(sum),m=Math.min(...a),w=a.flatMap((x,p)=>x===m?[BOJE[p].toLowerCase()]:[]),q=m-parOf(r.hs);t=r.n===1?'Kraj kruga':w.length>1?'Neriješeno!':`Pobjeđuje ${w[0]}!`;s=r.n===1?`${ud(m)}, ${q?ud(Math.abs(q))+(q<0?' ispod para':' iznad para'):'točno par'}.${r.rec?' To je tvoj najbolji rezultat.':st.naj[r.kind]?` Najbolji rezultat: ${st.naj[r.kind]}.`:''}`+(r.lim?` U zalihi je ostalo: ${left()}.`:'')+(r.novo?` Otključana je staza ${STAZE[r.kind+1].ime}!`:''):w.length>1?`Izjednačeni su: ${w.join(', ')}.`:`${ud(m)} ukupno.`}
  const z=end&&!one&&!r.fail&&r.n===1?zvj(r.hs,sum(r.sc[0])):0;$('stars').hidden=!z;$('stars').textContent=zt(z);$('stars').setAttribute('aria-label',z+' od 3 zvjezdice');
- $('dt').textContent=t;$('dp').textContent=s;$('dc').innerHTML=one?'':card();$('da').hidden=!one;const b=$('dn');b.textContent=!lastP?`Na redu: ${BOJE[r.p+1].toLowerCase()}`:r.fail?'Pokušaj ponovno':end&&!one?'Igraj ponovno':'Sljedeća rupa';b.hidden=one&&r.hs[0]===RUPE.length-1;$('dlg').returnValue='';$('dlg').showModal()}
+ $('dt').textContent=t;$('dp').textContent=s;$('dc').innerHTML=one?'':card();const nx=dalje();$('da').hidden=!one&&!nx;$('da').textContent=one?'Ponovi rupu':'Ponovi stazu';const b=$('dn');b.textContent=!lastP?`Na redu: ${BOJE[r.p+1].toLowerCase()}`:r.fail?'Pokušaj ponovno':nx?`Sljedeća staza: ${STAZE[r.kind+1].ime}`:end&&!one?'Igraj ponovno':'Sljedeća rupa';b.hidden=one&&(r.hs[0]+1)/6>=st.otk+1;$('dlg').returnValue='';$('dlg').showModal()}
 $('dlg').addEventListener('close',()=>{const v=$('dlg').returnValue,lastP=r.p===r.n-1,end=r.fail||lastP&&r.i===r.hs.length-1;
- if(v==='again'){begin('one',r.hs,1);return}
- if(v==='next'){if(r.kind==='one')begin('one',[r.hs[0]+1],1);else if(end)begin(r.kind,r.hs,r.n);else{if(lastP){r.p=0;r.i++}else r.p++;r.k=0;r.pos=null;r.done=false;enter()}return}
+ if(v==='again'){begin(r.kind,r.hs,r.n);return}
+ if(v==='next'){if(r.kind==='one')begin('one',[r.hs[0]+1],1);else if(dalje())begin(r.kind+1,HS(r.kind+1),1);else if(end)begin(r.kind,r.hs,r.n);else{if(lastP){r.p=0;r.i++}else r.p++;r.k=0;r.pos=null;r.done=false;enter()}return}
  if(end){st.r=null;save()}menu()});
 
 function menu(){$('play').hidden=true;$('menu').hidden=false;r=null;const c=$('cont'),o=st.r;c.hidden=!o||o.kind==='one';if(o)c.textContent=`Nastavi partiju, ${o.hs[o.i]+1}. rupa`;
- $('all').textContent=`Svih ${RUPE.length} rupa`+(st.naj.all?`, najbolje ${st.naj.all}`:'');
- $('tez').hidden=$('tp').hidden=st.n>1;$('tp').textContent=`Udarce dobivaš za cijelu partiju: par i još ${TEZ[st.tez][1]} za svakih 6 rupa. Kad ih potrošiš, partija je gotova.`;
+ $('all').textContent=`Igraj stazu ${STAZE[st.otk].ime}`;
+ document.querySelectorAll('#st section').forEach((e,k)=>{const z=k>st.otk;e.classList.toggle('lock',z);e.querySelectorAll('button').forEach(b=>b.disabled=z);e.querySelector('.go').textContent=z?'Zaključano':'Igraj 6 rupa'});
+ $('tez').hidden=$('tp').hidden=st.n>1;$('tp').textContent=`Za 6 rupa imaš par staze i još ${ud(TEZ[st.tez][1])}. Prijeđi stazu prije nego što ih potrošiš i otključat ćeš sljedeću.`;
  document.querySelectorAll('#tez button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===st.tez));
  document.querySelectorAll('[data-z]').forEach(e=>{const k=+e.dataset.z,s=st.naj[k];e.textContent=s?zt(zvj(HS(k),s)):'';if(s)e.setAttribute('aria-label',zvj(HS(k),s)+' od 3 zvjezdice')});
  document.querySelectorAll('#who button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===st.n));
- document.querySelectorAll('[data-naj]').forEach(e=>{const k=+e.dataset.naj;e.textContent=`${STAZE[k].opis}. Par ${parOf(HS(k))}`+(st.n===1?`, imaš ${ud(limit(HS(k)))}`:'')+(st.naj[k]?`, najbolje ${st.naj[k]}.`:'.')});
+ document.querySelectorAll('[data-naj]').forEach(e=>{const k=+e.dataset.naj;e.textContent=k>st.otk?`${STAZE[k].opis}. Otključava se kad završiš stazu ${STAZE[k-1].ime}.`:`${STAZE[k].opis}. Par ${parOf(HS(k))}`+(st.n===1?`, imaš ${ud(limit(HS(k)))}`:'')+(st.naj[k]?`, najbolje ${st.naj[k]}.`:'.')});
  document.querySelectorAll('[data-b]').forEach(e=>{const b=st.best[e.dataset.b];e.textContent=b?ud(b):`par ${RUPE[e.dataset.b].par}`})}
-const HS=k=>k==='all'?[...RUPE.keys()]:[...Array(6).keys()].map(i=>k*6+i);
+const HS=k=>[...Array(6).keys()].map(i=>k*6+i);
 $('who').insertAdjacentHTML('beforeend',[1,2,3,4].map(n=>`<button data-w="${n}">${n}</button>`).join(''));
 $('tez').insertAdjacentHTML('beforeend',TEZ.map((t,i)=>`<button data-t="${i}">${t[0]}</button>`).join(''));
 $('st').innerHTML=STAZE.map((s,k)=>`<section class="s${k}" style="padding:26px max(16px,calc(50vw - 500px)) 30px"><div class="top"><div><h2>${s.ime}<span class="zv" role="img" data-z="${k}"></span></h2><p data-naj="${k}"></p></div><button class="go" data-s="${k}">Igraj 6 rupa</button></div><div class="lv">${HS(k).map(h=>`<button data-h="${h}"><canvas width="330" height="550"></canvas><span>${h+1}. ${RUPE[h].ime}</span><small data-b="${h}"></small></button>`).join('')}</div></section>`).join('');
 document.querySelectorAll('.lv canvas').forEach((c,n)=>{const x=c.getContext('2d'),v=view(330,550,10,10,10);still(x,n,v);live(x,n,v,.5);lopta(x,v,...RUPE[n].tee,'#fff');over(x,n,v,.5)});
-$('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.w){st.n=+d.w;save();menu()}else if(d.t){st.tez=+d.t;save();menu()}else if(d.s)begin(+d.s,HS(+d.s),st.n);else if(d.h)begin('one',[+d.h],1);else if(b.id==='all')begin('all',HS('all'),st.n);else if(b.id==='cont'){r=st.r;enter()}};
+$('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.w){st.n=+d.w;save();menu()}else if(d.t){st.tez=+d.t;save();menu()}else if(d.s)begin(+d.s,HS(+d.s),st.n);else if(d.h)begin('one',[+d.h],1);else if(b.id==='all')begin(st.otk,HS(st.otk),st.n);else if(b.id==='cont'){r=st.r;enter()}};
 $('back').onclick=()=>{if(mode==='wet')back();menu()};
 const zv=()=>{$('s1').style.display=st.snd?'':'none';$('s0').style.display=st.snd?'none':'';$('snd').setAttribute('aria-label',st.snd?'Isključi zvuk':'Uključi zvuk')};zv();$('snd').onclick=()=>{st.snd=!st.snd;save();zv();tone(440,.1)};
 

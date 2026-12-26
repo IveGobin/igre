@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8">
 <title>Mini golf</title>
-<meta name="claude:search" content="Mini golf na hrvatskom, pogled odozgo, napravljen za mobitel. Povuci prst unatrag i pusti lopticu kroz 48 rupa na osam staza, od šetnice i luke do vulkana, rudnika i tvornice igračaka, s vjetrenjačama, tunelima, skretnicama, vodom, ledom i lavom. Jedan igrač ima zalihu udaraca za cijelu partiju i tri težine, a mogu igrati i do četiri na istom uređaju, uz tablicu rezultata. Minigolf, crazy golf, putt putt game.">
+<meta name="claude:search" content="Mini golf na hrvatskom, pogled odozgo, napravljen za mobitel. Povuci prst unatrag i pusti lopticu kroz 48 rupa na osam staza, od šetnice i luke do vulkana, rudnika i tvornice igračaka, s vjetrenjačama, tunelima, skretnicama, vodom, ledom i lavom. Jedan igrač ima zalihu udaraca za svaku stazu, tri težine i otključava staze redom, a mogu igrati i do četiri na istom uređaju, uz tablicu rezultata. Minigolf, crazy golf, putt putt game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -25,7 +25,8 @@ section{display:grid;gap:14px}section h2{font-size:30px}.top{display:flex;flex-w
 #play{position:fixed;inset:0;overflow:hidden}#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #hud{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:8px;pointer-events:none}#hud button{pointer-events:auto}
 #info{flex:1;max-width:420px;background:#fff;border-radius:12px;padding:4px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;line-height:1.15;min-height:48px}
-#ttl{font-size:18px}#sub{font-size:14px;display:flex;align-items:center;gap:6px}#sub i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}#k{font-size:28px;text-align:right}#hud{flex-wrap:wrap}#zal{order:9;flex:1 0 100%;display:flex;align-items:center;gap:10px;min-height:38px;background:#23312b;color:#fff;border-radius:12px;padding:3px 12px;font-size:15px;line-height:1.15;white-space:nowrap}#zn{font-size:26px;min-width:30px;text-align:center}
+#ttl{font-size:18px}#sub{font-size:14px;display:flex;align-items:center;gap:6px}#sub i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}#k{font-size:28px;text-align:right}.lock .lv canvas{opacity:.4}.lock .go{background:#8884;color:inherit}button:disabled{cursor:default}
+#hud{flex-wrap:wrap}#zal{order:9;flex:1 0 100%;display:flex;align-items:center;gap:10px;min-height:38px;background:#23312b;color:#fff;border-radius:12px;padding:3px 12px;font-size:15px;line-height:1.15;white-space:nowrap}#zn{font-size:26px;min-width:30px;text-align:center}
 #zt{flex:1;height:10px;min-width:30px;border-radius:5px;background:#ffffff30;overflow:hidden}#zt i{display:block;height:100%;border-radius:5px;background:#5fd08a;transition:width .3s}.low #zt i{background:#ff6a4d}.low #zn{color:#ff9a84}
 @keyframes pop{35%{transform:scale(1.55)}}.pop{animation:pop .35s}
 @media(min-width:700px){#zal{order:0;flex:0 1 330px;min-height:48px}}@media(prefers-reduced-motion:reduce){.pop{animation:none}#zt i{transition:none}}
