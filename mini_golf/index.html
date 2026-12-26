@@ -15,7 +15,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;min-height:48px;
 #menu>*{padding:20px max(16px,calc(50vw - 500px))}
 #menu header{color:#fff;display:grid;gap:14px;padding-top:14px}#menu header>div{display:flex;align-items:center;gap:12px}
 h1{font-size:clamp(36px,10vw,52px)}
-#all{color:var(--ink)}#who,#tez{flex-wrap:wrap}#who span,#tez span{min-width:58px}#who button,#tez button{background:#ffffff2b;color:#fff;padding:0 14px}#who button{width:52px;padding:0}#menu header>#tez,#menu header>#who{gap:10px}#menu header button[aria-pressed=true]{background:#fff;color:var(--ink)}
+#all{color:var(--ink)}#rb{background:#ffffff2b;color:#fff}#rez{padding:20px 14px}#rez td,#rez th{padding:6px 2px;line-height:1.15}#rez thead th{font-size:14px}#rez tbody th{font-size:15px}#rez small{display:block;font-size:13px;font-weight:600}#rez td{font-weight:800;font-size:18px}#rez td small{color:#a8650a}#rez p{font-size:14px}#who,#tez{flex-wrap:wrap}#who span,#tez span{min-width:58px}#who button,#tez button{background:#ffffff2b;color:#fff;padding:0 14px}#who button{width:52px;padding:0}#menu header>#tez,#menu header>#who{gap:10px}#menu header button[aria-pressed=true]{background:#fff;color:var(--ink)}
 section{display:grid;gap:14px}section h2{font-size:30px}.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}.top div{flex:1 1 200px}
 .s0{background:#efc88b}.s1{background:#1c7f98;color:#fff}.s2{background:#271a47;color:#fff}.s3{background:#d8cbb4}.s4{background:#e6eff4}.s5{background:#33262a;color:#fff}.s6{background:#4d382b;color:#fff}.s7{background:#f9c6d2}
 .zv{font:400 24px/1 sans-serif;letter-spacing:2px;margin-left:10px;white-space:nowrap}#stars{font-size:44px;line-height:1;letter-spacing:5px;color:#d98a12}
@@ -43,7 +43,7 @@ th i{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px so
 <p>Povuci prst unatrag, naciljaj i pusti. Što jače povučeš, udarac je jači.</p>
 <div id="who" role="group" aria-label="Broj igrača"><span>Igrača</span></div>
 <div id="tez" role="group" aria-label="Težina"><span>Težina</span></div><p id="tp"></p>
-<button class="go" id="cont" hidden></button><button id="all"></button></header><div id="st" style="padding:0"></div></main>
+<button class="go" id="cont" hidden></button><button id="all"></button><button id="rb">Najbolji rezultati</button></header><div id="st" style="padding:0"></div></main>
 <main id="play" hidden><canvas id="cv" tabindex="0" aria-label="Teren. Strelice lijevo i desno mijenjaju smjer, gore i dolje snagu, razmaknica udara."></canvas>
 <div id="hud"><button class="bk" id="back" aria-label="Izbornik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button>
 <div id="info"><div><div id="ttl" class="big"></div><div id="sub"></div></div><div id="k" class="big"></div></div>
@@ -51,4 +51,5 @@ th i{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px so
 <button class="bk" id="snd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="s1" d="M17 9q2 3 0 6M20 6q4 6 0 12"/><path id="s0" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
 <p id="msg" role="status"></p></main>
 <dialog id="dlg"><form method="dialog"><h2 id="dt"></h2><div id="stars" role="img" hidden></div><p id="dp"></p><div id="dc"></div><button class="go" value="next" id="dn"></button><button value="again" id="da">Ponovi rupu</button><button value="menu">Izbornik</button></form></dialog>
+<dialog id="rez" aria-labelledby="rh"><form method="dialog"><h2 id="rh">Najbolji rezultati</h2><table><thead><tr><th>Staza</th><th>Lako</th><th>Srednje</th><th>Teško</th><th>Ukupno</th></tr></thead><tbody id="rt"></tbody></table><p>Broj udaraca za svih 6 rupa, manje je bolje. Ukupno broji i igru više igrača te ranije partije, za koje težina nije zapisana.</p><button class="go">Zatvori</button></form></dialog>
 <script src="rupe.js"></script><script src="fizika.js"></script><script src="crtanje.js"></script><script src="golf.js"></script></body></html>
