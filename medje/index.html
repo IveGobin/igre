@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Međe</title>
+<meta name="claude:search" content="Međe, strateška igra osvajanja na hrvatskom: karta Hrvatske s 25 krajeva u pet pokrajina, čete, kockice i međe. Pojačaj, napadni i premjesti čete protiv dva do četiri računalna protivnika na tri težine. Cilj je držati 15 krajeva cijeli krug ili ispuniti tajni zadatak. Uspravna karta za mobitel, partija traje desetak minuta. Risk-like conquest game, world domination board game, area control.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--sea:#17505f;--bg:#103c49;--pan:#1b5464;--on:#f5eedd;--soft:#b9d0d1;--ink:#1c2a30}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:600 18px/1.3 "Sofia Sans Condensed","Arial Narrow",sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+h1,h2,p{margin:0}h1,h2{font-weight:800;line-height:1.05}
+button{font:inherit;font-weight:800;border:0;border-radius:10px;min-height:46px;padding:5px 15px;background:var(--pan);color:inherit;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.4;cursor:default}.go{background:var(--on);color:var(--ink)}:focus-visible{outline:3px solid #ffd45e;outline-offset:2px}
+.bk{display:grid;place-items:center;flex:none;width:46px;height:46px;padding:0;border-radius:10px;background:var(--pan);color:inherit;font-size:24px;text-decoration:none}.bk svg{width:23px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#menu{max-width:860px;margin:auto;padding:14px 16px 40px;display:grid;gap:18px 34px}#menu header{display:flex;align-items:center;gap:12px}#menu h1{font-size:clamp(44px,12vw,64px);margin-right:auto}#menu>svg{width:100%;max-height:36vh;border-radius:16px;background:var(--sea)}#op{display:grid;gap:15px;align-content:start}
+@media(min-width:720px){#menu{grid-template-columns:1fr 1fr}#menu header{grid-column:1/-1}#menu>svg{max-height:none}}
+fieldset{border:0;padding:0;margin:0}legend{padding:0 0 5px;color:var(--soft)}.seg{display:flex;gap:4px;padding:4px;border-radius:13px;background:#0b2f3a}.seg button{flex:1;padding:4px 8px;background:none}.seg .on{background:var(--on);color:var(--ink)}#menu .go{font-size:22px;min-height:54px}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+#play{position:fixed;inset:0;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);gap:7px;padding:8px 8px max(8px,env(safe-area-inset-bottom));max-width:640px;margin:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#hd{display:flex;gap:8px;align-items:center}#hd div{flex:1}#hd h1{font-size:23px}#hd p{font-size:16px;line-height:1.15;color:var(--soft)}
+#ig{display:flex;gap:5px}.ig{flex:1;display:grid;justify-items:center;gap:1px;padding:4px 2px 5px;border-radius:10px;background:var(--pan);border-bottom:5px solid var(--c);line-height:1.1;font-size:16px}.ig b{font-size:17px;display:flex;align-items:center;gap:4px}.ig svg{width:13px;height:13px;fill:currentColor}.ig.t{background:var(--on);color:var(--ink)}.ig.x{opacity:.35;text-decoration:line-through}
+#mp{min-height:0;border-radius:14px;overflow:hidden;background:var(--sea);display:grid}#karta{display:block;width:100%;height:100%;touch-action:manipulation}
+#dn{height:172px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px}.kor{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center;font-size:16px;color:var(--soft)}.kor span{border-bottom:4px solid #2c6b7b;padding-bottom:3px}.kor .on{color:var(--on);border-color:#ffd45e;font-weight:800}
+#msg{display:grid;place-content:center;justify-items:center;text-align:center;font-size:19px;line-height:1.18;gap:4px}#msg small{font-size:16px;color:var(--soft)}#gmb{display:flex;gap:6px;min-height:54px;align-items:center;justify-content:center}#gmb .seg{flex:1 1 150px}#gmb>button{flex:0 1 auto}
+.kk{display:flex;gap:12px;align-items:center}.kk span{display:flex;gap:4px}.kk svg{width:32px;height:32px;border-radius:7px;background:var(--c);fill:var(--t)}.kk svg.g{opacity:.4}
+.kr{display:inline-flex;gap:3px;vertical-align:middle}.kr svg{width:22px;height:26px;border-radius:4px;background:var(--on);fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-height:720px) and (orientation:portrait){#play{gap:5px;padding:5px 5px max(5px,env(safe-area-inset-bottom))}#dn{height:142px;gap:3px}.kor{font-size:15px}.kor span{padding-bottom:1px}#msg{font-size:17px;gap:1px}#gmb{min-height:48px}#msg small{font-size:15px;line-height:1.1}.kr svg{height:22px;width:19px}.ig{padding:2px 2px 3px}}
+@media(orientation:landscape) and (max-height:620px),(min-width:900px){#play{max-width:1000px;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) min(370px,46vw)}#mp{grid-area:1/1/4/2}#hd,#ig,#dn{grid-column:2}#dn{height:auto;max-height:300px;align-self:end}}
+@media(orientation:landscape) and (max-height:420px){.kor{display:none}#msg{font-size:17px}}
+#karta .k{stroke:none;transition:fill .25s;cursor:pointer}#karta .oto{stroke:transparent;stroke-width:12;pointer-events:all}#karta text{font-family:inherit;font-weight:800;text-anchor:middle;pointer-events:none}.ime{font-size:11.5px;paint-order:stroke;stroke-width:3px;stroke-linejoin:round}.br{font-size:15px;fill:#fff}.zn{cursor:pointer;outline:none}.zn:focus-visible .ob{stroke:#ffd45e;stroke-width:3}.ob{stroke:#0006;stroke-width:1}
+.k.ne{filter:brightness(.62) saturate(.7)}.k.oda{filter:brightness(1.18)}.okv{fill:none;stroke:#fff;stroke-width:3;pointer-events:none;stroke-linejoin:round}.okv.cil{stroke:#ffd45e;stroke-dasharray:6 4;animation:id 1s linear infinite}@keyframes id{to{stroke-dashoffset:-10}}
+.pil rect{fill:#ffd45e}.pil text{font-size:12.5px;fill:#1c2a30}.pk{cursor:pointer}.pk rect{fill:#0b2f3a}.pk text{font-size:12px;fill:var(--on)}.pk .t{fill:var(--ink)}
+.str{stroke:#fff;stroke-width:6;stroke-linecap:round;fill:none;pointer-events:none}.udar{animation:ud .3s}@keyframes ud{40%{transform:scale(1.45)}}.zn g{transform-box:fill-box;transform-origin:center}
+dialog{border:0;border-radius:18px;padding:22px 20px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 20px);background:var(--pan);color:var(--on)}dialog::backdrop{background:#06202ac0}dialog h2{font-size:34px}dialog form{display:grid;gap:12px}dialog button{background:#2b6b7c}dialog .go{background:var(--on)}ul{margin:0;padding-left:20px;display:grid;gap:7px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="menu"><header><a class="bk" href="../index.html" aria-label="Sve igre"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></a><h1>Međe</h1><button class="bk snd"></button></header>
+<svg id="mk" viewBox="0 0 360 490" aria-hidden="true"></svg>
+<div id="op"><p>Pojačaj svoje krajeve, napadni susjede i zadrži osvojeno. Partija traje desetak minuta.</p><button class="go" id="nast">Nastavi partiju</button>
+<fieldset><legend>Protivnici</legend><div class="seg" data-o="n"><button data-v="3">2</button><button data-v="4">3</button><button data-v="5">4</button></div></fieldset>
+<fieldset><legend>Težina</legend><div class="seg" data-o="tez"><button data-v="0">Lako</button><button data-v="1">Srednje</button><button data-v="2">Teško</button></div></fieldset>
+<fieldset><legend>Cilj</legend><div class="seg" data-o="nac"><button data-v="0">15 krajeva</button><button data-v="1">Tajni zadatak</button></div></fieldset>
+<div class="row"><button class="go" id="nova">Nova igra</button><button id="hb">Kako se igra</button></div><p id="stat"></p></div></main>
+<main id="play" hidden><div id="hd"><button class="bk" id="back" aria-label="Izbornik"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><div><h1 id="ttl"></h1><p id="cilj"></p></div><button class="bk" id="upit" aria-label="Kako se igra">?</button><button class="bk snd"></button></div><div id="ig"></div><div id="mp"><svg id="karta" viewBox="0 0 360 490" role="group" aria-label="Karta s 25 krajeva"></svg></div><div id="dn"><div class="kor"><span>Pojačaj</span><span>Napadni</span><span>Premjesti</span></div><div id="msg" role="status"></div><div id="gmb"></div></div></main>
+<dialog id="dlg"><form method="dialog" id="df"></form></dialog>
+<script src="karta.js"></script><script src="igra.js"></script><script src="ui.js"></script></body></html>
