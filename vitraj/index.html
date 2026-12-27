@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Vitraj</title>
+<meta name="claude:search" content="Vitraj, slagalica na hrvatskom: slaži komade obojenog stakla u prozore raznih oblika, puni redove i stupce, skupljaj dragulje i razbijaj olovo. Sto razina u pet dijelova i beskrajni prozor, okretanje komada iskrama i zvjezdice za malo komada. Svijetli zid i sjajno staklo. Block placement puzzle, stained glass.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mulish:wght@600;800&family=Vollkorn:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#e6dccb;--on:#33272f;--soft:#6d5c62;--pan:#f6f0e4;--acc:#a62c4b;--led:#2c2330}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:600 16px/1.35 Mulish,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+h1,h2,p{margin:0}h1,h2{font-family:Vollkorn,Georgia,serif;font-weight:800;line-height:1.1}
+button{font:inherit;font-weight:800;border:0;border-radius:9px;min-height:46px;padding:5px 16px;background:var(--pan);color:inherit;cursor:pointer;touch-action:manipulation}.go{background:var(--acc);color:#fff}:focus-visible{outline:3px solid #1f6f9c;outline-offset:2px}
+.bk{display:grid;place-items:center;flex:none;width:46px;height:46px;padding:0;border-radius:9px;background:var(--pan);color:inherit}.bk svg{width:23px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#menu{max-width:980px;margin:auto;padding:14px 16px 44px;display:grid;gap:20px}#menu header{display:flex;align-items:center;gap:12px}#menu h1{font-size:clamp(38px,9vw,56px);margin-right:auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#dj{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:26px 30px}#dj h2{font-size:25px}#dj p{color:var(--soft);margin-bottom:10px}
+.pr{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px;background:var(--led);border-radius:10px}.pr button{border-radius:4px;padding:3px 0;min-height:52px;background:#5a4c5c;color:#fff;display:grid;align-content:center;justify-items:center;line-height:1.05;font-size:18px}.pr button:disabled{background:#43384a;color:#a99bab;cursor:default}
+.pr .on{background:var(--c);color:#241a26}.pr .sad{box-shadow:inset 0 0 0 3px #ffe08a}.pr small{font-size:13px;letter-spacing:1px;min-height:14px}.pr s{text-decoration:none;opacity:.3}
+#play{position:fixed;inset:0;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);gap:7px;padding:8px;max-width:620px;margin:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#hd{display:flex;gap:8px;align-items:center}#hd h1{font-size:25px;margin-right:auto}#st{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#st span{display:flex;align-items:center;gap:7px;background:var(--pan);border-radius:9px;padding:5px 12px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}#st small{font-weight:600;font-size:14px}#st .ok{background:#cfe3c0}
+#wr{min-height:0;overflow:hidden}#cv{display:block;width:100%;height:100%;touch-action:none;border-radius:10px}#msg{min-height:42px;display:grid;place-items:center;text-align:center;font-size:15px;line-height:1.3;color:var(--soft)}
+@media(orientation:landscape) and (max-height:560px){#play{max-width:none;grid-template:auto auto 1fr/minmax(0,1fr) 220px}#wr{grid-area:1/1/4/2}#hd,#st,#msg{grid-column:2}#hd{flex-wrap:wrap}#hd h1{flex:1 0 100%;order:-1;font-size:20px}#st{align-content:start}}
+dialog{border:0;border-radius:16px;padding:22px 20px;width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 20px);background:var(--pan);color:var(--on)}dialog::backdrop{background:#241a26b8}dialog h2{font-size:32px}dialog form{display:grid;gap:13px}dialog button{background:#e2d6c3}dialog .go{background:var(--acc)}.zv{font-size:46px;letter-spacing:6px;line-height:1;color:#b9770e}.zv s{text-decoration:none;color:#33272f30}ul{margin:0;padding-left:20px;display:grid;gap:7px}
+</style></head><body>
+<main id="menu"><header><a class="bk" href="../index.html" aria-label="Sve igre"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></a><h1>Vitraj</h1><button class="bk snd"></button></header><p>Složi staklo u prozor. Svaki puni red i stupac zasja i oslobodi mjesto.</p><div class="row"><button class="go" id="start"></button><button id="besk"></button><button id="hb">Kako se igra</button></div><div id="dj"></div></main>
+<main id="play" hidden><div id="hd"><button class="bk" id="back" aria-label="Izbornik"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h1 id="ttl"></h1><button class="bk" id="opet" aria-label="Počni ispočetka"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M18 3v5h-5"/></svg></button><button class="bk snd"></button></div><div id="st"></div><div id="wr"><canvas id="cv" tabindex="0" aria-label="Prozor i tri komada stakla. Tipke 1 do 3 biraju komad, strelice ga pomiču, R okreće, Enter postavlja."></canvas></div><div id="msg" role="status"></div></main>
+<dialog id="dlg"><form method="dialog" id="df"></form></dialog>
+<script src="razine.js"></script><script src="igra.js"></script><script src="ui.js"></script></body></html>
