@@ -9,14 +9,14 @@ const DIJELOVI=[
 {ime:'Struja',o:'Spoji baterije i žarulje, a da ništa ne pregori.',r:[
 T('Prvo svjetlo','Spoji oba kraja baterije sa žaruljom.',6,5,[B(2,3,6),Z(2,1,6)],[],{zica:8},{k:[],w:['2,3,RUUL','2,3,LUUR']}),
 T('Zaobilaznica','Žica ne prolazi kroz zid. Provedi je oko njega.',7,5,[B(1,2,6,1),Z(5,2,6,1),...X([3,1],[3,2],[3,3])],[],{zica:16},{k:[],w:['1,2,UURRRRDD','1,2,DDRRRRUU']}),
-T('Svakoj svoje','Obje žarulje trebaju punu snagu baterije. Daj svakoj njezin put.',6,5,[B(2,4,6),Z(2,2,6),Z(2,0,6)],[],{zica:12},{k:[],w:['2,4,RUUL','3,2,UUL','2,4,LUUR','1,2,UUR']}),
-T('Jedna za drugom','Baterija je prejaka za jednu malu žarulju. Spoji ih u niz da podijele struju.',6,4,[B(2,3,6),Z(1,1,3),Z(4,1,3)],[],{zica:12},{k:[],w:['2,3,LLUUR','1,1,RRR','4,1,RDDLLL']}),
-T('Kočnica za struju','Otpornik troši dio snage. Umetni ga da žarulja preživi.',6,5,[B(2,3,6),Z(2,1,3)],[],{zica:8,o6:1},{k:[['o6',{x:3,y:2,r:1}]],w:['2,3,RU','3,2,UL','2,3,LUUR']}),
+T('Svakoj svoje','Obje žarulje trebaju puni napon baterije. Daj svakoj njezin put.',6,5,[B(2,4,6),Z(2,2,6),Z(2,0,6)],[],{zica:12},{k:[],w:['2,4,RUUL','3,2,UUL','2,4,LUUR','1,2,UUR']}),
+T('Jedna za drugom','Baterija je prejaka za jednu malu žarulju. Spoji ih u niz da podijele napon.',6,4,[B(2,3,6),Z(1,1,3),Z(4,1,3)],[],{zica:12},{k:[],w:['2,3,LLUUR','1,1,RRR','4,1,RDDLLL']}),
+T('Kočnica za struju','Otpornik preuzima dio napona. Umetni ga da žarulja preživi.',6,5,[B(2,3,6),Z(2,1,3)],[],{zica:8,o6:1},{k:[['o6',{x:3,y:2,r:1}]],w:['2,3,RU','3,2,UL','2,3,LUUR']}),
 T('Koji otpornik?','Baterija je još jača. Izaberi pravi otpornik.',6,5,[B(4,4,9),Z(1,0,3),...X([2,2],[3,2])],[],{zica:18,o6:1,o12:1},{k:[['o12',{x:3,y:0,r:0}]],w:['4,4,RUUUULL','3,0,LL','4,4,LLLLUUUUR']}),
 T('Dvije baterije','Jedna baterija nije dovoljna. Spoji ih plus na minus.',6,4,[B(1,3,6),Z(2,1,12)],[],{zica:10,b6:1},{k:[['b6',{x:2,y:3,r:0}]],w:['2,3,RUUL','1,3,LUURR']}),
-T('Velika i dvije male','Velika žarulja treba sve, a male mogu podijeliti.',7,5,[B(3,4,12),Z(3,2,12),Z(2,0,6),Z(4,0,6)],[],{zica:15},{k:[],w:['3,4,RUUL','3,4,LUUR','4,2,RUUL','2,2,LUUR','2,0,RR']}),
+T('Velika i dvije male','Velika žarulja treba puni napon, a dvije male mogu ga podijeliti.',7,5,[B(3,4,12),Z(3,2,12),Z(2,0,6),Z(4,0,6)],[],{zica:15},{k:[],w:['3,4,RUUL','3,4,LUUR','4,2,RUUL','2,2,LUUR','2,0,RR']}),
 T('Raskrižje','Struja kroz veliku žarulju mora se razdijeliti na dvije male.',7,5,[B(3,4,9),Z(5,2,6,1),Z(3,0,3),Z(3,2,3)],[],{zica:14},{k:[],w:['3,4,RRUU','5,2,UL','4,1,UL','4,1,DL','3,0,LDDDDR','2,2,R']}),
-T('Majstorski spoj','Kao raskrižje, ali s jačom baterijom. Dva otpornika jedan do drugog koče upola slabije.',7,6,[B(3,5,12),Z(5,3,6,1),Z(3,1,3),Z(3,3,3)],[],{zica:16,o6:2},{k:[['o6',{x:2,y:4,r:1}],['o6',{x:1,y:4,r:1}]],w:['3,5,RRUU','5,3,UL','4,2,UL','4,2,DL','3,1,LDD','2,3,R','2,3,D','2,3,LD','2,4,DR','2,5,LU']})]},
+T('Majstorski spoj','Kao raskrižje, ali s jačom baterijom. Dva otpornika u paraleli imaju upola manji otpor.',7,6,[B(3,5,12),Z(5,3,6,1),Z(3,1,3),Z(3,3,3)],[],{zica:16,o6:2},{k:[['o6',{x:2,y:4,r:1}],['o6',{x:1,y:4,r:1}]],w:['3,5,RRUU','5,3,UL','4,2,UL','4,2,DL','3,1,LDD','2,3,R','2,3,D','2,3,LD','2,4,DR','2,5,LU']})]},
 {ime:'Zupčanici',o:'Prenesi vrtnju pravom brzinom i u pravom smjeru.',r:[
 T('Preko sredine','Ručica se već vrti. Zupčanikom prenesi vrtnju do ventilatora.',6,5,[P(3,5,1,60),C(9,5,1,60)],[],{g2:1},{k:[z(2,6,5)]}),
 T('Na drugu stranu','Svaki zupčanik u nizu okreće smjer. Ventilator se mora vrtjeti ulijevo.',6,5,[P(3,5,1,60),C(9,5,1,-60)],[],{g1:2,g2:1},{k:[z(1,5,5),z(1,7,5)]}),
@@ -45,11 +45,13 @@ T('Obrnuta struja','Ako zamijeniš plus i minus, motor se vrti na drugu stranu.'
 T('Dinamo','Dinamo daje struju tek kad se vrti dovoljno brzo.',7,6,[P(3,9,3,20,60),Ge(5,4,1),Z(5,1,6,1)],[],{zica:12,g1:1,g2:1},{k:[z(2,8,9)],w:['5,4,UUU','5,1,URDDDDDLU']}),
 T('Tipkalo','Greda koja se spusti pritisne tipkalo i zatvori strujni krug.',7,6,[Ti(0,5,5,2),B(3,5,6),Z(2,3,6)],[Gr(0,1,7,3,[[1,20]])],{zica:15,u20:1},{k:[u(20,0,6)],w:['5,2,RDDDLLL','5,2,LDLL','2,3,LDDRR']}),
 T('Vitlo','Vitlo povuče gredu dolje, ali treba snagu za to.',7,7,[P(2,9,1,60),Vi(0,6,13,9,60,60)],[Gr(0,1,7,3,[[1,80,1]])],{g1:1,g2:1,g3:1,r:1},{k:[z(3,6,9)],rem:[['k0','f1']]}),
-T('Elektromagnet','Magnet vuče gredu kad dobije pravu struju. Pazi, baterija je prejaka.',7,6,[Em(0,5,5,2,40),B(2,5,12)],[Gr(0,1,7,null,[[0,100,1]])],{zica:15,o6:1,v:1},{k:[['o6',{x:5,y:5,r:0}],v(0,1)],w:['5,2,RDDDL','5,5,LLL','2,5,LURRRUUR']}),
+T('Elektromagnet','Magnet vuče gredu kad dobije pravi napon. Pazi, baterija je prejaka.',7,6,[Em(0,5,5,2,40),B(2,5,12)],[Gr(0,1,7,null,[[0,100,1]])],{zica:15,o6:1,v:1},{k:[['o6',{x:5,y:5,r:0}],v(0,1)],w:['5,2,RDDDL','5,5,LLL','2,5,LURRRUUR']}),
 T('Kočnica','Uže drži kotač. Podigni sanduk i kotač će krenuti.',7,7,[P(3,9,3,20,60,{koc:{b:0,s:0}}),C(11,9,1,-60)],[Gr(0,1,7,null,[[0,60,1]])],{v:1,u20:1,g1:2,g2:1},{k:[v(0,1),u(20,0,6),z(1,7,9),z(1,9,9)]}),
 T('Lančana reakcija','Uteg spusti gredu, greda pritisne tipkalo, a motor pokrene ventilator.',7,8,[Ti(0,5,5,2),Mo(2,4),B(4,6,6),C(5,13,1,60)],[Gr(0,1,7,3,[[1,20]])],{zica:19,u20:1,g1:1},{k:[u(20,0,6),z(1,5,11)],w:['4,6,RRUUUUL','5,2,LDDLL','2,4,LDDDRRUR']}),
 T('Rampa','Motor preko vitla spusti gredu, a ona upali svjetlo. Motor sam nema dovoljno snage.',7,8,[Vi(0,0,1,9,50,60),Ti(0,2,2,1),Mo(3,6),B(3,7,6),Z(5,4,6,1)],[Gr(0,0,7,4,[[6,60,1]])],{zica:19,g1:1,g3:1,r:1},{k:[z(3,7,9)],rem:[['k0','f0']],w:['3,7,RUL','3,7,LUR','4,6,RUU','5,4,UULLUL','2,1,LDDDDDR']}),
 T('Veliki stroj','Kotač, dinamo, magnet, greda, uže i ventilator. Sve ovisi o svemu.',7,8,[P(3,3,3,20,60),Ge(5,1,1),Em(0,4,4,5,40),P(1,13,1,60,20,{koc:{b:0,s:0}}),C(5,15,1,-60)],[Gr(0,4,5,null,[[0,60,1]])],{zica:18,v:1,g1:3,g2:1},{k:[z(2,8,3),v(0,1),z(1,1,15),z(1,3,15)],w:['5,1,DDDDL','5,1,URDDDDDDLLLUR']})]}];
 const RAZINE=DIJELOVI.flatMap(d=>d.r);
 const SLOBODNO=T('Slobodna radionica','',7,8,[Ti(0,3,3,7)],[Gr(0,6,5,null,[[0,40]])],{zica:40,b6:4,z3:4,z6:4,o6:4,m:2,G:2,p:2,c:3,g1:6,g2:4,g3:3,r:4,v:1,u10:2,u20:2,u30:2},null);
-for(const L of[...RAZINE,SLOBODNO]){L.f.forEach((i,k)=>i.id='f'+k);if(L.r)L.par=utrosak(slozi(L))}
+for(const L of[...RAZINE,SLOBODNO]){L.f.forEach((i,k)=>i.id='f'+k);if(L.r){const R=slozi(L);L.par=utrosak(R);
+ // žice ima i za duže puteve, a štednju nagrađuju zvjezdice
+ if(L.d.zica)L.d.zica=brojZica(R)+12}}
