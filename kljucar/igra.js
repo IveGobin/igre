@@ -2,7 +2,7 @@
 // Pogon igre, bez crtanja. Mjera je jedno polje, y raste prema dolje. Igrač: x sredina, y stopala.
 const W=9,H=11,DT=1/60;
 const ZRAK=0,KAMEN=1,BLOK=2,TRN=3,RUNA=4,DASKA=5,GARL=6,GARD=7,ZRC=8;
-const HOD=4,SKOK=12.75,TEZA=38,POL=.29,VIS=.82,VISC=.46;
+const SRCA=3,HOD=4,SKOK=12.75,TEZA=38,POL=.29,VIS=.82,VISC=.46;
 const ZNAK={'#':KAMEN,o:BLOK,'^':TRN,'~':RUNA,u:DASKA,'<':GARL,'>':GARD,m:ZRC};
 const PRED={K:'k',c:'c',g:'g',f:'f',h:'h'},SKRIV={Q:'k',C:'c',G:'g',F:'f'};
 const tvrdo=t=>t==KAMEN||t==BLOK||t==DASKA||t==GARL||t==GARD;
@@ -11,7 +11,7 @@ const polje=(G,x,y)=>x<0||x>=W||y<0||y>=H?KAMEN:G.g[y*W+x];
 const cvrst=(G,x,y)=>tvrdo(polje(G,x,y));
 
 function novaIgra(L,zal={f:0,s:0,z:0},vr=120){
- const G={t:0,time:vr,ukupno:vr,g:new Uint8Array(W*H),c:new Uint8Array(W*H),dt:new Float32Array(W*H),it:new Array(W*H).fill(0),
+ const G={t:0,srca:SRCA,time:vr,ukupno:vr,g:new Uint8Array(W*H),c:new Uint8Array(W*H),dt:new Float32Array(W*H),it:new Array(W*H).fill(0),
   p:null,en:[],sh:[],gar:[],zrc:[],keys:0,nk:0,dr:0,ndr:0,nov:0,vatra:0,zal:{...zal},over:null,ev:[],vx:0,vy:0,kills:0};
  L.r.forEach((r,y)=>[...r].forEach((z,x)=>{const i=ix(x,y);
   if(ZNAK[z])G.g[i]=ZNAK[z];
@@ -45,6 +45,7 @@ function pali(G){const p=G.p;if(G.over||G.vatra+G.zal.f<1||p.cd>0)return false;i
 
 function udarac(G,uzrok){const p=G.p;if(G.over||p.inv>0)return;
  if(G.zal.s>0){G.zal.s--;p.inv=1.6;G.ev.push({e:'stit',x:p.x,y:p.y},{e:'zaliha'});return}
+ if(--G.srca>0){p.inv=1.5;if(uzrok=='trn'){p.vy=-9;p.gr=false}G.ev.push({e:'srce',x:p.x,y:p.y,uzrok});return}
  G.over='smrt';G.uzrok=uzrok;G.ev.push({e:'smrt',x:p.x,y:p.y,uzrok})}
 
 // ---------- igrač ----------
@@ -112,7 +113,7 @@ function protivnik(G,e){const p=G.p;
  if(!e.mrtav&&Math.abs(e.x-p.x)<.5&&Math.abs(e.y-(p.y-(p.cr&&p.gr?.23:.41)))<.56)udarac(G,e.k)}
 
 function korak(G,u){if(G.over)return;G.t+=DT;
- G.time-=DT;if(G.time<=0){if(G.zal.z>0){G.zal.z--;G.time=30;G.ev.push({e:'sat'},{e:'zaliha'})}else{G.time=0;udarac(G,'vrijeme');if(!G.over){G.time=10}return}}
+ G.time-=DT;if(G.time<=0){if(G.zal.z>0){G.zal.z--;G.time=30;G.ev.push({e:'sat'},{e:'zaliha'})}else{G.time=0;udarac(G,'vrijeme');if(!G.over)G.time=30;return}}
  igrac(G,u);
  for(let i=0;i<G.dt.length;i++)if(G.dt[i]>0&&(G.dt[i]-=DT)<=0){G.dt[i]=0;if(G.g[i]==DASKA){G.g[i]=ZRAK;G.ev.push({e:'pad',x:i%W,y:i/W|0})}}
  for(const g of G.gar)if((g.t-=DT)<=0){g.t=2.8;G.sh.push({x:g.x+.5+g.d*.55,y:g.y+.36,d:g.d,v:3.6,moj:false});G.ev.push({e:'pljun',x:g.x,y:g.y})}

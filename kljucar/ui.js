@@ -6,7 +6,13 @@ const st=Object.assign({snd:true,zv:[],vr:[],nov:[],kes:0,zal:{f:0,s:0,z:0}},(()
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
 const brZ=m=>(m&1)+(m>>1&1)+(m>>2&1),zvj=m=>[1,2,4].map(b=>m&b?'★':'<s>★</s>').join('');
 const oblik=(n,f)=>n%10==1&&n%100!=11?f[0]:n%10>1&&n%10<5&&(n%100<12||n%100>14)?f[1]:f[2];
-const vrijeme=i=>Math.max(75,Math.ceil(BRZO[i]*2.5/5)*5),otvoreno=i=>i==0||st.zv[i-1]>0;
+const vrijeme=i=>Math.max(75,Math.ceil(BRZO[i]*2.5/5)*5),otvoreno=i=>i<=st.gr;
+// ziv: životi, najviše tri i po jedan za svaki prijeđeni kat; gr: zadnja otvorena soba (kraj igre vraća je na odmorište)
+const maxZiv=()=>3+[9,19,29,39,49].filter(i=>st.zv[i]>0).length;
+if(!Number.isInteger(st.gr)){const i=RAZINE.findIndex((_,j)=>!st.zv[j]);st.gr=i<0?49:i}if(!(st.ziv>0))st.ziv=maxZiv();
+// odmorišta su prva i svaka deseta soba
+const odmor=i=>Math.max(0,Math.floor((i+1)/10)*10-1);
+function izgubiZivot(){if(--st.ziv<1){G.kraj=true;st.gr=odmor(st.gr);st.ziv=maxZiv()}save()}
 
 // ---------- zvuk ----------
 // iPhone: "playback" se čuje i u tihom načinu, a zaustavljen kontekst smije se pokrenuti samo iz dodira
@@ -18,7 +24,7 @@ function sum(t,d,v,f,f2){const n=ac.currentTime+t,s=ac.createBufferSource(),a=ac
 const niz=(f,k,v=.09,type)=>f.forEach((x,i)=>ton(x,x*1.003,i*k,.22,v,type));
 const ZV={skok:()=>ton(230,480,0,.13,.07),blok:()=>{ton(520,1040,0,.16,.08,'sine');ton(780,1560,.04,.14,.04,'sine')},razbij:()=>{sum(0,.16,.16,3000,300);ton(300,120,0,.12,.07)},pukni:()=>sum(0,.08,.16,1600,400),glava:()=>ton(140,90,0,.07,.08),nista:()=>ton(180,150,0,.08,.05,'square'),
  c:()=>niz([1318,1760],.06,.06,'sine'),g:()=>niz([880,1175,1568],.07,.07,'sine'),k:()=>niz([659,784,988,1318],.08,.09),f:()=>niz([440,660],.07),h:()=>niz([990,740,990],.07,.06,'sine'),vrata:()=>niz([392,523,659,784],.1,.08,'sine'),vatra:()=>{sum(0,.25,.2,2500,300);ton(500,160,0,.2,.05,'sawtooth')},pljun:()=>sum(0,.15,.08,1200,300),
- kill:()=>{ton(700,120,0,.25,.1,'square');sum(0,.12,.08,2000,400)},stit:()=>{ton(900,300,0,.4,.1);sum(0,.2,.12,5000,900)},smrt:()=>niz([494,415,349,262],.12,.1),win:()=>niz([523,659,784,1047,1319],.09,.1),pad:()=>sum(0,.15,.1,800,200),stvor:()=>ton(120,400,0,.4,.06,'sawtooth'),sat:()=>niz([660,880,660,880],.1),kupi:()=>niz([784,1175],.08)};
+ kill:()=>{ton(700,120,0,.25,.1,'square');sum(0,.12,.08,2000,400)},stit:()=>{ton(900,300,0,.4,.1);sum(0,.2,.12,5000,900)},smrt:()=>niz([494,415,349,262],.12,.1),win:()=>niz([523,659,784,1047,1319],.09,.1),pad:()=>sum(0,.15,.1,800,200),srce:()=>{ton(420,170,0,.22,.12);sum(0,.12,.12,1500,250)},stvor:()=>ton(120,400,0,.4,.06,'sawtooth'),sat:()=>niz([660,880,660,880],.1),kupi:()=>niz([784,1175],.08)};
 const sfx=k=>{if(st.snd&&ac&&ac.state=='running')ZV[k]?.()};
 function zvukGumb(){for(const b of document.querySelectorAll('.snd')){b.setAttribute('aria-pressed',!st.snd);b.querySelector('.s1').style.display=st.snd?'':'none';b.querySelector('.s0').style.display=st.snd?'none':''}}
 for(const b of document.querySelectorAll('.snd'))b.onclick=()=>{st.snd=!st.snd;save();sess();if(st.snd)wake();else ac?.suspend();zvukGumb()};
@@ -32,15 +38,15 @@ const kartica=(c,t)=>`<div class="nov"><canvas width="216" height="216" data-c="
 // gumbi na zaslonu za dodir, popis tipki za tipkovnicu; prebacuje se prema onome što igrač zaista koristi
 const nacin=k=>document.documentElement.classList.toggle('tipke',k);nacin(!(navigator.maxTouchPoints>0||matchMedia('(any-pointer:coarse)').matches));
 addEventListener('pointerdown',e=>{if(e.pointerType=='touch')nacin(false)},true);
-function pomoc(z){dlg(`<h2>Kako se igra</h2>${kartica('k','Pokupi sve ključeve u sobi i vrata će se otvoriti.')}${kartica('o','<b>Čaraj</b> stvara blok ispred tebe, a ako je blok već ondje, razbije ga.')}${kartica('P',!document.documentElement.classList.contains('tipke')?'Drži <b>dolje</b> dok čaraš i blok nastaje korak niže. Možeš i dodirnuti polje kraj sebe.':'Drži <b>↓</b> dok čaraš i blok nastaje korak niže. Možeš i kliknuti polje kraj sebe.')}${kartica('g','Tri zvjezdice: izlaz, svi dragulji i brzina. Ne moraš ih osvojiti odjednom.')}${kartica('c','Novčiće trošiš u trgovini.')}`,[['Jasno',z,1]],z)}
-const ROBA={f:['f','Plamen',3,'Jedan hitac, vrijedi u svakoj sobi.'],z:['h','Pješčani sat',4,'Kad vrijeme istekne, daje još 30 sekundi.'],s:['stit','Štit',6,'Primi jedan udarac umjesto tebe.']};
+function pomoc(z){dlg(`<h2>Kako se igra</h2>${kartica('k','Pokupi sve ključeve u sobi i vrata će se otvoriti.')}${kartica('o','<b>Čaraj</b> stvara blok ispred tebe, a ako je blok već ondje, razbije ga.')}${kartica('P',!document.documentElement.classList.contains('tipke')?'Drži <b>dolje</b> dok čaraš i blok nastaje korak niže. Možeš i dodirnuti polje kraj sebe.':'Drži <b>↓</b> dok čaraš i blok nastaje korak niže. Možeš i kliknuti polje kraj sebe.')}${kartica('g','Tri zvjezdice: izlaz, svi dragulji i brzina. Ne moraš ih osvojiti odjednom.')}${kartica('c','Novčiće trošiš u trgovini.')}<p>U svakoj sobi imaš tri srca. Kad ih izgubiš, ode jedan život i soba kreće ispočetka. Svaki prvi put prijeđen kat donosi život više. Svaka deseta soba je odmorište: kad ostaneš bez života, nastavljaš od zadnjeg do kojeg si stigao.</p>`,[['Jasno',z,1]],z)}
+const ROBA={f:['f','Plamen',3,'Jedan hitac, vrijedi u svakoj sobi.'],z:['h','Pješčani sat',4,'Kad vrijeme istekne, daje još 30 sekundi.'],s:['stit','Štit',6,'Primi jedan udarac i sačuva srce.']};
 function trgovina(z){dlg(`<h2>Trgovina</h2><p>Imaš ${st.kes} ${oblik(st.kes,['novčić','novčića','novčića'])}.</p>${Object.entries(ROBA).map(([k,[c,n,p,o]])=>`<div class="duc"><canvas width="168" height="168" data-c="${c}"></canvas><div><b>${n}</b>, imaš ${st.zal[k]}<br>${o}</div><button type="button" data-k="${k}" ${st.kes<p?'disabled':''} aria-label="Kupi: ${n}, cijena ${p}">${p}</button></div>`).join('')}`,[['Gotovo',z,1]],z);
  for(const b of $('df').querySelectorAll('.duc button'))b.onclick=()=>{const k=b.dataset.k;if(st.kes<ROBA[k][2])return;st.kes-=ROBA[k][2];st.zal[k]++;save();sfx('kupi');trgovina(z)}}
 
 // ---------- izbornik ----------
-function izbornik(){const sad=RAZINE.findIndex((_,i)=>!st.zv[i]&&otvoreno(i)),uk=st.zv.reduce((a,m)=>a+brZ(m||0),0);
- $('start').textContent=sad<0?'Cijela je kula tvoja':sad?`Dalje: ${RAZINE[sad].n}`:'Uđi u kulu';$('start').onclick=()=>kreni(sad<0?49:sad);$('uk').innerHTML=`<i>★</i> ${uk}/150`;$('tb').textContent=`Trgovina (${st.kes})`;
- $('kula').innerHTML=KATOVI.map((k,c)=>{const T=TEME[c];return`<section class="kat" style="--a:${T.neb[0]};--b:${T.neb[1]};--k:${T.kam[1]};--s:${T.kam[2]};--tx:${c==2||c==4?'#2f1a38':'#fff4e0'}"><h2>${k.n}</h2><p>${k.o}</p><ol>${RAZINE.slice(c*10,c*10+10).map((l,j)=>{const i=c*10+j,z=st.zv[i]||0;return`<li><button data-r="${i}" class="${z?'on':i==sad?'sad':''}" ${otvoreno(i)?'':'disabled'} aria-label="Soba ${i+1}, ${l.n}, ${brZ(z)} od 3 zvjezdice"><b>${i+1}</b>${z?`<span class="zv">${zvj(z)}</span>`:''}</button></li>`}).join('')}</ol></section>`}).reverse().join('')}
+function izbornik(){const sad=st.gr==49&&st.zv[49]?-1:st.gr,uk=st.zv.reduce((a,m)=>a+brZ(m||0),0);
+ $('start').textContent=sad<0?'Cijela je kula tvoja':sad?`Dalje: ${RAZINE[sad].n}`:'Uđi u kulu';$('start').onclick=()=>kreni(sad<0?49:sad);$('uk').innerHTML=`<span aria-label="Životi: ${st.ziv} od ${maxZiv()}"><i>♥</i> ${st.ziv}/${maxZiv()}</span> &nbsp;<i>★</i> ${uk}/150`;$('tb').textContent=`Trgovina (${st.kes})`;
+ $('kula').innerHTML=KATOVI.map((k,c)=>{const T=TEME[c];return`<section class="kat" style="--a:${T.neb[0]};--b:${T.neb[1]};--k:${T.kam[1]};--s:${T.kam[2]};--tx:${c==2||c==4?'#2f1a38':'#fff4e0'}"><h2>${k.n}</h2><p>${k.o}</p><ol>${RAZINE.slice(c*10,c*10+10).map((l,j)=>{const i=c*10+j,z=st.zv[i]||0;return`<li><button data-r="${i}" class="${z?'on':i==sad?'sad':''}" ${otvoreno(i)?'':'disabled'} aria-label="Soba ${i+1}, ${l.n}, ${brZ(z)} od 3 zvjezdice"><b>${i+1}</b>${j==9?'<svg class="zas" viewBox="0 0 24 24" role="img" aria-label="Odmorište"><path d="M6 22V3l13 5-13 5" fill="currentColor"/></svg>':''}${z?`<span class="zv">${zvj(z)}</span>`:''}</button></li>`}).join('')}</ol></section>`}).reverse().join('')}
 $('kula').onclick=e=>{const b=e.target.closest('button');if(b)kreni(+b.dataset.r)};$('hb').onclick=()=>pomoc();$('tb').onclick=()=>trgovina(izbornik);
 const hc=$('hc');function naslov(t){const w=hc.clientWidth,h=hc.clientHeight,dp=Math.min(2,devicePixelRatio||1);if(!w)return;if(hc.width!=Math.round(w*dp)||hc.height!=Math.round(h*dp)){hc.width=Math.round(w*dp);hc.height=Math.round(h*dp)}
  const c=hc.getContext('2d'),u=h/7;c.setTransform(dp*u,0,0,dp*u,0,0);const w1=w/u,T=TEME[4],g=c.createLinearGradient(0,0,0,7);g.addColorStop(0,'#ffd79a');g.addColorStop(1,'#ee7a80');c.fillStyle=g;c.fillRect(0,0,w1,7);
@@ -62,17 +68,20 @@ function kreni(i,opet){sad=i;G=novaIgra(RAZINE[i],st.zal,vrijeme(i));G.kat=Math.
  $('menu').hidden=true;$('play').hidden=false;document.body.style.overflow='hidden';velicina();hud();if(!opet){const n=novoU(i),o=RAZINE[i].o;
   if(i==0&&!st.zv[0])pomoc();else if(o||n.length)dlg(`<h2>${RAZINE[i].n}</h2>${o?`<p>${o}</p>`:''}${n.map(([,c,t])=>kartica(c,t)).join('')}`,[['Kreni',null,1]])}}
 function uKulu(){G=null;$('play').hidden=true;$('menu').hidden=false;document.body.style.overflow='';izbornik();document.querySelector('.sad')?.scrollIntoView({block:'center'})}
-function stanka(){if(!G||G.over||$('dlg').open)return;dlg(`<h2>${RAZINE[sad].n}</h2><p>Soba ${sad+1} od 50, ${KATOVI[G.kat].n.toLowerCase()}. Zvjezdica za brzinu: ${BRZO[sad]} s.</p>`,[['Nastavi',null,1],['Ispočetka',()=>kreni(sad,true)],['Kako se igra',()=>pomoc(stanka)],[st.snd?'Isključi zvuk':'Uključi zvuk',()=>{document.querySelector('.snd').click();stanka()}],['Izađi u kulu',uKulu]])}
-$('back').onclick=stanka;$('izn').onclick=()=>{if(G&&!$('dlg').open&&G.over!='win')kreni(sad,true)};
-function pobjeda(){const i=sad,vt=G.t,m=1|(G.dr==G.ndr?2:0)|(vt<=BRZO[i]?4:0),n=G.nov,vis=Math.max(0,n-(st.nov[i]||0)),prvi=i==49&&!st.zv[49];st.kes+=vis;st.nov[i]=Math.max(st.nov[i]||0,n);st.zv[i]=(st.zv[i]||0)|m;for(let j=0;j<i;j++)st.zv[j]??=0;st.vr[i]=Math.min(st.vr[i]||999,vt);save();
+function stanka(){if(!G||G.over||$('dlg').open)return;dlg(`<h2>${RAZINE[sad].n}</h2><p>Soba ${sad+1} od 50, ${KATOVI[G.kat].n.toLowerCase()}. Zvjezdica za brzinu: ${BRZO[sad]} s.</p>`,[['Nastavi',null,1],['Ispočetka',()=>prekini(()=>kreni(sad,true))],['Kako se igra',()=>pomoc(stanka)],[st.snd?'Isključi zvuk':'Uključi zvuk',()=>{document.querySelector('.snd').click();stanka()}],['Izađi u kulu',()=>prekini(uKulu)]])}
+// bez izgubljenog srca novi pokušaj je besplatan, da se rješenja mogu slobodno isprobavati
+function prekini(f){if(G.srca==SRCA)return f();dlg(`<h2>Potrošiti život?</h2><p>U ovoj sobi već nedostaje srce, pa prekid stoji jedan život. ${st.ziv==1?`Ovo ti je zadnji! Vratio bi se na sobu ${odmor(st.gr)+1}.`:`Imaš ih ${st.ziv}.`}</p>`,[['Igraj dalje',null,1],['Potroši život',()=>{izgubiZivot();G.kraj?krajIgre():f()}]])}
+function krajIgre(){sfx('smrt');dlg(`<h2>Kraj igre</h2><p>Nema više života, pa nastavljaš od odmorišta u sobi ${st.gr+1}. Zvjezdice, novčići i kupljene stvari ostaju.</p><p>Opet imaš ${st.ziv} ${oblik(st.ziv,['život','života','života'])}.</p>`,[[`Soba ${st.gr+1}: ${RAZINE[st.gr].n}`,()=>kreni(st.gr),1],['U kulu',uKulu]],uKulu)}
+$('back').onclick=stanka;$('izn').onclick=()=>{if(G&&!$('dlg').open&&!G.over)prekini(()=>kreni(sad,true))};
+function pobjeda(){const mz=maxZiv(),i=sad,vt=G.t,m=1|(G.dr==G.ndr?2:0)|(vt<=BRZO[i]?4:0),n=G.nov,vis=Math.max(0,n-(st.nov[i]||0)),prvi=i==49&&!st.zv[49];st.kes+=vis;st.nov[i]=Math.max(st.nov[i]||0,n);st.zv[i]=(st.zv[i]||0)|m;for(let j=0;j<i;j++)st.zv[j]??=0;st.gr=Math.max(st.gr,Math.min(49,i+1));const dobio=maxZiv()>mz;if(dobio)st.ziv++;st.vr[i]=Math.min(st.vr[i]||999,vt);save();
  const kat=i%10==9&&i<49?`<p>Penješ se na kat ${KATOVI[G.kat+1].n.toLowerCase()}.</p>`:'';
- dlg(`<h2>${prvi?'Kula je otključana!':'Soba je riješena'}</h2><div class="velz" role="img" aria-label="${brZ(m)} od 3 zvjezdice">${zvj(m)}</div><ul class="cilj"><li class="on">Izlaz</li><li class="${m&2?'on':''}">Dragulji ${G.dr}/${G.ndr}</li><li class="${m&4?'on':''}">${Math.ceil(vt)} s, za zvjezdicu ${BRZO[i]} s</li></ul>${vis?`<p>Novčići: +${vis}, sada ih imaš ${st.kes}.</p>`:''}${kat}`,
+ dlg(`<h2>${prvi?'Kula je otključana!':'Soba je riješena'}</h2><div class="velz" role="img" aria-label="${brZ(m)} od 3 zvjezdice">${zvj(m)}</div><ul class="cilj"><li class="on">Izlaz</li><li class="${m&2?'on':''}">Dragulji ${G.dr}/${G.ndr}</li><li class="${m&4?'on':''}">${Math.ceil(vt)} s, za zvjezdicu ${BRZO[i]} s</li></ul>${vis?`<p>Novčići: +${vis}, sada ih imaš ${st.kes}.</p>`:''}${dobio?`<p><b>Život više!</b> Sada ih imaš ${st.ziv}.</p>`:''}${kat}`,
   [...(i<49?[[`Dalje: ${RAZINE[i+1].n}`,()=>kreni(i+1),1]]:[['U kulu',uKulu,1]]),['Ponovi sobu',()=>kreni(i,true)],...(i<49?[['Trgovina',()=>trgovina(()=>kreni(i+1))],['U kulu',uKulu]]:[])],uKulu)}
 
 function velicina(){if(!G)return;const r=$('wr').getBoundingClientRect(),w=Math.floor(Math.min(r.width,r.height*W/H)),dp=Math.min(2.5,devicePixelRatio||1);if(w<20)return;cv.style.width=w+'px';cv.style.height=Math.floor(w*H/W)+'px';const n=Math.round(w*dp);if(n!=px||!bg){px=n;cv.width=px;cv.height=Math.round(px*H/W);bg=podloga(novaIgra(RAZINE[sad]),G.kat,px)}}
 addEventListener('resize',velicina);const pratiVel=new ResizeObserver(velicina);pratiVel.observe($('wr'));
 const tx=(id,v)=>{const e=$(id);if(e.textContent!==String(v))e.textContent=v};
-function hud(){if(!G)return;tx('vr',Math.ceil(G.time)+' s');$('vr').classList.toggle('malo',G.time<15);tx('hk',`${G.nk-G.keys}/${G.nk}`);tx('hg',`${G.dr}/${G.ndr}`);const f=G.vatra+G.zal.f;tx('hf',f?`Plamen × ${f}`:'Nema plamena');$('bf').disabled=!f}
+function hud(){if(!G)return;tx('vr',Math.ceil(G.time)+' s');$('vr').classList.toggle('malo',G.time<15);const h='♥'.repeat(G.srca)+'<s>'+'♥'.repeat(SRCA-G.srca)+'</s>';if($('hs').innerHTML!=h){$('hs').innerHTML=h;$('hs').setAttribute('aria-label',`Srca: ${G.srca} od ${SRCA}`)}tx('hz',G.kraj?0:st.ziv);tx('hk',`${G.nk-G.keys}/${G.nk}`);tx('hg',`${G.dr}/${G.ndr}`);const f=G.vatra+G.zal.f;tx('hf',f?`Plamen × ${f}`:'Nema plamena');$('bf').disabled=!f}
 
 // učinci
 const dodaj=(T,d)=>{if(fx.length<90)fx.push({t:0,T,d})};
@@ -88,7 +97,8 @@ function dogadaji(){const T=TEME[G.kat];for(const e of G.ev){const x=e.x+.5,y=e.
  case'kill':sfx('kill');iskre(e.x,e.y,16,'#fff');natpis(e.x,e.y,e.kako=='pad'?'Tres!':'Puf!','#fff');break;
  case'stit':sfx('stit');iskre(e.x,e.y-.4,18,'#9ff0ff',2,0);tres=.5;break;
  case'zaliha':st.zal={...G.zal};save();break;
- case'smrt':sfx('smrt');tres=1;iskre(e.x,e.y-.4,14,'#ffb0a0');natpis(e.x,e.y-1,{vrijeme:'Vrijeme je isteklo',trn:'Trnje!',strijela:'Pogodak!'}[e.uzrok]||'Uhvaćen!','#ffd0c0');break;
+ case'srce':sfx('srce');tres=.7;iskre(e.x,e.y-.4,12,'#ff7a90',1.6);natpis(e.x,e.y-1,e.uzrok=='vrijeme'?'−1 ♥, još 30 s':'−1 ♥','#ffb0be');break;
+ case'smrt':izgubiZivot();sfx('smrt');tres=1;iskre(e.x,e.y-.4,14,'#ffb0a0');natpis(e.x,e.y-1,{vrijeme:'Vrijeme je isteklo',trn:'Trnje!',strijela:'Pogodak!'}[e.uzrok]||'Uhvaćen!','#ffd0c0');break;
  case'win':sfx('win');iskre(e.x,e.y-.4,24,'#ffe28a',2.4,-.5);break;
  case'doskok':iskre(e.x,e.y-.04,4,'#ffffff90',.6,-.2);break;
  case'pljas':iskre(e.x,e.y,6,e.moj?'#ffe07a':'#ff8a4a',.7,0);break;
@@ -115,7 +125,7 @@ addEventListener('blur',pusti);document.addEventListener('visibilitychange',()=>
 let hudT=0;
 function petlja(now){requestAnimationFrame(petlja);const dt=Math.min(.05,(now-(lt||now))/1000);lt=now;t+=dt;if(!G){if(scrollY<500)naslov(calm?2:now/1000);return}
  const stoji=$('dlg').open;if(!stoji){if(!G.over){acc+=dt;while(acc>=DT&&!G.over){acc-=DT;korak(G,ul);ul.j=ul.c=ul.f=false}}
-  if(G.ev.length)dogadaji();if(G.over){kr+=dt;ul.j=ul.c=ul.f=false;if(!gotovo&&kr>(G.over=='win'?.9:1.15)){gotovo=true;if(G.over=='win')pobjeda();else kreni(sad,true)}}
+  if(G.ev.length)dogadaji();if(G.over){kr+=dt;ul.j=ul.c=ul.f=false;if(!gotovo&&kr>(G.over=='win'?.9:1.15)){gotovo=true;if(G.over=='win')pobjeda();else if(G.kraj)krajIgre();else kreni(sad,true)}}
   for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<f.T);for(const k in nov)if((nov[k]+=dt*7)>=1)delete nov[k];tres=Math.max(0,tres-dt*2.5)}
  if(bg)scena(cx,G,bg,{px,t,kat:G.kat,fx,nov,kr,cilj:true,tres:calm?0:tres});if((hudT+=dt)>.08){hudT=0;hud()}}
 for(const c of document.querySelectorAll('#play canvas[data-c]'))slicica(c,c.dataset.c);
