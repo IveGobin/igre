@@ -1,5 +1,5 @@
 /* Nišan: pravila. korak(dt) pomiče svijet, crtaj(g) ga crta. ui.js daje unos i zaslone. */
-const TEZ=[{ime:'Lagano',srca:7,brz:.72,mir:1.4,pom:7},{ime:'Srednje',srca:5,brz:.95,mir:1.05,pom:5},{ime:'Teško',srca:3,brz:1.2,mir:.8,pom:3}];
+const TEZ=[{ime:'Lagano',srca:7,brz:.72,mir:1.4,pom:7},{ime:'Normalno',srca:5,brz:.95,mir:1.05,pom:5},{ime:'Teško',srca:3,brz:1.2,mir:.8,pom:3}];
 const ORUZJE={puska:{r:.12,d:1,s:0,z:'puska'},strojnica:{r:.065,d:1,s:1.5,z:'puska'},sacmarica:{r:.27,d:3,s:9,z:'sacma'}};
 /* raspored građevina po kraju: [vrsta, x, red]; red 0 je dalje, red 1 bliže */
 const RASP=[
@@ -53,7 +53,7 @@ function meta(x,y,pom){const L=[];
  for(const b of G.gra)if(!b.pad){const lx=Math.floor(x-(b.x-b.w/2)),ly=Math.floor(y-(gy(b.f)-b.h));if(lx>=0&&ly>=0&&lx<b.w&&ly<b.h&&b.m[ly*b.w+lx])L.push({f:b.f,q:0,b})}
  return L.sort((p,q)=>q.f-p.f||p.q-q.q)[0]}
 function hitac(){const O=ORUZJE[G.or],x=G.cx+rnd(-O.s,O.s)*.5,y=G.cy+rnd(-O.s,O.s)*.5,pom=G.T.pom+(G.or=='sacmarica'?8:0);G.kick=.05;zvuk(O.z);G.hit=0;
- for(const m of G.met)if(m.k!='m'&&m.k!='s'&&!m.van&&Math.hypot(m.x-x,m.y-y)<8+pom){m.hp-=O.d;if(m.hp<=0){m.van=1;buum(m.x,m.y,9);G.bod+=50}G.hit=.1;return}
+ for(const m of G.met)if((m.k=='r'||m.k=='g')&&!m.van&&Math.hypot(m.x-x,m.y-y)<8+pom){m.hp-=O.d;if(m.hp<=0){m.van=1;buum(m.x,m.y,9);G.bod+=50}G.hit=.1;return}
  const t=meta(x,y,pom);if(!t){if(y>hy)cest(x,y,3,[KRAJ[G.a].put,KRAJ[G.a].tuft],35);return}
  if(t.e){ozlijedi(t.e,O.d);G.hit=.1;if(t.e.hp>0)zvuk('cin')}else if(t.p){pogodiDio(t.p,O.d,x,y);G.hit=.1}else pogodiGrad(t.b,x,y,O.d,O.d>1?5:2)}
 function bomba(){if(!G||G.st!='igra'||G.bom<1||G.rol>0)return;G.bom--;G.met.push({k:'b',x0:G.px,y0:by-26,x1:G.cx,y1:G.cy,x:G.px,y:by-26,t:0,d:.55});zvuk('baci')}

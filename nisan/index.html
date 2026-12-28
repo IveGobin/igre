@@ -14,6 +14,7 @@ h1,h2,p{margin:0;font-weight:400;line-height:1.05}p{font-weight:400;line-height:
 #app{position:fixed;inset:0;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
 #hud{display:flex;align-items:center;gap:12px;padding:calc(var(--st) + 4px) 14px 6px;color:var(--cream);font-variant-numeric:tabular-nums;min-height:52px}
 #srca{display:flex;gap:3px}#srca i{width:18px;height:16px;background:var(--dark);clip-path:polygon(0 12%,12% 0,38% 0,50% 14%,62% 0,88% 0,100% 12%,100% 50%,50% 100%,0 50%)}#srca .on{background:var(--cream)}
+#ziv{margin-top:6px}.ziv{display:flex;gap:5px}.ziv i{width:16px;height:16px;opacity:.25;background:linear-gradient(#5b3322 0 28%,#d8432f 28% 55%,#eebd92 55%);border-radius:5px 5px 4px 4px}.ziv .on{opacity:1}#sh .ziv{justify-content:center;gap:8px}#sh .ziv i{width:28px;height:28px}
 #mid{flex:1}#mid b{display:block;font-size:28px;line-height:1;text-align:right}#bar{height:9px;margin-top:5px;background:var(--dark)}#bar i{display:block;height:100%;background:var(--sun);width:0}
 #pz{width:46px;height:44px;background:var(--dark);border-radius:10px;display:flex;gap:6px;align-items:center;justify-content:center}#pz i{width:6px;height:18px;background:var(--cream)}
 #scr{position:relative;overflow:hidden;background:#241a2a;display:grid;place-items:center;touch-action:none}#cv{display:block;image-rendering:pixelated;touch-action:none}
@@ -48,7 +49,7 @@ dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:3px 12px}dd{margin:0
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <div id="app" class="meni">
- <div id="hud"><div id="srca" role="img" aria-label="Srca"></div><div id="mid"><b id="bod">0</b><div id="bar"><i></i></div></div><button id="pz" aria-label="Pauza"><i></i><i></i></button></div>
+ <div id="hud"><div><div id="srca" role="img" aria-label="Srca"></div><div id="ziv" class="ziv" role="img"></div></div><div id="mid"><b id="bod">0</b><div id="bar"><i></i></div></div><button id="pz" aria-label="Pauza"><i></i><i></i></button></div>
  <div id="scr"><canvas id="cv" aria-label="Bojište"></canvas><div id="msg" aria-live="polite"><span></span></div></div>
  <div id="deck"><button id="bk" tabindex="-1">Kotrljaj</button><button id="bb" tabindex="-1">Bomba <b id="bn">4</b></button><div id="pm" class="pad"><div id="kn"></div><span>Kretanje</span></div><div id="pa" class="pad"><i></i><span>Nišani i pucaj</span></div></div>
  <div id="ov"></div>
