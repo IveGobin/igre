@@ -46,7 +46,7 @@ addEventListener('pointerdown',e=>{if(e.pointerType=='touch')nacin(false)},true)
 
 // ---------- izbornik ----------
 function izbornik(){sviraj=null;const s=st.gr==BR-1&&st.zv[BR-1]?-1:st.gr,dalje=s<0?0:s,uk=st.zv.reduce((a,m)=>a+brZ(m||0),0);
- $('start').textContent=s<0?'Igraj ispočetka':s?`${s+1}. ${RAZINE[s].n}`:'Igraj';$('start').onclick=()=>kreni(dalje);$('uk').innerHTML=`<span aria-label="Životi: ${st.ziv} od ${maxZiv()}"><i>♥</i> ${st.ziv}/${maxZiv()}</span><span><i>★</i> ${uk}/${BR*3}</span><span>Bez kraja: ${st.bez}</span>`;
+ $('start').textContent=s<0?'Igraj ispočetka':s?`${s+1}. ${RAZINE[s].n}`:'Igraj';$('start').onclick=()=>kreni(dalje);$('uk').innerHTML=`<span aria-label="Životi: ${st.ziv} od ${maxZiv()}"><i class="src"></i> ${st.ziv}/${maxZiv()}</span><span><i>★</i> ${uk}/${BR*3}</span><span>Bez kraja: ${st.bez}</span>`;
  $('mjesta').innerHTML=MJESTA.map((k,c)=>{const T=TEME[c];return`<section class="mj" style="--a:${T.neb[0]};--b:${T.neb[1]};--p:${T.pod[0]};--tx:${c==5?'#fff6e6':'#4a1220'}"><h2>${k.n}</h2><p>${k.o}</p><ol>${RAZINE.slice(c*10,c*10+10).map((l,j)=>{const i=c*10+j,z=st.zv[i]||0;return`<li><button data-r="${i}" class="${i==s?'sad':''}" ${otvoreno(i)?'':'disabled'} aria-label="Razina ${i+1}, ${l.n}, ${brZ(z)} od 3 zvjezdice"><b>${i+1}</b>${j==9?'<svg class="zas" viewBox="0 0 24 24" role="img" aria-label="Odmorište"><path d="M6 22V3l13 5-13 5" fill="currentColor"/></svg>':''}${z?`<span class="zv">${zvj(z)}</span>`:''}</button></li>`}).join('')}</ol></section>`}).join('')}
 $('mjesta').onclick=e=>{const b=e.target.closest('button');if(b)kreni(+b.dataset.r)};$('bez').onclick=()=>kreni(-1);$('pos').onclick=()=>postavke();
 const hc=$('hc');let hbg=null;
@@ -81,7 +81,8 @@ function kraj(){const i=sad;if(i<0){const nov=G.bod>st.bez;st.bez=Math.max(st.be
 function pozadina(){const m=mjesto();if(m!=bgm||!bg||bg.width!=px){bg=podloga(m,px);bgm=m;$('play').style.setProperty('--b',['#a83a2c','#3f6b2c','#1c6f96','#8a4636','#3a78ac','#281448'][m]);if(sviraj?.m!=m)glazba(m)}}
 function velicina(){if(!G)return;const r=$('wr').getBoundingClientRect(),w=Math.floor(Math.min(r.width,r.height*W/VH)),dp=Math.min(2.5,devicePixelRatio||1);if(w<20)return;cv.style.width=w+'px';cv.style.height=Math.floor(w*VH/W)+'px';const n=Math.round(w*dp);if(n!=px){px=n;cv.width=px;cv.height=Math.round(px*VH/W);SL.clear()}pozadina()}
 addEventListener('resize',velicina);const pratiVel=new ResizeObserver(velicina);pratiVel.observe($('wr'));
-let drz='';function hud(){if(!G)return;const h='♥'.repeat(G.srca)+(G.srca<G.T.s?`<s>${'♥'.repeat(G.T.s-G.srca)}</s>`:'');if($('hs').innerHTML!=h)$('hs').innerHTML=h;$('hb').textContent=G.bod;$('zi').hidden=sad<0;$('hz').textContent=G.kraj?0:st.ziv;const v=sad<0?G.t:G.time;$('vr').textContent=Math.ceil(v)+' s';$('vr').classList.toggle('malo',sad>=0&&v<15);
+const srca=(n,od)=>Array.from({length:od},(_,i)=>`<span class="src${i<n?'':' ne'}"></span>`).join('');
+let drz='',srcaSad='';function hud(){if(!G)return;const hk=G.srca+'/'+G.T.s;if(hk!=srcaSad){srcaSad=hk;$('hs').innerHTML=srca(G.srca,G.T.s);$('hs').setAttribute('aria-label',`Srca: ${G.srca} od ${G.T.s}`)}$('hb').textContent=G.bod;$('zi').hidden=sad<0;$('hz').textContent=G.kraj?0:st.ziv;const v=sad<0?G.t:G.time;$('vr').textContent=Math.ceil(v)+' s';$('vr').classList.toggle('malo',sad>=0&&v<15);
  const kl=G.oruzje+Math.ceil(G.ot);if(kl!=drz){drz=kl;const c=$('dr').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,102,102);if(G.oruzje){c.scale(102,102);darSl(c,G.oruzje,.5,.5,1.05);c.strokeStyle='#ffd43a';c.lineWidth=.08;c.beginPath();c.arc(.5,.5,.45,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,G.ot/(G.oruzje=='k'?9:24)));c.stroke()}}}
 
 // učinci

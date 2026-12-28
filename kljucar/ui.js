@@ -45,7 +45,7 @@ function trgovina(z){dlg(`<h2>Trgovina</h2><p>Imaš ${st.kes} ${oblik(st.kes,['n
 
 // ---------- izbornik ----------
 function izbornik(){const sad=st.gr==49&&st.zv[49]?-1:st.gr,uk=st.zv.reduce((a,m)=>a+brZ(m||0),0);
- $('start').textContent=sad<0?'Cijela je kula tvoja':sad?`Dalje: ${RAZINE[sad].n}`:'Uđi u kulu';$('start').onclick=()=>kreni(sad<0?49:sad);$('uk').innerHTML=`<span aria-label="Životi: ${st.ziv} od ${maxZiv()}"><i>♥</i> ${st.ziv}/${maxZiv()}</span> &nbsp;<i>★</i> ${uk}/150`;$('tb').textContent=`Trgovina (${st.kes})`;
+ $('start').textContent=sad<0?'Cijela je kula tvoja':sad?`Dalje: ${RAZINE[sad].n}`:'Uđi u kulu';$('start').onclick=()=>kreni(sad<0?49:sad);$('uk').innerHTML=`<span aria-label="Životi: ${st.ziv} od ${maxZiv()}"><i class="src"></i> ${st.ziv}/${maxZiv()}</span> &nbsp;<i>★</i> ${uk}/150`;$('tb').textContent=`Trgovina (${st.kes})`;
  $('kula').innerHTML=KATOVI.map((k,c)=>{const T=TEME[c];return`<section class="kat" style="--a:${T.neb[0]};--b:${T.neb[1]};--k:${T.kam[1]};--s:${T.kam[2]};--tx:${c==2||c==4?'#2f1a38':'#fff4e0'}"><h2>${k.n}</h2><p>${k.o}</p><ol>${RAZINE.slice(c*10,c*10+10).map((l,j)=>{const i=c*10+j,z=st.zv[i]||0;return`<li><button data-r="${i}" class="${z?'on':i==sad?'sad':''}" ${otvoreno(i)?'':'disabled'} aria-label="Soba ${i+1}, ${l.n}, ${brZ(z)} od 3 zvjezdice"><b>${i+1}</b>${j==9?'<svg class="zas" viewBox="0 0 24 24" role="img" aria-label="Odmorište"><path d="M6 22V3l13 5-13 5" fill="currentColor"/></svg>':''}${z?`<span class="zv">${zvj(z)}</span>`:''}</button></li>`}).join('')}</ol></section>`}).reverse().join('')}
 $('kula').onclick=e=>{const b=e.target.closest('button');if(b)kreni(+b.dataset.r)};$('hb').onclick=()=>pomoc();$('tb').onclick=()=>trgovina(izbornik);
 const hc=$('hc');function naslov(t){const w=hc.clientWidth,h=hc.clientHeight,dp=Math.min(2,devicePixelRatio||1);if(!w)return;if(hc.width!=Math.round(w*dp)||hc.height!=Math.round(h*dp)){hc.width=Math.round(w*dp);hc.height=Math.round(h*dp)}
@@ -81,7 +81,8 @@ function pobjeda(){const mz=maxZiv(),i=sad,vt=G.t,m=1|(G.dr==G.ndr?2:0)|(vt<=BRZ
 function velicina(){if(!G)return;const r=$('wr').getBoundingClientRect(),w=Math.floor(Math.min(r.width,r.height*W/H)),dp=Math.min(2.5,devicePixelRatio||1);if(w<20)return;cv.style.width=w+'px';cv.style.height=Math.floor(w*H/W)+'px';const n=Math.round(w*dp);if(n!=px||!bg){px=n;cv.width=px;cv.height=Math.round(px*H/W);bg=podloga(novaIgra(RAZINE[sad]),G.kat,px)}}
 addEventListener('resize',velicina);const pratiVel=new ResizeObserver(velicina);pratiVel.observe($('wr'));
 const tx=(id,v)=>{const e=$(id);if(e.textContent!==String(v))e.textContent=v};
-function hud(){if(!G)return;tx('vr',Math.ceil(G.time)+' s');$('vr').classList.toggle('malo',G.time<15);const h='♥'.repeat(G.srca)+'<s>'+'♥'.repeat(SRCA-G.srca)+'</s>';if($('hs').innerHTML!=h){$('hs').innerHTML=h;$('hs').setAttribute('aria-label',`Srca: ${G.srca} od ${SRCA}`)}tx('hz',G.kraj?0:st.ziv);tx('hk',`${G.nk-G.keys}/${G.nk}`);tx('hg',`${G.dr}/${G.ndr}`);const f=G.vatra+G.zal.f;tx('hf',f?`Plamen × ${f}`:'Nema plamena');$('bf').disabled=!f}
+const srca=(n,od)=>Array.from({length:od},(_,i)=>`<span class="src${i<n?'':' ne'}"></span>`).join('');
+let srcaSad=-1;function hud(){if(!G)return;tx('vr',Math.ceil(G.time)+' s');$('vr').classList.toggle('malo',G.time<15);if(G.srca!=srcaSad){srcaSad=G.srca;$('hs').innerHTML=srca(G.srca,SRCA);$('hs').setAttribute('aria-label',`Srca: ${G.srca} od ${SRCA}`)}tx('hz',G.kraj?0:st.ziv);tx('hk',`${G.nk-G.keys}/${G.nk}`);tx('hg',`${G.dr}/${G.ndr}`);const f=G.vatra+G.zal.f;tx('hf',f?`Plamen × ${f}`:'Nema plamena');$('bf').disabled=!f}
 
 // učinci
 const dodaj=(T,d)=>{if(fx.length<90)fx.push({t:0,T,d})};
@@ -97,7 +98,7 @@ function dogadaji(){const T=TEME[G.kat];for(const e of G.ev){const x=e.x+.5,y=e.
  case'kill':sfx('kill');iskre(e.x,e.y,16,'#fff');natpis(e.x,e.y,e.kako=='pad'?'Tres!':'Puf!','#fff');break;
  case'stit':sfx('stit');iskre(e.x,e.y-.4,18,'#9ff0ff',2,0);tres=.5;break;
  case'zaliha':st.zal={...G.zal};save();break;
- case'srce':sfx('srce');tres=.7;iskre(e.x,e.y-.4,12,'#ff7a90',1.6);natpis(e.x,e.y-1,e.uzrok=='vrijeme'?'−1 ♥, još 30 s':'−1 ♥','#ffb0be');break;
+ case'srce':sfx('srce');tres=.7;iskre(e.x,e.y-.4,12,'#ff7a90',1.6);natpis(e.x,e.y-1,e.uzrok=='vrijeme'?'Joj! Još 30 s':'Joj!','#ffb0be');break;
  case'smrt':izgubiZivot();sfx('smrt');tres=1;iskre(e.x,e.y-.4,14,'#ffb0a0');natpis(e.x,e.y-1,{vrijeme:'Vrijeme je isteklo',trn:'Trnje!',strijela:'Pogodak!'}[e.uzrok]||'Uhvaćen!','#ffd0c0');break;
  case'win':sfx('win');iskre(e.x,e.y-.4,24,'#ffe28a',2.4,-.5);break;
  case'doskok':iskre(e.x,e.y-.04,4,'#ffffff90',.6,-.2);break;
