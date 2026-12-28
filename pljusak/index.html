@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Voćni pljusak</title>
+<meta name="claude:search" content="Arkadna igra na hrvatskom za mobitel i računalo. Piljarica Luce ražnjićima gađa voće koje skače po ekranu i cijepa se na sve manje komade. 60 razina na šest mjesta: tržnica, vinograd, riva, tvornica soka, ledana i noćni sajam, s velikim plodovima, darovima, životima, tri zvjezdice po razini i pljuskom bez kraja. Bouncing, splitting ball shooter in the spirit of old coffee-bar arcade games.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#7a1533;--pan:#9c2142;--on:#fff6e6;--acc:#ffd43a;--aink:#4a1220}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:600 17px/1.35 Nunito,"Trebuchet MS",sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overflow-x:clip}
+h1,h2,p{margin:0}h1,h2{font-family:"Titan One",Impact,sans-serif;font-weight:400;line-height:1.02}
+button,.bk{font:inherit;font-weight:800;color:inherit;border:0;border-radius:14px;background:var(--pan);min-height:46px;padding:6px 16px;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default}.go{background:var(--acc);color:var(--aink)}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.bk{display:grid;place-items:center;flex:none;width:46px;padding:0}svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.bk svg{width:23px}
+/* izbornik */
+#menu{--rub:max(16px,calc(50vw - 380px))}#hero{position:relative;height:clamp(330px,56vh,480px);overflow:hidden}#hc{position:absolute;inset:0;width:100%;height:100%}
+#hero .r{position:relative;display:flex;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) var(--rub) 0}#hero .bk{background:#7a1533}
+#hero h1{position:absolute;left:var(--rub);top:calc(70px + env(safe-area-inset-top));font-size:clamp(48px,14vw,86px);line-height:.88;color:#d3203f;-webkit-text-stroke:10px #fff8e6;paint-order:stroke fill}
+#alat{padding:16px var(--rub) 20px;display:grid;grid-template-columns:1fr 1fr;gap:10px}#start{grid-column:1/-1;min-height:60px;font:400 24px/1.1 "Titan One",sans-serif}#uk{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px}#uk i{font-style:normal;color:var(--acc)}
+.mj{padding:22px var(--rub) 28px;color:var(--tx);background:linear-gradient(var(--a),var(--b));border-bottom:12px solid var(--p)}.mj h2{font-size:32px}.mj p{margin:3px 0 14px}
+.mj ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px clamp(8px,2.5vw,18px)}
+.mj button{width:100%;padding:0;aspect-ratio:1;border-radius:50%;background:#e8354f;color:#fff;border:clamp(4px,1.3vw,7px) solid #2c8a3c;outline:2px solid #e9f7c8;outline-offset:-9px;display:grid;place-content:center;justify-items:center;gap:1px}
+.mj b{font:400 clamp(21px,6vw,32px)/1 "Titan One",sans-serif}.mj button{position:relative}.zas{position:absolute;top:7%;left:50%;width:24%;margin-left:-9%}.mj button.sad{background:var(--acc);color:var(--aink);border-color:#d3203f}.mj button:disabled{background:#8a7f86;border-color:#5f555c;outline-color:#b5abb0;color:#ffffffb0;opacity:.6}.mj button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.zv{font-size:clamp(11px,3.2vw,15px);line-height:1;color:#ffe04a}.zv s{text-decoration:none;color:#00000048}
+/* igra */
+#play{position:fixed;inset:0;background:var(--b);display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"hud hud" "wr wr" "pad akc";gap:8px;padding:calc(6px + env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden;touch-action:none}
+#hud{grid-area:hud;display:flex;gap:8px;align-items:center}#hud .bk{background:#00000048}#st{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;font:400 19px/1 "Titan One",sans-serif;white-space:nowrap}
+#hs{color:#ff6b84;letter-spacing:1px}#hs s{text-decoration:none;color:#ffffff40}#vr{min-width:56px;text-align:center;padding:6px 9px;border-radius:10px;background:#00000048}#vr.malo{background:#e02c44}#sz{display:grid;gap:3px}#zi{display:flex;align-items:center;gap:4px;font-size:17px}#zi b{font-weight:400}#zl{width:21px;height:26px}#dr{width:34px;height:34px}
+#wr{grid-area:wr;display:grid;place-items:center;overflow:hidden;min-height:0}#cv{display:block;border-radius:14px;touch-action:none}
+#pad,#akc{height:clamp(112px,20vh,176px);touch-action:none}#pad{grid-area:pad;display:grid;grid-template-columns:1fr 1fr;gap:8px}#pad i{background:#ffffff2e;border-radius:22px;display:grid;place-items:center}#pad i svg{width:46px;stroke-width:3.2}#pad i.on{background:#ffffff80}
+#akc{grid-area:akc}#bf{width:100%;height:100%;border-radius:22px;background:var(--acc);color:var(--aink);touch-action:none;font:400 20px/1.1 "Titan One",sans-serif}#bf.on{background:#fff}#bf svg{width:42px;display:block;margin:0 auto 2px}
+#klz{display:none;grid-area:3/1/4/3;height:clamp(112px,20vh,176px);border-radius:22px;background:#ffffff2e;place-items:center;text-align:center;touch-action:none;padding:10px}#klz.on{background:#ffffff4d}#klz svg{width:92px;display:block;margin:0 auto 4px}
+.prst #pad,.prst #akc{display:none}.prst #klz{display:grid}
+#tip{display:none;font-size:16px;line-height:2}#tip kbd{font:800 14px Nunito,sans-serif;background:#ffffff30;border-radius:6px;padding:4px 8px}
+@media(orientation:landscape){#play{grid-template:auto minmax(0,1fr) auto/minmax(120px,1fr) auto minmax(120px,1fr);grid-template-areas:"hud wr ." ". wr ." "pad wr akc";gap:8px 14px;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}#hud{flex-wrap:wrap}#st{flex:1 0 100%;order:3;flex-wrap:wrap}#wr{width:calc((100dvh - 16px)*.7874)}#pad,#akc{height:min(170px,44vh)}#akc{justify-self:end;width:min(100%,220px)}#pad{width:min(100%,280px)}#klz{grid-area:3/3/4/4;height:min(200px,55vh)}}
+.tipke #pad,.tipke #akc,.tipke #klz{display:none!important}.tipke #tip{display:block;grid-area:3/1/4/2}@media(orientation:portrait){.tipke #tip{grid-area:3/1/4/3}}
+dialog{border:0;border-radius:24px;padding:22px 20px;width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 20px);overflow:auto;background:#fff6e2;color:#4a1220}dialog::backdrop{background:#3a0a1cb0}dialog h2{font-size:31px;color:#d3203f}dialog form{display:grid;gap:11px}dialog button{background:#ffdcc0;font-size:18px}dialog .go{background:var(--acc)}dialog:focus-visible{outline:0}
+.red{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center}.red canvas{width:52px;height:52px}.velz{font-size:54px;line-height:1;letter-spacing:4px;color:#f0a000}.velz s{text-decoration:none;color:#4a122026}
+.cilj{margin:0;padding:0;list-style:none;display:grid;gap:4px}.cilj li::before{content:"★ ";color:#4a122038}.cilj .on::before{color:#f0a000}
+.izb{display:flex;flex-wrap:wrap;gap:8px}.izb button{flex:1 1 auto;padding:6px 10px;font-size:16px}.izb [aria-pressed=true]{background:#2c8a3c;color:#fff}
+</style></head><body>
+<main id="menu"><div id="hero"><canvas id="hc" aria-hidden="true"></canvas><div class="r"><a class="bk" href="../index.html" aria-label="Sve igre"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></a><button class="bk" id="snd" aria-label="Zvuk"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="s1" d="M17 9q2 3 0 6M20 6q4 6 0 12"/><path class="s0" d="M17 9l5 6M22 9l-5 6"/></svg></button></div><h1>Voćni<br>pljusak</h1></div>
+<div id="alat"><button class="go" id="start"></button><button id="bez">Bez kraja</button><button id="pos">Postavke</button><div id="uk"></div></div><div id="mjesta"></div></main>
+<main id="play" hidden>
+<div id="hud"><button class="bk" id="back" aria-label="Pauza"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><div id="st"><span id="sz"><span id="hs"></span><span id="zi" aria-label="Životi"><canvas id="zl" width="42" height="52"></canvas><b id="hz"></b></span></span><canvas id="dr" width="102" height="102" aria-hidden="true"></canvas><span id="hb"></span><span id="vr"></span></div></div>
+<div id="wr"><canvas id="cv" tabindex="0" aria-label="Igralište. Strelice hodaju, razmak gađa."></canvas></div>
+<div id="pad" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></i></div>
+<div id="akc"><button id="bf"><svg viewBox="0 0 24 24"><path d="M12 21V5M6 10l6-7 6 7"/></svg>Gađaj</button></div>
+<div id="klz"><div><svg viewBox="0 0 48 16"><path d="M9 3L3 8l6 5M39 3l6 5-6 5M4 8h40"/></svg>Drži prst i vuci. Luce gađa sama.</div></div>
+<div id="tip"><kbd>←</kbd> <kbd>→</kbd> hod<br><kbd>razmak</kbd> gađaj, može se držati<br><kbd>P</kbd> pauza <kbd>R</kbd> ispočetka</div></main>
+<dialog id="dlg" tabindex="-1"><form method="dialog" id="df"></form></dialog>
+<script src="razine.js"></script><script src="igra.js"></script><script src="crtanje.js"></script><script src="ui.js"></script></body></html>
