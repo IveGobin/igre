@@ -13,7 +13,7 @@ function pamti(S) {
   return t;
 }
 /* Jedini način da se polje karte promijeni, da se svjetlo i pogled odmah osvježe */
-function promijeniPolje(S, x, y, znak) { S.polja[indeks(S, x, y)] = znak; S.kartaV++; }
+function promijeniPolje(S, x, y, znak) { const i = indeks(S, x, y); S.polja[i] = znak; delete S.osteceno[i]; S.kartaV++; }
 
 function puca(S, a, b) {
   const t = pamti(S), i = indeks(S, a.x, a.y), j = indeks(S, b.x, b.y), k = Math.min(i, j) * S.polja.length + Math.max(i, j);
@@ -25,6 +25,7 @@ function puca(S, a, b) {
 function izvoriSvjetla(S) {
   const iz = [];
   S.polja.forEach((z, i) => { const s = POLJA[z].svijetli; if (s) iz.push({ x: i % S.sirina, y: i / S.sirina | 0, vrsta: s }); });
+  for (const b of S.baklje) iz.push({ x: b.x, y: b.y, vrsta: 'baklja' });
   for (const o of S.ljudi) if (ziv(o) && o.svjetiljka) iz.push({ x: o.x, y: o.y, vrsta: 'svjetiljka', tko: o.id });
   for (const i of iz) i.mapa = mapaIzvora(S, i);
   return iz;
@@ -51,7 +52,7 @@ function zaPoljaUKrugu(S, o, r, f) {
 /* ---------- vidno polje ekipe ---------- */
 /* svj: svjetlo po poljima, vid: 1 ako ekipa upravo vidi polje, izvori: za crtanje */
 function snimka(S) {
-  const t = pamti(S), kljuc = S.rasvjeta + ';' + S.ljudi.filter(ziv).map(o => `${o.id},${o.x},${o.y},${o.svjetiljka ? 1 : 0}`).join(';');
+  const t = pamti(S), kljuc = S.rasvjeta + ';' + S.baklje.map(b => `${b.x},${b.y}`).join('/') + ';' + S.ljudi.filter(ziv).map(o => `${o.id},${o.x},${o.y},${o.svjetiljka ? 1 : 0}`).join(';');
   if (t.kljuc === kljuc) return t.snimka;
   const n = S.polja.length, svj = new Float32Array(n).fill(S.rasvjeta), vid = new Uint8Array(n), izvori = izvoriSvjetla(S);
   for (const { mapa } of izvori) for (let i = 0; i < n; i++) if (mapa[i]) svj[i] = Math.min(1, svj[i] + mapa[i]);
@@ -74,7 +75,13 @@ function snimka(S) {
 const ekipaVidi = (S, p) => !!snimka(S).vid[indeks(S, p.x, p.y)];
 const svjetloNa = (S, p) => snimka(S).svj[indeks(S, p.x, p.y)];
 /* neprijatelji koje ekipa sada vidi */
-const uocljivi = S => S.neprijatelji.filter(n => ziv(n) && ekipaVidi(S, n));
+const uocljivi = S => S.neprijatelji.filter(n => ziv(n) && vidiSe(S, n));
+/* pijavica na stropu se ne primijeti dok joj se netko ne približi */
+function vidiSe(S, n) {
+  if (!ekipaVidi(S, n)) return false;
+  const s = NEPRIJATELJI[n.vrsta].skriva;
+  return !s || !!n.otkriven || S.ljudi.some(o => ziv(o) && udaljenost(o, n) <= s);
+}
 
 function zapamti(S) { const { vid } = snimka(S); for (let i = 0; i < vid.length; i++) if (vid[i]) S.znano[i] = 1; }
 

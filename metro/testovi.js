@@ -496,26 +496,256 @@ test('proboj koji se ne vidi čuje se kao lom', () => {
   const d = izvedi(S, kraj), p = d.find(e => e.tip === 'proboj'); if (p && !p.vidi) istina(d.some(e => e.tip === 'sum' && e.vrsta === 'lom'), 'nema oznake'); else throw new Error('nije probio u mraku');
 });
 
+/* ---------- rušenje ---------- */
+const predmet1 = (vrsta, tko, x, y) => ({ tip: 'napad', vrsta, tko, x, y });
+test('zid se ruši kad mu se potroši izdržljivost, i odmah otvara put, pogled i svjetlo', () => {
+  const S = mrak('########', '#4=..v.#', '########'), o = S.ljudi[0], n = predmet1('noz', 'ante', 2, 1);
+  jednako(vidi(S, 5, 1), false); let udaraca = 0; while (polje(S, 2, 1) === '=' && udaraca < 9) { o.ab = 10; istina(izvedi(S, n), 'odbijeno'); udaraca++; }
+  jednako(polje(S, 2, 1), 'r'); istina(udaraca <= 2, 'udaraca ' + udaraca);
+  istina(vidi(S, 5, 1) && svjetloNa(S, { x: 2, y: 1 }) > 0 && prolazno(S, 2, 1), 'nije se otvorilo'); jednako(S.osteceno, {});
+});
+test('šteta se zbraja i pamti, a razbijač lomi jače od ostalih', () => {
+  const S = proba('#####', '#1=.#', '#####'), p = planNapada(S, S.ljudi[0], predmetNa(S, 2, 1), 'noz'); jednako([p.sansa, p.izdrzljivost], [100, 12]);
+  izvedi(S, predmet1('noz', 'kata', 2, 1)); const prvo = preostalo(S, 2, 1); istina(prvo < 12 && prvo >= 12 - p.steta[1], 'ostalo ' + prvo);
+  izvedi(S, predmet1('noz', 'kata', 2, 1)); istina(preostalo(S, 2, 1) < prvo, 'ne zbraja se');
+  const T = proba('#####', '#4=.#', '#####'); istina(planNapada(T, T.ljudi[0], predmetNa(T, 2, 1), 'noz').steta[0] > 2 * p.steta[1], 'razbijač nije jači');
+});
+test('srušeni sanduk više nije zaklon', () => {
+  const S = proba('#######', '#..xP.#', '#######'), m = { x: 4, y: 1 }; jednako(zaklon(S, m, { x: 1, y: 1 }), 'pola'); osteti(S, 3, 1, 99, []); jednako(zaklon(S, m, { x: 1, y: 1 }), null);
+});
+test('pravi zid i stup se ne mogu gađati ni srušiti', () => {
+  for (const z of '#o') { const S = proba('#####', `#4${z}.#`, '#####'); jednako(izvedi(S, predmet1('noz', 'ante', 2, 1)), null, z); jednako(osteti(S, 2, 1, 999, []), false); jednako(polje(S, 2, 1), z); }
+});
+test('u zid se može pucati, a udarac traži susjedno polje', () => {
+  const S = proba('########', '#2...=.#', '########'), n = predmet1('brzi', 'ive', 5, 1); istina(izvedi(S, n), 'hitac u zid odbijen'); jednako(izvedi(S, predmet1('noz', 'ive', 5, 1)), null);
+  const T = mrak('##########', '#2+.=....#', '##########'); T.znano.fill(1); jednako(izvedi(T, predmet1('brzi', 'ive', 4, 1)), null, 'nevidljiv zid:');
+});
+test('rušenje je bučno, i udarac po zidu privlači', () => {
+  const S = mrak('##########', '#4=.#..P.#', '##########'), d = izvedi(S, predmet1('noz', 'ante', 2, 1)); istina(d.some(e => e.tip === 'buka'), 'tiho je'); jednako(S.neprijatelji[0].stanje, 'istrazuje');
+});
+test('promašen hitac ošteti ono u čemu završi', () => {
+  const { S, d } = uzSjeme(() => proba('########', '#1..P=.#', '########'), napad('brzi'), d => d.some(e => e.tip === 'ostecenje')); istina(!d[0].pogodak && preostalo(S, 5, 1) < 12, 'zid je cijel');
+});
+
+/* ---------- granate i baklje ---------- */
+const bac = (vrsta, tko, x, y) => ({ tip: 'bacanje', vrsta, tko, x, y });
+test('granata ranjava sve u radijusu, i svoje, slabije na rubu, a plan ih najavi', () => {
+  const S = proba('##########', '#4....PP.#', '#.....2..#', '##########'), p = planBacanja(S, S.ljudi.find(o => o.id === 'ante'), 6, 1, 'granata');
+  jednako(p.pogodi.map(q => q.tko).sort(), ['ive', 'n1', 'n2']);
+  const d = izvedi(S, bac('granata', 'ante', 6, 1)); jednako([osoba(S, 'ante').ab, osoba(S, 'ante').granata], [6, 1]);
+  jednako(d.filter(e => e.tip === 'steta').map(e => e.tko).sort(), ['ive', 'n1', 'n2']);
+  const T = proba('##########', '#4....P.P#', '##########'), q = planBacanja(T, T.ljudi[0], 6, 1, 'granata').pogodi; istina(q[1].steta[1] < q[0].steta[0], 'rub nije slabiji');
+});
+test('zid štiti od eksplozije, a tanka stijena padne', () => {
+  const S = proba('########', '#4...#P#', '########'); izvedi(S, bac('granata', 'ante', 4, 1)); jednako(S.neprijatelji[0].zdravlje, 7);
+  const T = proba('########', '#4...=P#', '########'); izvedi(T, bac('granata', 'ante', 4, 1)); jednako([T.neprijatelji[0].zdravlje, polje(T, 5, 1)], [7, 'r']);
+});
+test('granata gasi vatru i lampu, a mrak je odmah tu', () => {
+  const S = mrak('##########', '#4....v.l#', '##########'); izvedi(S, bac('granata', 'ante', 7, 1)); jednako([polje(S, 6, 1), polje(S, 8, 1), svjetloNa(S, { x: 7, y: 1 })], ['r', 'm', 0]);
+});
+test('bačeno pada ispred zida, preleti sanduk i ne ide dalje od dometa', () => {
+  const S = proba('############', '#4..#......#', '############'), o = S.ljudi[0]; jednako(planBacanja(S, o, 6, 1, 'granata').pad, { x: 3, y: 1 });
+  jednako(planBacanja(proba('########', '#4.x...#', '########'), o, 5, 1, 'granata').pad, { x: 5, y: 1 }); jednako(izvedi(S, bac('granata', 'ante', 10, 1)), null);
+  const T = proba('#####', '#1..#', '#####'); jednako(izvedi(T, bac('granata', 'kata', 3, 1)), null, 'bez granata:'); jednako(izvedi(T, bac('kamen', 'kata', 3, 1)), null);
+});
+test('plan bacanja u nepoznato ne odaje zid, a bačeno svejedno stane pred njim', () => {
+  const S = mrak('############', '#1.....#...#', '############'); S.ljudi[0].x = 1; for (let i = 0; i < S.znano.length; i++) if (i % S.sirina > 5) S.znano[i] = 0;
+  jednako(planBacanja(S, S.ljudi[0], 8, 1, 'baklja').pad, { x: 8, y: 1 }); izvedi(S, bac('baklja', 'kata', 8, 1)); jednako([S.baklje[0].x, S.baklje[0].y], [6, 1]);
+});
+test('baklja otkriva mrak, tiha je i dogori', () => {
+  const S = mrak(zidovi, '#1..........P...##', zidovi); S.neprijatelji[0].x = 13; const d = izvedi(S, bac('baklja', 'kata', 9, 1));
+  istina(vidi(S, 10, 1) && d.some(e => e.tip === 'uocen') && !d.some(e => e.tip === 'buka'), 'ne otkriva'); S.neprijatelji = [];
+  for (let i = 0; i < BALANS.baklja.traje - 1; i++) izvedi(S, kraj); jednako(S.baklje.length, 1); izvedi(S, kraj); jednako([S.baklje.length, vidi(S, 10, 1)], [0, false]);
+});
+test('vrebač bježi od baklje', () => {
+  const S = mrak(zidovi, '#12.....V.......##', zidovi); izvedi(S, bac('baklja', 'kata', 7, 1)); izvedi(S, kraj); istina(svjetloNa(S, S.neprijatelji[0]) < BALANS.svjetlo.prag, 'stoji na svjetlu');
+});
+
+/* ---------- ciljevi misija ---------- */
+/* mala stanica sa zadanim ciljem; izlaz su prva dva stupca */
+function misijaU(cilj, ...karta) { return misijaS({ cilj }, ...karta); }
+function misijaS(dodatno, ...karta) {
+  STANICE.proba = { ime: 'Proba', natpisi: [], rasvjeta: 1, karta, izlaz: [1, 1, 2, 9], ...dodatno };
+  const S = novoStanje('proba', 1); S.ljudi = S.ljudi.filter(o => o.x !== undefined); S.znano.fill(1); return S;
+}
+const radnja = (tko, x, y) => ({ tip: 'radnja', tko, x, y });
+test('zalihe: kutije se skupljaju, a pobjeda dolazi tek na izlazu', () => {
+  const S = misijaS({ cilj: { tip: 'zalihe', treba: 2 }, zalihe: [{ lijek: 1 }, { lijek: 1, pistolj: 5 }] }, '#########', '#1...z.z#', '#.......#', '#########');
+  izvedi(S, radnja('kata', 5, 1)); jednako([polje(S, 5, 1), S.cilj.uzeto, S.ljudi[0].ab, S.ishod], ['.', 1, 5, '']);
+  izvedi(S, { tip: 'kreni', tko: 'kata', x: 1, y: 1 }); jednako(S.ishod, ''); izvedi(S, kraj);
+  izvedi(S, radnja('kata', 7, 1)); jednako(S.nadjeno, { lijek: 2, pistolj: 5 }); izvedi(S, kraj);
+  istina(izvedi(S, { tip: 'kreni', tko: 'kata', x: 2, y: 1 }).some(e => e.tip === 'pobjeda'), 'nema pobjede'); jednako([S.ishod, izvedi(S, kraj)], ['pobjeda', null]);
+});
+test('na izlazu se čekaju svi živi, i tko krvari, a mrtvi ne', () => {
+  const S = misijaU({ tip: 'zalihe', treba: 0 }, '########', '#1...2.#', '#......#', '########'), d = izvedi(S, { tip: 'svjetiljka', tko: 'kata' }); jednako([S.ishod, d.length], ['', 1]);
+  obori(S, 1); izvedi(S, kraj); jednako(S.ishod, ''); izvedi(S, kraj); izvedi(S, kraj); jednako([S.ljudi[1].mrtav, S.ishod], [true, 'pobjeda']);
+});
+test('oslobođeni zarobljenik igra, a njegova smrt je poraz', () => {
+  const nova = () => misijaU({ tip: 'spas' }, '########', '#1..c..#', '#......#', '########'), S = nova(); jednako([S.ljudi.length, ciljIspunjen(S)], [1, false]);
+  const d = izvedi(S, radnja('kata', 4, 1)); istina(d.some(e => e.tip === 'oslobodi') && d.some(e => e.tip === 'buka'), 'nije bučno');
+  jednako([S.ljudi[1].id, S.ljudi[1].x, polje(S, 4, 1), ciljIspunjen(S)], ['vid', 4, '.', true]);
+  izvedi(S, { tip: 'kreni', tko: 'vid', x: 2, y: 2 }); jednako(S.ishod, ''); izvedi(S, { tip: 'kreni', tko: 'kata', x: 1, y: 1 }); jednako(S.ishod, 'pobjeda');
+  const T = nova(); izvedi(T, radnja('kata', 4, 1)); obori(T, 1); izvedi(T, kraj); izvedi(T, kraj); jednako(T.ishod, ''); istina(izvedi(T, kraj).some(e => e.tip === 'poraz'), 'nema poraza'); jednako(T.ishod, 'poraz');
+});
+test('široki izlaz otvara se cijeli i nitko ga ne može zatvoriti sam', () => {
+  const S = misijaS({ cilj: { tip: 'generator', drzi: 1 }, izlaz: [6, 1, 6, 3], ulazi: [], valovi: [[]] }, '########', '#1.g.k.#', '#2...k.#', '#....k.#', '########');
+  S.neprijatelji = []; S.znano.fill(1); izvedi(S, radnja('kata', 3, 1)); const e = izvedi(S, kraj).find(q => q.tip === 'izlaz');
+  jednako([e.x, e.y, e.polja.length, S.polja.filter(z => z === 'K').length, S.polja.includes('k')], [5, 2, 3, 3, false]);
+  S.ljudi[0].x = 6; S.ljudi[0].y = 2; S.znano.fill(1); izvedi(S, { tip: 'kreni', tko: S.ljudi[1].id, x: 6, y: 1 }); jednako([S.ljudi[1].x, S.ljudi[1].y, S.ishod], [6, 1, 'pobjeda']);
+});
+test('generator pali lampe, zove neprijatelje i nakon zadanih poteza otvara izlaz', () => {
+  const S = misijaS({ cilj: { tip: 'generator', drzi: 3 }, izlaz: [8, 1, 9, 1], ulazi: [[6, 3], [1, 3]], valovi: [['puzavac'], []] }, '###########', '#1.g.n.k..#', '#......####', '#......#..#', '###########');
+  S.ljudi[0].zdravlje = 500; const d = izvedi(S, radnja('kata', 3, 1)); jednako([polje(S, 3, 1), polje(S, 5, 1), d[1].polja.length], ['h', 'l', 2]); jednako(d[1].tip, 'generator');
+  const e = izvedi(S, kraj); jednako(e.filter(q => q.tip === 'dolazak').length, 1); jednako([S.cilj.drzi, polje(S, 7, 1)], [2, 'k']);
+  izvedi(S, kraj); const g = izvedi(S, kraj); istina(g.some(q => q.tip === 'izlaz'), 'izlaz je zatvoren'); jednako([S.cilj.otvoreno, polje(S, 7, 1)], [true, 'K']);
+  S.neprijatelji = []; S.znano.fill(1); izvedi(S, { tip: 'kreni', tko: 'kata', x: 9, y: 1 }); izvedi(S, kraj); if (!S.ishod) izvedi(S, { tip: 'kreni', tko: 'kata', x: 9, y: 1 }); jednako(S.ishod, 'pobjeda');
+});
+test('novih neprijatelja nikad nije previše, i svaki ima svoju oznaku', () => {
+  const S = novoStanje('remiza', 4); S.cilj.pokrenut = true; promijeniPolje(S, 18, 13, 'h'); for (let i = 0; i < 12; i++) odbrojavaj(S, []);
+  istina(S.neprijatelji.length <= BALANS.najviseNeprijatelja && new Set(S.neprijatelji.map(n => n.id)).size === S.neprijatelji.length, 'neprijatelja ' + S.neprijatelji.length);
+});
+test('radnja traži dolazak i bodove, i ne ponavlja se', () => {
+  const S = misijaU({ tip: 'zalihe', treba: 1 }, '########', '#1....z#', '########'), p = planRadnje(S, S.ljudi[0], 6, 1); jednako([p.cijena, p.put.length], [6, 4]);
+  S.ljudi[0].ab = 5; jednako(izvedi(S, radnja('kata', 6, 1)), null); S.ljudi[0].ab = 6; istina(izvedi(S, radnja('kata', 6, 1)), 'odbijeno'); S.ljudi[0].ab = 9; jednako(izvedi(S, radnja('kata', 6, 1)), null);
+});
+
+/* ---------- voda i struja ---------- */
+const sklopka = { tip: 'radnja', tko: 'kata', x: 2, y: 1 };
+const uVodi = (struja, ...karta) => { const S = misijaS({ struja }, ...karta); S.ljudi.forEach(o => { o.zdravlje = 99; }); return S; };
+test('voda usporava hod i čuje se, a šišmiš leti iznad nje', () => {
+  const S = proba('######', '#1ww.#', '#....#', '######'); jednako(cijenaDo(S, 2, 1), 2);
+  istina(izvedi(S, { tip: 'kreni', tko: 'kata', x: 2, y: 1 }).some(e => e.tip === 'buka'), 'gacanje se ne čuje');
+  const T = proba('######', '#Bww.#', '######'); jednako(dohvat(T, T.neprijatelji[0]).d[indeks(T, 4, 1)], 3);
+});
+test('sklopka udari sve u spojenoj vodi, a ne odvojenu lokvu, suho ni šišmiša', () => {
+  const S = uVodi('udar', '#########', '#1sWw#w.#', '#..wG#G.#', '#..B#..P#', '#########'), z = S.neprijatelji.map(n => n.zdravlje), p = planRadnje(S, S.ljudi[0], 2, 1);
+  promijeniPolje(S, 4, 2, 'w'); promijeniPolje(S, 4, 3, 'w'); promijeniPolje(S, 6, 2, 'w'); jednako(planRadnje(S, S.ljudi[0], 2, 1).pogodi.map(q => q.tko), ['n1']);
+  const d = izvedi(S, sklopka), s = z.map((v, i) => v - S.neprijatelji[i].zdravlje), [a, b] = BALANS.struja.steta;
+  istina(s[0] >= a && s[0] <= b, 'šteta ' + s); jednako(s.slice(1), [0, 0, 0]); jednako(d.find(e => e.tip === 'struja').voda.length, 5); jednako(S.ljudi[0].ab, 10 - p.cijena);
+});
+test('struja pogađa i svoje, a slabije', () => {
+  const S = uVodi('udar', '#######', '#1sW2.#', '#######'); promijeniPolje(S, 4, 1, 'w'); izvedi(S, sklopka); const s = 99 - S.ljudi[1].zdravlje, [a, b] = BALANS.struja.ljudima; istina(s >= a && s <= b, 'šteta ' + s);
+});
+test('osigurač traži nekoliko poteza prije nove struje', () => {
+  const S = uVodi('udar', '#######', '#1sW..#', '#######'); izvedi(S, sklopka); jednako([planRadnje(S, S.ljudi[0], 2, 1).razlog, izvedi(S, sklopka)], ['osigurač', null]);
+  for (let i = 0; i < BALANS.struja.osigurac; i++) { izvedi(S, kraj); jednako(izvedi(S, sklopka), null); } izvedi(S, kraj); istina(izvedi(S, sklopka), 'ne radi ni poslije');
+});
+test('u vodu pod stalnim naponom ne ulazi nitko dok se ne isključi', () => {
+  const S = uVodi('stalna', '########', '#1sWw..#', '########'), T = uVodi('stalna', '########', '#1.....#', '#s.Ww..#', '########'); S.polja[indeks(S, 2, 1)] = '.'; S.kartaV++;
+  jednako(cijenaDo(S, 5, 1), Infinity); jednako(cijenaDo(T, 3, 2), Infinity);
+  const d = izvedi(T, { ...sklopka, x: 1, y: 2 }); jednako([d.some(e => e.tip === 'struja'), T.struja], [false, { stalna: false, osigurac: 0 }]); istina(cijenaDo(T, 3, 2) < Infinity, 'voda je i dalje pod naponom');
+});
+
+/* ---------- nove vrste neprijatelja ---------- */
+const budi = (S, i = 0) => { const n = S.neprijatelji[i]; n.stanje = 'lovi'; n.trag = { x: S.ljudi[0].x, y: S.ljudi[0].y }; S.ljudi.forEach(o => { o.zdravlje = 99; }); return n; };
+test('štakor ugrize najviše jednom u potezu, a šišmiš poslije ugriza odleti i smete metu', () => {
+  const S = proba('#######', '#1S...#', '#.....#', '#######'); budi(S); jednako(izvedi(S, kraj).filter(e => e.tip === 'udarac' && e.tko === 'n1').length, 1);
+  let smeten = 0; for (let s = 1; s <= 12; s++) { const T = proba('##########', '#1B......#', '#........#', '##########'); T.rng = s * 977; const n = budi(T), d = izvedi(T, kraj); istina(d.filter(e => e.tip === 'udarac').length === 1, 'nije jedan ugriz'); istina(udaljenost(n, T.ljudi[0]) > 2, 'šišmiš nije odletio'); if (T.ljudi[0].smeten) { smeten++; izvedi(T, { tip: 'svjetiljka', tko: 'kata' }); } }
+  istina(smeten > 0, 'nitko nije smeten');
+});
+test('smeten strijelac slabije gađa, i to samo jedan potez', () => {
+  const S = proba('#########', '#1....P.#', '#########'), p = () => planNapada(S, S.ljudi[0], S.neprijatelji[0], 'brzi').sansa, a = p(); S.ljudi[0].smeten = true; istina(p() < a, 'nema kazne'); S.neprijatelji[0].zdravlje = 0; izvedi(S, kraj); jednako(S.ljudi[0].smeten, false);
+});
+test('pijavica se vidi tek izbliza, a tko je uhvaćen ne miče se dok je živa', () => {
+  const S = proba('########', '#1...J.#', '########'), n = S.neprijatelji[0]; jednako(vidiSe(S, n), false); S.ljudi[0].x = 4; jednako(vidiSe(S, n), true);
+  S.ljudi[0].drzi = n.id; jednako([izvedi(S, { tip: 'kreni', tko: 'kata', x: 3, y: 1 }), planKretanja(S, S.ljudi[0], 3, 1).moze], [null, false]);
+  S.ljudi[0].zdravlje = 99; istina(izvedi(S, kraj).some(e => e.tip === 'sise') && S.ljudi[0].zdravlje < 99, 'ne siše'); n.zdravlje = 0; istina(izvedi(S, { tip: 'kreni', tko: 'kata', x: 3, y: 1 }), 'i dalje ga drži');
+});
+test('pljuvač pogađa s udaljenosti', () => {
+  let pogodaka = 0; for (let s = 1; s <= 10; s++) { const S = proba('###########', '#1......L.#', '###########'); S.rng = s * 977; budi(S); izvedi(S, kraj); if (S.ljudi[0].zdravlje < 99) { pogodaka++; istina(udaljenost(S.neprijatelji[0], S.ljudi[0]) > 1.5, 'prišao je'); } } istina(pogodaka > 2, 'pogodaka ' + pogodaka);
+});
+test('vrištač zove ostale, a onda neko vrijeme šuti', () => {
+  const S = proba('##############', '#1....R#.....#', '#......#....P#', '#....../.....#', '##############'); budi(S); const d = izvedi(S, kraj); istina(d.some(e => e.tip === 'vrisak'), 'ne vrišti'); istina(S.neprijatelji[1].x < 12, 'puzavac nije čuo'); istina(!izvedi(S, kraj).some(e => e.tip === 'vrisak'), 'vrišti opet');
+});
+test('nadutak pukne kad umre i rani sve oko sebe', () => {
+  const S = proba('########', '#1..NP.#', '#......#', '########'), [n, p] = S.neprijatelji; p.zdravlje = 20; const d = []; ozlijedi(S, n, 99, S.ljudi[0], d); jednako(ziv(n), false); istina(p.zdravlje < 20 && d.some(e => e.tip === 'eksplozija'), 'nije pukao'); jednako(S.ljudi[0].zdravlje, podaciBica(S.ljudi[0]).zdravlje);
+});
+test('Matica se ne miče i leže štakore, ali ne previše', () => {
+  const S = proba('#########', '#1....M.#', '#.......#', '#.......#', '#########'), n = budi(S); for (let i = 0; i < 14; i++) izvedi(S, kraj);
+  const s = S.neprijatelji.filter(q => q.vrsta === 'stakor' && ziv(q)).length; jednako([n.x, n.y], [6, 1]); istina(s > 0 && s <= NEPRIJATELJI.matica.leglo.najvise, 'štakora ' + s);
+});
+
+/* ---------- eksploziv, bijeg i lov ---------- */
+test('eksploziv digne prolaz tek nakon odbrojavanja, a tko stoji blizu nastrada', () => {
+  const S = misijaS({ cilj: { tip: 'rusenje', drzi: 2 }, izlaz: [7, 1, 8, 1], ulazi: [], valovi: [[]] }, '##########', '#1..q....#', '##########'); S.ljudi[0].zdravlje = 99;
+  istina(izvedi(S, radnja('kata', 4, 1)), 'odbijeno'); jednako([polje(S, 4, 1), S.cilj.pokrenut, izvedi(S, radnja('kata', 4, 1))], ['Q', true, null]); izvedi(S, kraj); jednako([polje(S, 4, 1), S.ljudi[0].zdravlje], ['Q', 99]);
+  istina(izvedi(S, kraj).some(e => e.tip === 'izlaz' && e.prasak), 'nema praska'); jednako([polje(S, 4, 1), S.cilj.otvoreno], ['r', true]); istina(S.ljudi[0].zdravlje < 99, 'nitko nije ozlijeđen');
+});
+test('u bijegu neprijatelji stižu od prvog poteza, a izlaz je odmah otvoren', () => {
+  const S = misijaS({ cilj: { tip: 'bijeg', drzi: 0 }, izlaz: [8, 1, 8, 1], ulazi: [[1, 3]], valovi: [['stakor'], []] }, '##########', '#1.......#', '##########', '#........#', '##########'); jednako(ciljIspunjen(S), true); istina(izvedi(S, kraj).some(e => e.tip === 'dolazak'), 'nitko ne stiže'); izvedi(S, { tip: 'kreni', tko: 'kata', x: 8, y: 1 }); jednako(S.ishod, 'pobjeda');
+});
+test('lov je gotov tek kad je tražena vrsta mrtva', () => {
+  const S = misijaU({ tip: 'ubij', vrsta: 'matica' }, '#########', '#1..#.M.#', '#...#.P.#', '#########'); jednako(ciljIspunjen(S), false); S.neprijatelji[0].zdravlje = 0; jednako(ciljIspunjen(S), true); izvedi(S, { tip: 'kreni', tko: 'kata', x: 2, y: 1 }); jednako(S.ishod, 'pobjeda');
+});
+
+/* ---------- kampanja ---------- */
+const ukupno = (K, v) => K.zaliha[v] + K.ekipa.reduce((a, o) => a + OPREMA.reduce((b, s) => b + (vrstaZalihe(o.id, s) === v ? o[s] : 0), 0), 0);
+const uspjeh = K => { const S = kreniUMisiju(K); S.ishod = 'pobjeda'; return S; };
+test('prva misija kreće s početnom opremom', () => {
+  const K = novaKampanja(5), S = kreniUMisiju(K), T = novoStanje('ciglana', 5); jednako(S, T);
+});
+test('ozljede, streljivo i nađeno prelaze u sljedeću misiju, a ništa se ne izgubi ni ne stvori', () => {
+  const K = novaKampanja(5), S = uspjeh(K); S.ljudi[0].zdravlje = 3; S.ljudi[0].metaka = 1; S.nadjeno = { pistolj: 6, lijek: 2 };
+  const prije = ukupno(K, 'pistolj'); istina(povratak(K, S), 'odbijen povratak'); jednako([K.misija, K.ekipa[0].zdravlje, K.zaliha.lijek], [1, 3 + BALANS.kamp.oporavak, 3]);
+  jednako(ukupno(K, 'pistolj'), prije - 7 + 6); const T = kreniUMisiju(K); jednako([T.stanica, T.ljudi[0].zdravlje, T.ljudi[0].metaka + T.ljudi[0].pricuva], ['tresnjevka', 3 + BALANS.kamp.oporavak, K.ekipa[0].metaka]);
+});
+test('poginuli se ne vraćaju, a neuspjela misija ne mijenja kampanju', () => {
+  const K = novaKampanja(5), S = uspjeh(K); S.ljudi[1].zdravlje = 0; S.ljudi[1].mrtav = true; povratak(K, S); jednako([K.ekipa.map(o => o.id), K.pali, K.dosao], [['kata', 'moira', 'ante', 'nina'], ['ive'], 'nina']);
+  const T = kreniUMisiju(K); jednako(T.ljudi.map(o => o.id), ['kata', 'moira', 'ante', 'nina']); istina(T.ljudi.every(o => o.x !== undefined), 'bez mjesta');
+  T.ishod = 'poraz'; const prije = JSON.stringify(K); jednako([povratak(K, T), JSON.stringify(K)], [false, prije]);
+});
+test('Vid se ne vraća u ekipu, a nakon zadnje misije kampanja je gotova', () => {
+  const K = novaKampanja(5); povratak(K, uspjeh(K)); const S = uspjeh(K); S.ljudi.push(novaOsoba(pocetnaOprema(GOST), { x: 1, y: 1 })); povratak(K, S); jednako([K.ekipa.length, gotovaKampanja(K)], [4, false]);
+  while (K.misija < MISIJE.length) povratak(K, uspjeh(K)); jednako(gotovaKampanja(K), true);
+});
+test('premještanje poštuje zalihu i nosivost', () => {
+  const K = novaKampanja(5); jednako(premjesti(K, 'kata', 'zavoja', 1), 0); jednako(premjesti(K, 'moira', 'zavoja', -1), -1); jednako(premjesti(K, 'kata', 'zavoja', 5), 1); jednako(K.zaliha.zavoja, 0);
+  K.zaliha.pistolj = 99; premjesti(K, 'kata', 'metaka', 99); jednako(K.ekipa[0].metaka, BALANS.kamp.najvise.metaka.pistolj); jednako(premjesti(K, 'ive', 'metaka', 5), 0, 'puška uzima pištoljske metke:'); jednako(premjesti(K, 'kata', 'lijek', 1), 0);
+});
+test('lijek liječi do punog zdravlja i troši se', () => {
+  const K = novaKampanja(5); jednako(lijeci(K, 'kata'), 0); K.ekipa[0].zdravlje = 5; jednako([lijeci(K, 'kata'), K.zaliha.lijek], [3, 0]); K.ekipa[0].zdravlje = 1; jednako(lijeci(K, 'kata'), 0);
+});
+test('u misiju ide najviše četvero i barem jedan, a tko ostane bolje se oporavi', () => {
+  const K = novaKampanja(5); K.ekipa.push(uKamp(pocetnaOprema(NOVI[0]), false)); jednako(promijeniIde(K, 'petra'), false); jednako([promijeniIde(K, 'kata'), promijeniIde(K, 'petra')], [true, true]);
+  const S = uspjeh(K); jednako(S.ljudi.map(o => o.id), ['ive', 'moira', 'ante', 'petra']); K.ekipa[0].zdravlje = 1; povratak(K, S); jednako([K.ekipa[0].id, K.ekipa[0].zdravlje, K.ekipa.length], ['kata', Math.min(8, 1 + BALANS.kamp.odmor), 5]);
+  K.ekipa.forEach(o => { o.ide = o.id === 'ive'; }); jednako(promijeniIde(K, 'ive'), false);
+});
+test('oslobođeni koji nije gost ostaje u ekipi, a dobrovoljac dolazi samo kad je ekipa premala', () => {
+  const K = novaKampanja(5), S = uspjeh(K); S.ljudi.push(novaOsoba(pocetnaOprema(NOVI[1]), { x: 1, y: 1 })); povratak(K, S); jednako([K.ekipa.some(o => o.id === 'luka'), K.ekipa.length, K.ekipa.filter(o => o.ide).length, K.dosao], [true, 5, 4, '']);
+});
+test('nakon poraza nitko ne kreće polumrtav ni bez metka, a dobrovoljni početak ispočetka ne pomaže', () => {
+  const K = novaKampanja(5), o = K.ekipa[0]; o.zdravlje = 1; o.metaka = 0; o.zavoja = 0; ponoviMisiju(K, false); jednako([K.pokusaj, o.zdravlje, o.metaka], [1, 1, 0]); ponoviMisiju(K, true); jednako([K.pokusaj, o.zdravlje, o.zavoja], [2, 6, BALANS.kamp.pomoc.zavoja]); istina(o.metaka > 0, 'bez metaka');
+});
+for (const [i, m] of MISIJE.entries()) test(`misija ${m.ime}: cilj postoji i svaka vrsta zalihe je poznata`, () => {
+  const st = STANICE[m.stanica], S = novoStanje(m.stanica, 1), ima = z => S.polja.filter(q => q === z).length;
+  istina(S.ljudi.every(o => ['remiza', 'tresnjevka', 'tvornica', 'kolektor'].includes(m.stanica) !== uIzlazu(S, o)), 'početak i izlaz');
+  jednako(ima('c'), st.cilj.tip === 'spas' || st.zarobljenik ? 1 : 0); jednako(!!st.struja, ima('W') > 0); jednako(ima('s'), st.struja ? 1 : 0); if (st.cilj.tip === 'ubij') istina(S.neprijatelji.some(n => n.vrsta === st.cilj.vrsta), 'nema koga ubiti'); if (st.ulazi) istina(st.ulazi.every(([x, y]) => prolazno(S, x, y)), 'ulaz je zatvoren');
+  if (st.cilj.tip === 'zalihe') istina(ima('z') >= st.cilj.treba, 'premalo kutija'); if (st.cilj.tip === 'spas') jednako(ima('c'), 1); if (st.cilj.tip === 'generator') { jednako([ima('g'), ima('k')], [1, 3]); istina(st.ulazi.every(([x, y]) => prolazno(S, x, y)), 'ulaz je zatvoren'); }
+  jednako(ima('z'), (st.zalihe || []).length); for (const z of st.zalihe || []) for (const k of Object.keys(z)) istina(k in novaKampanja(1).zaliha, 'nepoznato ' + k);
+});
+
 /* ---------- nasumična igra ---------- */
-test('nasumična igra na Ciglani nikad ne pokvari stanje i ponavlja se do u broj', () => {
+for (const st of MISIJE.map(m => m.stanica)) test(`nasumična igra na stanici ${st} nikad ne pokvari stanje i ponavlja se do u broj`, () => {
   let poteza = 0;
-  for (let s = 1; s <= 6; s++) {
-    const S = novoStanje('ciglana', s), T = JSON.parse(JSON.stringify(S)), R = { rng: s * 99 };
-    for (let k = 0; k < 90 && !poraz(S); k++) {
-      const o = S.ljudi[slucajnoOd(R, 0, 3)], c = uocljivi(S)[0], q = slucajnoOd(R, 0, 11), m = S.ljudi[slucajnoOd(R, 0, 3)];
+  for (let s = 1; s <= 3; s++) {
+    const S = novoStanje(st, s); if (st === 'remiza') { S.cilj.pokrenut = true; promijeniPolje(S, 18, 13, 'h'); }
+    const T = JSON.parse(JSON.stringify(S)), R = { rng: s * 99 };
+    for (let k = 0; k < 90 && !S.ishod; k++) {
+      const o = S.ljudi[slucajnoOd(R, 0, 3)], c = uocljivi(S)[0], q = slucajnoOd(R, 0, 14), m = S.ljudi[slucajnoOd(R, 0, 3)];
       const n = q < 4 ? { tip: 'kreni', tko: o.id, x: o.x + slucajnoOd(R, -2, 7), y: o.y + slucajnoOd(R, -4, 4) } : q < 7 && c ? napad(['brzi', 'ciljani', 'noz'][q - 4], o.id, c.id) : q === 7 ? naStrazi(o.id)
-        : q === 8 ? { tip: 'zavoj', tko: o.id, meta: m.id } : q === 9 ? { tip: 'puni', tko: o.id } : q === 10 ? { tip: 'svjetiljka', tko: o.id } : kraj;
+        : q === 8 ? { tip: 'zavoj', tko: o.id, meta: m.id } : q === 9 ? { tip: 'puni', tko: o.id } : q === 10 ? { tip: 'svjetiljka', tko: o.id } : q === 11 ? kraj : q === 12 ? bac(k % 2 ? 'granata' : 'baklja', o.id, o.x + slucajnoOd(R, -6, 6), o.y + slucajnoOd(R, -6, 6))
+        : q === 14 ? { tip: 'radnja', tko: o.id, x: o.x + slucajnoOd(R, -3, 3), y: o.y + slucajnoOd(R, -3, 3) } : predmet1(k % 2 ? 'brzi' : 'noz', o.id, o.x + slucajnoOd(R, -1, 1), o.y + slucajnoOd(R, -1, 1));
       const prije = n === kraj ? '' : JSON.stringify(S), d = izvedi(S, n);
       jednako(izvedi(T, n), d); if (!d) { if (prije) jednako(JSON.stringify(S), prije, 'odbijena naredba mijenja stanje:'); continue; }
       poteza++;
       const zivi = [...S.ljudi, ...S.neprijatelji].filter(ziv);
       jednako(new Set(zivi.map(b => b.x + ',' + b.y)).size, zivi.length, 'dvoje na istom polju:');
-      istina(zivi.every(b => b.ab >= 0 && prolazno(S, b.x, b.y)), 'neispravno biće');
-      istina(S.ljudi.every(b => b.metaka >= 0 && b.pricuva >= 0 && b.zavoja >= 0 && b.zdravlje <= podaciBica(b).zdravlje && (ziv(b) || !b.straza) && b.mrtav === (!ziv(b) && !b.krvari)), 'neispravna osoba ' + JSON.stringify(S.ljudi));
+      istina(zivi.every(b => b.ab >= 0 && (prolazno(S, b.x, b.y) || (leti(b) && !neprozirno(S, b.x, b.y)))), 'neispravno biće');
+      istina(S.ljudi.every(b => b.metaka >= 0 && b.pricuva >= 0 && b.zavoja >= 0 && b.granata >= 0 && b.baklji >= 0 && b.zdravlje <= podaciBica(b).zdravlje && (ziv(b) || !b.straza) && b.mrtav === (!ziv(b) && !b.krvari)), 'neispravna osoba ' + JSON.stringify(S.ljudi));
     }
     jednako(T, S);
   }
-  istina(poteza > 150, 'premalo naredbi: ' + poteza);
+  istina(poteza > 40, 'premalo naredbi: ' + poteza);
 });
 
 for (const [id, st] of Object.entries(STANICE)) test(`stanica ${st.ime}: karta je ispravna`, () => {
@@ -532,7 +762,7 @@ for (const [id, st] of Object.entries(STANICE)) test(`stanica ${st.ime}: karta j
   });
   jednako(S.ljudi.length, 4);
   istina(S.ljudi.every(o => o.x !== undefined), 'nedostaje početno mjesto');
-  S.polja = S.polja.map(z => z === '+' ? '/' : z);
+  S.polja = S.polja.map(z => z === '+' ? '/' : z === 'k' ? 'K' : 'qQ'.includes(z) ? 'r' : z); S.struja = null;
   const prvi = S.ljudi[0]; S.ljudi = [prvi]; S.neprijatelji = []; S.znano.fill(1);
   const { d } = dohvat(S, prvi);
   S.polja.forEach((z, i) => istina(!POLJA[z].prolaz || d[i] < Infinity, `odsječeno polje ${i % w},${(i / w) | 0}`));

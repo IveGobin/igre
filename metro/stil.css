@@ -19,6 +19,14 @@ button:disabled { opacity: .45; cursor: default; }
 #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 #vrh { position: absolute; top: calc(8px + var(--t)); left: calc(8px + var(--l)); right: calc(8px + var(--r)); display: flex; justify-content: flex-end; align-items: center; gap: 8px; pointer-events: none; }
 #vrh button { pointer-events: auto; }
+#aZvuk .kriz, #aZvuk.nijem .val { display: none; }
+#aZvuk.nijem { color: var(--soft); }
+#aZvuk.nijem .kriz { display: inline; }
+/* zatamnjeni rub zaslona; pocrveni kad je netko od naših pogođen */
+#rub { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, #0000 58%, #000000a0 100%); }
+#rub::after { content: ""; position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, #c23b2800 52%, #c23b28b0 100%); }
+#rub.bol::after { animation: bol .5s ease-out; }
+@keyframes bol { from { opacity: 1; } }
 #stanje { background: var(--pan); border-left: 4px solid var(--zel); padding: 5px 12px; font-size: 17px; line-height: 1.2; }
 #stanje.oni { border-color: var(--hrdja); }
 #stanje small { display: block; font-size: 14px; color: var(--soft); }
@@ -57,6 +65,7 @@ button:disabled { opacity: .45; cursor: default; }
 #akcije .pali svg { color: var(--svj); filter: drop-shadow(0 0 4px #ffb45a); }
 #akcije .on { border-color: var(--svj); color: var(--svj); }
 #akcije #aPotvrdi, #akcije .pul { background: var(--svj); border-color: var(--svj); color: #241505; }
+#akcije .prazno { color: var(--soft); }
 #akcije .pul kbd { color: inherit; }
 @media (hover: none) { kbd { display: none; } }
 
@@ -67,6 +76,10 @@ dialog { border: 1px solid var(--rub); border-top: 6px solid var(--hrdja); borde
 dialog::backdrop { background: #050604cc; }
 dialog h1 { margin: 0 0 10px; font-size: clamp(34px, 9vw, 52px); line-height: 1; font-weight: 700; color: var(--svj); }
 dialog p { margin: 0 0 10px; line-height: 1.4; text-wrap: pretty; }
+.klizaci { display: grid; gap: 4px; margin: 0 0 14px; }
+.klizaci label { display: grid; grid-template-columns: 84px 1fr 36px; align-items: center; gap: 10px; min-height: 44px; }
+.klizaci input { width: 100%; height: 44px; margin: 0; accent-color: var(--svj); touch-action: none; }
+.klizaci output { text-align: right; color: var(--soft); }
 dialog p.s { color: var(--soft); }
 #gumbi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 #gumbi > * { flex: 1 1 130px; display: grid; place-items: center; text-decoration: none; }
@@ -80,12 +93,11 @@ dialog p.s { color: var(--soft); }
   #ekipa div { grid-template-columns: 1fr; }
   #ekipa button { position: relative; padding: 5px 6px 6px; border-left-width: 1px; border-top: 4px solid var(--c); }
   #ekipa .on { border-left-color: var(--svj); border-top-color: var(--c); }
-  #vrh { justify-content: space-between; }
+  #stanje { margin-right: auto; }
   #dno { left: calc(8px + var(--l)); justify-items: stretch; }
   #info { max-width: none; border-right: 0; border-left: 4px solid var(--svj); }
   #akcije { display: grid; grid-template-columns: repeat(30, 1fr); }
   #akcije button { grid-column: span 5; }
-  #akcije button:nth-child(n+7) { grid-column: span 6; }
   #akcije.pregled { display: flex; }
   #akcije.pregled button { flex: 1; }
   #akcije button { width: auto; min-width: 44px; min-height: 52px; }
@@ -106,5 +118,40 @@ dialog p.s { color: var(--soft); }
   #akcije.pregled button { flex: 0 0 74px; }
 }
 @media (orientation: landscape) and (max-width: 700px) { #ekipa { width: 132px; } #ekipa canvas { display: none; } #dno { left: calc(148px + var(--l)); } }
-@media (orientation: portrait) and (max-width: 370px) { #ekipa canvas { display: none; } #ekipa b { font-size: 15px; letter-spacing: -.02em; } }
-@media (orientation: landscape) and (max-width: 700px) { #akcije #aSljedeci { display: none; } #akcije:not(.pregled) { flex-wrap: wrap; } #akcije:not(.pregled) button { flex: 1 1 17%; min-height: 46px; gap: 0; } #akcije svg { width: 20px; height: 20px; } }
+@media (orientation: portrait) and (max-width: 370px) { #akcije button { letter-spacing: -.03em; font-size: 13px; padding-inline: 0; } #ekipa canvas { display: none; } #ekipa b { font-size: 15px; letter-spacing: -.02em; } }
+@media (orientation: landscape) and (max-width: 700px) { #akcije #aSljedeci { display: none; } #akcije:not(.pregled) { flex-wrap: wrap; } #akcije:not(.pregled) button { flex: 1 1 15%; min-height: 46px; gap: 0; } #akcije svg { width: 20px; height: 20px; } }
+
+/* pet osoba u ekipi: kartice su uže */
+@media (orientation: portrait) { #ekipa { grid-template-columns: repeat(var(--n, 4), 1fr); } #ekipa.pet canvas, #ekipa.pet small svg { display: none; } #ekipa.pet small { font-size: 13px; gap: 2px; letter-spacing: -.03em; } #ekipa.pet button { padding-inline: 4px 3px; } }
+@media (orientation: portrait) and (max-width: 370px) { #ekipa.pet small { font-size: 12px; letter-spacing: -.05em; } #ekipa.pet b { white-space: nowrap; letter-spacing: -.05em; } }
+
+/* kamp između misija */
+#kamp { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; background: linear-gradient(#1b1c18, #0d0e0c); padding: calc(18px + var(--t)) calc(16px + var(--r)) calc(18px + var(--b)) calc(16px + var(--l)); }
+#kamp * { touch-action: pan-y; }
+#kamp main { max-width: 1000px; margin: auto; display: grid; gap: 16px; }
+#kamp h1 { margin: 0; font-size: clamp(32px, 6vw, 46px); line-height: 1; color: var(--svj); }
+#kamp h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.15; }
+#kamp p { margin: 0; line-height: 1.4; max-width: 62ch; text-wrap: pretty; }
+#kamp .soft { color: var(--soft); }
+#kamp ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+#kamp ul b { color: var(--svj); font-size: 19px; font-weight: 600; }
+#kamp .ljudi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 10px; }
+#kamp section { background: #24251f; border-left: 5px solid var(--c); border-radius: 4px; padding: 12px; display: grid; gap: 10px; }
+#kamp .glava { display: flex; align-items: center; gap: 10px; }
+#kamp .ostaje { opacity: .7; }
+#kamp [aria-pressed=true] { border-color: var(--svj); color: var(--svj); }
+#kamp .glava button { padding-inline: 10px; }
+#kamp .glava canvas { width: 48px; height: 48px; flex: none; }
+#kamp .glava div { flex: 1; font-size: 15px; color: var(--soft); }
+#kamp .glava b { display: block; font-size: 19px; line-height: 1.2; color: var(--on); font-weight: 600; }
+#kamp .zd { display: block; height: 6px; margin-top: 5px; background: #3a3b33; }
+#kamp .zd i { display: block; height: 100%; background: var(--zel); }
+#kamp .ranjen .zd i { background: #e0704a; }
+@media (max-width: 370px) { #kamp .glava { flex-wrap: wrap; } #kamp .glava div { flex: 1 1 60%; } #kamp .glava button { flex: 1; } }
+#kamp .stavke { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+#kamp .stavka { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; font-size: 15px; line-height: 1.15; color: var(--soft); }
+#kamp .stavka b { display: block; color: var(--on); font-size: 18px; font-weight: 600; }
+#kamp .stavka button { min-width: 44px; min-height: 44px; padding: 0; font-size: 22px; }
+#kamp .dalje { display: flex; flex-wrap: wrap; gap: 8px; }
+#kamp .dalje button { flex: 1 1 160px; min-height: 54px; }
+#kamp .go { background: var(--svj); border-color: var(--svj); color: #241505; font-weight: 600; font-size: 18px; flex-grow: 3 !important; }

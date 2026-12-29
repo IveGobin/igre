@@ -5,7 +5,8 @@
 <link rel="stylesheet" href="stil.css">
 </head><body>
 <canvas id="cv" aria-label="Karta stanice"></canvas>
-<div id="vrh"><div id="stanje" aria-live="polite"></div><button id="izbornik" class="kv" aria-label="Izbornik"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+<div id="rub"></div>
+<div id="vrh"><div id="stanje" aria-live="polite"></div><button id="aZvuk" class="kv" aria-label="Zvuk" title="Zvuk (M)"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="val" d="M16.5 9q2 3 0 6M19 6.5q4 5.5 0 11"/><path class="kriz" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><button id="izbornik" class="kv" aria-label="Izbornik"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
 <div id="ekipa" role="group" aria-label="Ekipa"></div>
 <div id="dno">
   <div id="info" aria-live="polite"></div>
@@ -17,6 +18,9 @@
     <button id="aPuni"><svg viewBox="0 0 24 24"><path d="M7 9h10v12H7zM7 13h10M7 17h10M12 2v5M9.5 4.5L12 7l2.5-2.5"/></svg><span>Napuni</span><kbd>5</kbd></button>
     <button id="aStraza"><svg viewBox="0 0 24 24"><path d="M2 12Q12 2 22 12Q12 22 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Straža</span><kbd>6</kbd></button>
     <button id="aZavoj"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4zM9 7V4h6v3M12 10.5v6M9 13.5h6"/></svg><span>Zavoj</span><kbd>7</kbd></button>
+    <button id="aBaci"><svg viewBox="0 0 24 24"><circle cx="16.5" cy="16" r="5"/><path d="M15 11V8h4M19 8l2 2M3 17C4 8 8 5 12 5"/></svg><span>Baci</span><kbd>8</kbd></button>
+    <button id="aGranata" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="6.5"/><path d="M10 8V4h5M15 4l4 4v4"/></svg><span>Granata</span><kbd>8</kbd></button>
+    <button id="aBaklja" hidden><svg viewBox="0 0 24 24"><path d="M4 20L14 10M16 8l5-5M17 12h4M12 7V3"/></svg><span>Baklja</span><kbd>9</kbd></button>
     <button id="aSvjetlo"><svg viewBox="0 0 24 24"><path d="M3 9h9l4-3v12l-4-3H3zM19 8l3-2M19 12h3M19 16l3 2"/></svg><span>Svjetlo</span><kbd>T</kbd></button>
     <button id="aVrata"><svg viewBox="0 0 24 24"><path d="M6 21V3h12v18M3 21h18M14.5 12v1"/></svg><span>Vrata</span><kbd>E</kbd></button>
     <button id="aSljedeci"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6M16 8h6M19 5l3 3-3 3"/></svg><span>Sljedeći</span><kbd>Tab</kbd></button>
@@ -25,7 +29,8 @@
     <button id="aPotvrdi" hidden><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg><span>Potvrdi</span></button>
   </div>
 </div>
+<div id="kamp" hidden></div>
 <div id="natpis" aria-hidden="true"></div>
 <dialog id="dlg"><h1 id="naslov"></h1><div id="tijelo"></div><div id="gumbi"></div></dialog>
-<script src="podaci.js"></script><script src="stanice.js"></script><script src="pravila.js"></script><script src="svjetlo.js"></script><script src="neprijatelji.js"></script><script src="likovi.js"></script><script src="crtanje.js"></script><script src="ui.js"></script>
+<script src="podaci.js"></script><script src="stanice.js"></script><script src="pravila.js"></script><script src="svjetlo.js"></script><script src="neprijatelji.js"></script><script src="kampanja.js"></script><script src="zvuk.js"></script><script src="likovi.js"></script><script src="crtanje.js"></script><script src="ui.js"></script>
 </body></html>

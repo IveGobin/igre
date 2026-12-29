@@ -27,11 +27,17 @@ const ODJECA = {
   ive: { a: '#7d4527', b: '#a8623a', h: '#3d3a33', koza: '#b9825a', kosa: '#20201c' },
   moira: { a: '#a89f86', b: '#d5ccb0', h: '#5a574c', koza: '#e6b691', kosa: '#8c3f24' },
   ante:  { a: '#465566', b: '#66788c', h: '#36393d', koza: '#c48f68', kosa: '#6b6257' },
+  vid:   { a: '#6e6038', b: '#9a8850', h: '#3a3a40', koza: '#d6a882', kosa: '#a9a294' },
+  petra: { a: '#6d4460', b: '#96648a', h: '#35323a', koza: '#e0b08a', kosa: '#d8b56a' },
+  luka:  { a: '#8a6a1c', b: '#c9a02e', h: '#33342d', koza: '#c99a72', kosa: '#4a2d1c' },
+  nina:  { a: '#3f6d6a', b: '#5f9691', h: '#3a3d38', koza: '#c68e66', kosa: '#1d1a18' },
+  josip: { a: '#6b4c34', b: '#93704e', h: '#3b3a34', koza: '#dcae88', kosa: '#8a8172' },
+  marta: { a: '#57477a', b: '#7c69a6', h: '#36343c', koza: '#e3b592', kosa: '#5a3320' },
 };
 
 function glava(c, id, svijetli = true) {
   const O = ODJECA[id];
-  if (id === 'moira') mnogokut(c, [[-5, -4], [-10, -3], [-12, 3], [-10, 9], [-7, 5], [-4, 5]], O.kosa);          // rep
+  if (id === 'moira' || id === 'marta') mnogokut(c, [[-5, -4], [-10, -3], [-12, 3], [-10, 9], [-7, 5], [-4, 5]], O.kosa);          // rep
   elipsa(c, .6, .4, 6.3, 6.8, O.koza);
   detalj(c, '#00000022', () => { c.beginPath(); c.ellipse(-1.5, 2.5, 4.5, 4.3, 0, 0, TAU); c.fill(); });
   detalj(c, '#1b1512', () => { c.fillRect(2.1, -.6, 1.5, 2); c.fillRect(5.2, -.6, 1.2, 2); });
@@ -46,6 +52,19 @@ function glava(c, id, svijetli = true) {
     ud(c, [[2, 4], [6, 4]], 2, O.kosa);
     c.beginPath(); c.arc(0, -1.5, 8, Math.PI * .95, TAU + .05); c.closePath(); c.fillStyle = BLJESAK || '#c9973c'; c.fill(); rub(c, 1.5);
     zaobljen(c, -8.5, -2.8, 18, 2.6, 1.2, '#a87a2c', 1.2);
+  } else if (id === 'vid') {                                                                               // proćelav, sijeda kosa sa strane i naočale
+    mnogokut(c, [[-6.5, -3], [-3, -2], [-2.5, 3], [-6, 5]], O.kosa, 1.2);
+    for (const x of [2.8, 6]) { c.beginPath(); c.arc(x, .3, 1.9, 0, TAU); c.fillStyle = BLJESAK || '#d9ecec'; c.fill(); rub(c, 1.1); }
+  } else if (id === 'petra' || id === 'nina') {                                                            // kratka kosa ili punđa
+    if (id === 'nina') elipsa(c, -6, -6, 3.6, 3.4, O.kosa, 1.4);
+    c.beginPath(); c.arc(-.4, -1, 7.4, Math.PI * .72, TAU - .1); c.quadraticCurveTo(3, -3.6, -1.5, -2.6); c.quadraticCurveTo(-3, 0, -3, 5.5); c.closePath();
+    c.fillStyle = BLJESAK || O.kosa; c.fill(); rub(c, 1.4);
+  } else if (id === 'luka') {                                                                              // vatrogasna kaciga
+    c.beginPath(); c.arc(0, -1.5, 8.2, Math.PI * .95, TAU + .05); c.closePath(); c.fillStyle = BLJESAK || '#b5402c'; c.fill(); rub(c, 1.5);
+    mnogokut(c, [[-12, 1], [-8, -3], [9.5, -3], [10, -.6], [-7, -.4]], '#8f3020', 1.2);
+  } else if (id === 'josip') {                                                                             // kapa i sijeda brada
+    mnogokut(c, [[-4, 2], [1, 3.4], [6.5, 3], [5.5, 8.5], [1, 10], [-3, 7.5]], O.kosa, 1.3);
+    c.beginPath(); c.arc(0, -1.5, 7.4, Math.PI, TAU); c.closePath(); c.fillStyle = BLJESAK || '#39423a'; c.fill(); rub(c, 1.5); zaobljen(c, 1, -3, 10, 2.4, 1, '#2d342e', 1.1);
   } else {                                                                                                 // kosa i bijela traka
     c.beginPath(); c.arc(-.4, -1, 7.2, Math.PI * .8, TAU - .05); c.quadraticCurveTo(4, -4.5, -.5, -3.2); c.quadraticCurveTo(-3, -2, -3.2, 2); c.closePath();
     c.fillStyle = BLJESAK || O.kosa; c.fill(); rub(c, 1.4);
@@ -80,7 +99,7 @@ function nacrtajCovjeka(c, id, oruzje, P) {
   c.save(); c.translate(1, -20.5 - dise * .3); glava(c, id, P.svijetli); c.restore();
   c.save(); c.translate(4, -9 - dise * .3); c.rotate(P.kut);
   ud(c, [[-7, -2], [-3, 4], [1, 2]], 4, O.a);
-  c.save(); if (oruzje === 'pistolj') c.translate(7, -1); oruzjeLik(c, oruzje); c.restore();
+  if (oruzje) { c.save(); if (oruzje === 'pistolj') c.translate(7, -1); oruzjeLik(c, oruzje); c.restore(); }
   ud(c, [[-2, -3], [3, 3.5], [8, 1.5]], 3.8, O.b); elipsa(c, 8, 1.3, 2.2, 2, O.koza, 1);
   c.restore(); c.restore();
 }
@@ -153,11 +172,96 @@ function nacrtajGrmalja(c, P) {
   ruka(2, -50 + d, sred, l + P.kut * 3);
 }
 
-/* visina: za oznake iznad glave i pogađanje prstom; sirina: polovica dodirnog područja i sjene */
+/* Štakor: malen, dugačak rep, kreće se u trzajima */
+function nacrtajStakora(c, P) {
+  const h = P.hod > 0, f = P.hod * TAU, y = h ? -Math.abs(Math.sin(f)) * 3 : Math.sin(P.t * 5) * .3, r = h ? Math.sin(f) * 4 : 0;
+  c.lineCap = 'round'; for (const [w, b] of [[4, OBRIS], [2, BLJESAK || '#b0776a']]) { c.strokeStyle = b; c.lineWidth = w; c.beginPath(); c.moveTo(-9, -5 + y); c.quadraticCurveTo(-18, -1, -21, -9 + Math.sin(P.t * 3) * 3); c.stroke(); }
+  for (const [x, k] of [[-6, 1], [5, -1]]) ud(c, [[x, -4 + y], [x + r * k, -1]], 2, '#8a5f54');
+  elipsa(c, -2, -7 + y, 10, 6, '#5f554c', 1.6); detalj(c, '#7d7165', () => { c.beginPath(); c.ellipse(-3, -9.5 + y, 7, 2.6, 0, 0, TAU); c.fill(); });
+  mnogokut(c, [[5, -11 + y], [10, -10 + y], [16, -5 + y], [10, -3 + y], [5, -4 + y]], '#6b6056', 1.4); elipsa(c, 6, -12 + y, 2.6, 2.8, '#b0776a', 1.1);
+  detalj(c, '#ff5a3c', () => { c.beginPath(); c.arc(10.5, -7.6 + y, 1.2, 0, TAU); c.fill(); });
+  for (const x of [-2, 9]) ud(c, [[x, -3 + y], [x - r * .8, -.5]], 2, '#a3766a');
+}
+/* Šišmiš: lebdi u visini glave */
+function nacrtajSismisa(c, P) {
+  const m = Math.sin(P.t * 16), y = -38 + Math.sin(P.t * 3) * 3, k = m * 9;
+  for (const s of [-1, 1]) {
+    mnogokut(c, [[s * 2, y - 2], [s * 11, y - 8 - k], [s * 23, y - 2 - k * 1.2], [s * 19, y + 3 - k * .6], [s * 13, y + 1 - k * .3], [s * 9, y + 6], [s * 2, y + 4]], s < 0 ? '#3a2f3a' : '#4d3f4c', 1.5);
+    if (!BLJESAK) crta1(c, [[s * 3, y], [s * 11, y - 7 - k], [s * 13, y + 1 - k * .3]], '#2a222a', 1);
+  }
+  elipsa(c, 0, y + 1, 4.6, 6.4, '#5d4b57', 1.5); elipsa(c, 2, y - 6, 4.2, 3.8, '#6d5966', 1.4);
+  mnogokut(c, [[-1, y - 8], [-1.5, y - 14], [2, y - 9.5]], '#6d5966', 1.1); mnogokut(c, [[3, y - 9.5], [6, y - 14], [6, y - 7.5]], '#6d5966', 1.1);
+  detalj(c, '#ffcf5a', () => { c.beginPath(); c.arc(2, y - 6.5, 1.1, 0, TAU); c.arc(5, y - 6.3, 1, 0, TAU); c.fill(); });
+}
+const crta1 = (c, p, b, w) => { trag(c, p); c.strokeStyle = b; c.lineWidth = w; c.stroke(); };
+/* Pijavica: visi sa stropa, tijelo joj se njiše */
+function nacrtajPijavicu(c, P) {
+  const n = Math.sin(P.t * 1.3) * 3, d = Math.sin(P.t * 2.5);
+  mnogokut(c, [[-4, -74], [4, -74], [7 + n * .5, -52], [9 + n, -34], [5 + n, -23 + d], [-5 + n, -23 + d], [-9 + n, -34], [-7 + n * .5, -52]], '#6a3340', 1.8);
+  detalj(c, '#8f4a57', () => { trag(c, [[-3, -72], [0, -72], [-1 + n, -36], [-6 + n, -35], [-5 + n * .5, -52]]); c.fill(); });
+  if (!BLJESAK) for (let i = 0; i < 5; i++) crta1(c, [[-6 + n * i / 5, -64 + i * 7], [n * i / 5, -62 + i * 7], [6 + n * i / 5, -64 + i * 7]], '#4a2029', 1.2);
+  elipsa(c, n, -23 + d, 6.4, 4, '#2a0f14', 1.6); detalj(c, '#ece5cb', () => { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, x = n + Math.cos(a) * 4.6, y = -23 + d + Math.sin(a) * 2.6; c.fillRect(x - .8, y - 1, 1.7, 2.4); } });
+  for (const s of [-1, 0, 1]) ud(c, [[n + s * 4, -21 + d], [n + s * 7 + Math.sin(P.t * 3 + s) * 3, -13], [n + s * 5 + Math.sin(P.t * 2 + s * 2) * 4, -6]], 1.8, '#a35a68');
+}
+/* Pljuvač: pognut, s vrećom kiseline na grlu */
+function nacrtajPljuvaca(c, P) {
+  const h = P.hod > 0, f = P.hod * TAU, d = Math.sin(P.t * 2.1) * .8, v = 1 + Math.sin(P.t * 2.1) * .07;
+  for (const s of [1, 0]) { const a = h ? Math.sin(f + s * Math.PI) * 7 : 0, g = h ? Math.max(0, Math.cos(f + s * Math.PI)) * 4 : 0, x = (s ? -6 : 3) + a; ud(c, [[s ? -5 : 1, -19], [x + 4, -11 - g], [x, -3 - g], [x + 5, -2 - g]], 4, s ? '#4a5230' : '#66703f'); }
+  mnogokut(c, [[-10, -18 + d], [-14, -30 + d], [-8, -39 + d], [3, -38 + d], [7, -27 + d], [3, -17 + d]], '#66703f', 1.8);
+  detalj(c, '#87924f', () => { trag(c, [[-12, -29 + d], [-7, -37 + d], [1, -36 + d], [-4, -28 + d]]); c.fill(); });
+  for (const [x, y, r] of [[-9, -31, 2.4], [-5, -24, 1.8], [-3, -34, 1.7]]) elipsa(c, x, y + d, r, r, '#c3d94a', 1);
+  ud(c, [[2, -30 + d], [8, -23 + d], [12, -26 + d]], 3, '#7a8548');
+  elipsa(c, 10, -31 + d, 6.5 * v, 6 * v, '#c3d94a', 1.6); detalj(c, '#eef7a0', () => { c.beginPath(); c.ellipse(8.5, -33 + d, 2.2, 1.6, 0, 0, TAU); c.fill(); });
+  mnogokut(c, [[3, -40 + d], [9, -45 + d], [18, -42 + d], [22, -37 + d], [15, -34 + d], [6, -34 + d]], '#7a8548', 1.7); mnogokut(c, [[15, -38 + d], [22, -38 + d], [18, -34 + d]], '#2f3a12', 1);
+  detalj(c, '#ffdf5a', () => { c.beginPath(); c.arc(13.5, -40.5 + d, 1.4, 0, TAU); c.fill(); });
+}
+/* Vrištač: mršav, blijed, s predugom čeljusti */
+function nacrtajVristaca(c, P) {
+  const h = P.hod > 0, f = P.hod * TAU, d = Math.sin(P.t * 3.2) * .7, z = 3 + Math.max(0, Math.sin(P.t * 1.1)) * 3;
+  for (const s of [1, 0]) { const a = h ? Math.sin(f + s * Math.PI) * 7 : 0, g = h ? Math.max(0, Math.cos(f + s * Math.PI)) * 4 : 0, x = (s ? -3 : 3) + a; ud(c, [[s ? -2 : 1, -23], [x + 1, -12 - g], [x, -3 - g], [x + 4, -2 - g]], 3, s ? '#8d8878' : '#b5af9a'); }
+  ud(c, [[-3, -39 + d], [-9, -31 + d], [-6, -24 + d]], 2.6, '#8d8878');
+  mnogokut(c, [[-5, -21 + d], [-6, -33 + d], [-5, -42 + d], [4, -42 + d], [5, -32 + d], [4, -21 + d]], '#a8a28c', 1.6);
+  if (!BLJESAK) for (const y of [-37, -33, -29]) crta1(c, [[-3, y + d], [3, y + 1 + d]], '#726d5e', 1.2);
+  mnogokut(c, [[-6, -24 + d], [5, -24 + d], [7, -15 + d], [2, -18 + d], [-2, -14 + d], [-7, -17 + d]], '#4d4a55', 1.4);
+  ud(c, [[4, -39 + d], [10, -33 + d], [9, -26 + d]], 2.6, '#b5af9a');
+  mnogokut(c, [[-3, -44 + d], [-4, -54 + d], [3, -59 + d], [10, -56 + d], [11, -49 + d], [8, -46 + d], [2, -44 + d]], '#c9c3ad', 1.6);
+  mnogokut(c, [[2, -47 + d], [10, -49 + d], [10, -43 + z + d], [6, -40 + z + d], [2, -42 + z + d]], '#4a1712', 1.4);
+  detalj(c, '#1b1512', () => { c.beginPath(); c.ellipse(4, -52 + d, 1.8, 2.3, 0, 0, TAU); c.ellipse(9, -52 + d, 1.4, 2, 0, 0, TAU); c.fill(); });
+}
+/* Nadutak: napuhan plinom, svijetli iznutra */
+function nacrtajNadutka(c, P) {
+  const h = P.hod > 0, f = P.hod * TAU, d = Math.sin(P.t * 1.6), v = 1 + d * .04, l = h ? Math.sin(f) * 4 : 0;
+  for (const s of [1, 0]) { const x = (s ? -8 : 6) + (s ? -l : l); ud(c, [[s ? -6 : 4, -14], [x, -4]], 6.5, s ? '#54463c' : '#6d5b4d'); elipsa(c, x + 2, -3, 6, 3.4, '#54463c', 1.4); }
+  ud(c, [[-12, -34], [-19, -26], [-17, -18]], 4, '#6d5b4d');
+  elipsa(c, 0, -28, 18 * v, 17 * v, '#8a7560', 2); detalj(c, '#a89078', () => { c.beginPath(); c.ellipse(-4, -34, 10 * v, 7 * v, -.3, 0, TAU); c.fill(); });
+  for (const [x, y, r] of [[8, -30, 5], [-6, -20, 4], [3, -18, 3], [-10, -31, 3.2]]) { elipsa(c, x, y, r * v, r * v, '#d98a3c', 1.3); detalj(c, '#ffd27a', () => { c.beginPath(); c.arc(x - r * .2, y - r * .25, r * .5, 0, TAU); c.fill(); }); }
+  ud(c, [[12, -34], [20, -28], [22, -20]], 4, '#8a7560');
+  elipsa(c, 8, -46, 6.5, 6, '#8a7560', 1.6); mnogokut(c, [[8, -44], [15, -45], [13, -40]], '#4a1712', 1); detalj(c, '#ffcf5a', () => { c.beginPath(); c.arc(10.5, -47.5, 1.3, 0, TAU); c.fill(); });
+}
+/* Matica: golema, nepomična, puna legla */
+function nacrtajMaticu(c, P) {
+  const d = Math.sin(P.t * 1.2), v = 1 + d * .03, z = Math.sin(P.t * 2.4) * 2;
+  for (const [x, y, k] of [[-26, -4, -1], [-20, 3, -1], [22, 1, 1], [27, -6, 1]]) ud(c, [[x * .5, -14], [x * .9, -20 + z * k], [x, y]], 5, '#4a3038');
+  elipsa(c, -6, -22, 26 * v, 20 * v, '#7a4650', 2.2); detalj(c, '#96606a', () => { c.beginPath(); c.ellipse(-12, -30, 15 * v, 8 * v, -.25, 0, TAU); c.fill(); });
+  for (const [x, y, r, q] of [[-19, -16, 5, 0], [-8, -12, 6, 1], [-14, -29, 4.5, 2], [2, -20, 4.5, 3], [-25, -25, 4, 4]]) { const u = r * (1 + Math.sin(P.t * 2 + q * 1.7) * .1); elipsa(c, x, y, u, u, '#d8b9a0', 1.4); detalj(c, '#5a2a30', () => { c.beginPath(); c.ellipse(x + 1, y + 1, r * .45, r * .3, .5, 0, TAU); c.fill(); }); }
+  mnogokut(c, [[4, -26], [8, -44 + d], [18, -52 + d], [29, -46 + d], [33, -36 + d], [24, -26 + d], [12, -20]], '#8f5560', 2);
+  mnogokut(c, [[18, -38 + d], [34, -40 + d], [31, -27 + z + d], [21, -26 + z + d]], '#36090e', 1.6);
+  detalj(c, '#ece5cb', () => { for (let i = 0; i < 5; i++) { trag(c, [[19 + i * 3, -38 + d], [21.5 + i * 3, -38.4 + d], [20.5 + i * 3, -33 + d]]); c.fill(); trag(c, [[21 + i * 2.2, -26 + z + d], [23 + i * 2.2, -26 + z + d], [22 + i * 2.2, -30.5 + z + d]]); c.fill(); } });
+  detalj(c, '#ff5a3c', () => { c.beginPath(); for (const [x, y] of [[17, -45], [22, -47], [27, -44.5]]) { c.moveTo(x, y + d); c.arc(x, y + d, 1.7, 0, TAU); } c.fill(); });
+}
+
+/* pad: kako leži mrtav, inače se prevrne; visina: za oznake iznad glave i pogađanje prstom; sirina: polovica dodirnog područja i sjene */
 const IZGLED = {
   puzavac: { visina: 30, sirina: 20, crtaj: nacrtajPuzavca, krv: '#4d5a2caa' },
   vrebac:  { visina: 60, sirina: 15, crtaj: nacrtajVrebaca, krv: '#2b3036bb' },
   grmalj:  { visina: 66, sirina: 24, crtaj: nacrtajGrmalja, krv: '#5a3320bb' },
+  stakor:  { visina: 20, sirina: 13, crtaj: nacrtajStakora, krv: '#6d1f16bb' },
+  sismis:  { visina: 56, sirina: 15, crtaj: nacrtajSismisa, krv: '#4a1a24bb', pad: (c, u) => c.translate(0, 36 * u) },
+  pijavica: { visina: 76, sirina: 11, crtaj: nacrtajPijavicu, krv: '#7a1f2abb', pad: (c, u) => { c.translate(50 * u, 4 * u); c.rotate(-1.45 * u); } },
+  pljuvac: { visina: 48, sirina: 16, crtaj: nacrtajPljuvaca, krv: '#8a9c2abb' },
+  vristac: { visina: 60, sirina: 13, crtaj: nacrtajVristaca, krv: '#5a5348bb' },
+  nadutak: { visina: 56, sirina: 21, crtaj: nacrtajNadutka, krv: '#a35f22bb', pad: (c, u) => c.scale(1 + .15 * u, 1 - .7 * u) },
+  matica:  { visina: 58, sirina: 32, crtaj: nacrtajMaticu, krv: '#5a1f2abb', pad: (c, u) => c.scale(1 + .1 * u, 1 - .5 * u) },
 };
 const COVJEK = { visina: 50, sirina: 12, krv: '#6d1f16bb' };
 const izgled = o => o.vrsta ? IZGLED[o.vrsta] : COVJEK;
