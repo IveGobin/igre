@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Skiper Mirko: Puni gas</title>
+<meta name="claude:search" content="Arkada na reflekse na hrvatskom za mobitel i računalo. Skiper Mirko juri brodom kroz oluju, izbjegava hridi, mine, kontejnere i koćarice, diže se na valove i pazi da se teret ne prospe. 20 ruta u pet krajeva, konvoji, ruta dana, beskrajni način i radionica. Boat dodging arcade, storm lane runner.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600&family=Titan+One&display=swap">
+<link rel="stylesheet" href="stil.css">
+<style>
+.gb{position:absolute;border-radius:50%;padding:0;display:grid;place-items:center;align-content:center;font:600 15px/1.1 Signika,sans-serif;color:var(--on);background:#0b1f3099;border:4px solid var(--on);opacity:.92}.gb svg{width:34px}.gb.on{background:var(--on);color:var(--ink)}
+#bg{right:calc(16px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:96px;height:96px;border-color:var(--acc)}#bk{left:calc(16px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));width:96px;height:96px;border-color:#7fe0f0}#bs{right:calc(24px + env(safe-area-inset-right));bottom:calc(128px + env(safe-area-inset-bottom));width:74px;height:74px;border-color:var(--zut)}
+#bk.sad{background:#7fe0f0;color:var(--ink);transform:scale(1.14)}#bk.cd{opacity:.45}#bg.vruc{background:#c2321f}#bg.pre{opacity:.45}
+</style></head><body>
+<main id="menu"><div id="hero"><canvas id="hc" aria-hidden="true"></canvas><div class="r"><a class="bk" href="../index.html" aria-label="Sve igre"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></a><button class="bk" id="snd"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="s1" d="M17 9q2 3 0 6M20 6q4 6 0 12"/><path class="s0" d="M17 9l5 6M22 9l-5 6"/></svg></button></div><h1>Skiper<br>Mirko<span>Puni gas</span></h1></div>
+<div id="alat"><button class="go" id="start"></button><div id="uk"></div><button class="mod" id="dan"><b>Ruta dana</b><span></span></button><button class="mod" id="kaos"><b>Mirkov kaos</b><span></span></button><button id="rado">Radionica</button><button id="upute">Kako se igra</button></div><div id="kraj"></div></main>
+<main id="play" hidden><canvas id="cv" tabindex="0" aria-label="More. Strelice lijevo i desno voze, strelica gore daje gas, razmak je kontra-val."></canvas>
+<div id="hud"><canvas id="mk" width="204" height="204" aria-hidden="true"></canvas><div id="mj"><div class="tr" id="thp"><u></u><span>Trup</span></div><div class="tr m" id="tmo"><u></u><span>Motor</span></div><div id="ter"></div></div><div id="kaze" role="status" hidden></div></div>
+<button class="bk" id="back" aria-label="Pauza"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+<button class="gb" id="bk" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M2 18q5 0 7-6 2-7 8-7 4 0 5 4-4-1-5 2 0 5 5 7z"/></svg>Na val</button><button class="gb" id="bs" tabindex="-1" hidden></button><button class="gb" id="bg" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M6 12l6-7 6 7M6 19l6-7 6 7"/></svg>Gas</button></main>
+<dialog id="dlg" tabindex="-1"><form method="dialog" id="df"></form></dialog>
+<script src="mirko.js"></script><script src="gas_igra.js"></script><script src="gas_ui.js"></script></body></html>
