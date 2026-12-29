@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Prebačaj</title>
+<meta name="claude:search" content="Topnička igra s tenkovima na poteze za računalo, na hrvatskom, nadahnuta klasikom Worms. Dvije ekipe tenkova voze se po rušivom terenu, ciljaju kutom i snagom, paze na vjetar i biraju među devet oružja, od granate do zračnog napada. Dva igrača na istom računalu, partija protiv računala i kampanja od 20 bitaka. Artillery game, scorched earth.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1c1a24;--mas:#4a5a34;--mas2:#33402a;--pap:#f7ecd0;--pap2:#e6d5ab;--zut:#f2c230;--crv:#e5412d;--pla:#2f7de0;--st:"Saira Stencil One",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{height:100%}
+body{margin:0;background:#33402a;color:var(--ink);font:500 17px/1.35 Saira,"Trebuchet MS",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p{margin:0}h1,h2{font:400 40px/1 var(--st)}button,a,input{font:inherit;color:inherit}button,a{cursor:pointer;text-decoration:none;border:0}:focus-visible{outline:3px solid var(--zut);outline-offset:2px}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff}
+#gore{position:absolute;inset:12px 16px auto;display:grid;grid-template-columns:minmax(0,300px) auto minmax(0,300px);justify-content:space-between;gap:16px;align-items:start}
+.ek{background:var(--ink);border-radius:12px;padding:8px 12px 10px;border-bottom:5px solid var(--b);opacity:.72;transition:opacity .2s}.ek.na{opacity:1}.ek b{font:400 21px/1.1 var(--st);display:flex;justify-content:space-between;gap:10px}.ek b span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ek i{display:flex;gap:4px;margin-top:7px}.ek u{flex:var(--v);height:11px;border-radius:4px;background:#4a4756;overflow:hidden}.ek u::before{content:"";display:block;height:100%;width:var(--w);background:var(--b);transition:width .4s}
+#sred{background:var(--ink);border-radius:12px;padding:6px 16px 9px;display:grid;grid-template-columns:auto auto;gap:0 18px;align-items:center;text-align:center;font-variant-numeric:tabular-nums}#sat{font:400 42px/1 var(--st);min-width:58px}#sat.hitno{color:#ff7a5c}#krug{font-size:14px;grid-column:1}#vj{width:150px;height:30px;grid-column:2;grid-row:1}#vjt{font-size:14px;grid-column:2}
+#dolje{position:absolute;inset:auto 16px 14px;display:grid;grid-template-columns:230px minmax(0,1fr) 230px;gap:16px;align-items:end}
+#mj{background:var(--ink);border-radius:12px;padding:10px 12px;display:grid;gap:7px;font-variant-numeric:tabular-nums}.mj{display:grid;grid-template-columns:58px 1fr 40px;gap:8px;align-items:center;font-size:15px;line-height:1.1}.mj b{text-align:right;font-weight:700}.mj s{position:relative;height:12px;border-radius:4px;background:#4a4756;overflow:hidden}.mj s u{display:block;height:100%;width:0;background:var(--zut)}#tsn u{background:linear-gradient(90deg,#ffd93b,#ff8427 60%,#e5412d) 0/var(--sir,120px) 100%}#tsn em{position:absolute;top:0;bottom:0;width:3px;background:#fff;left:-9px}
+#or{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;pointer-events:auto}#or button{position:relative;width:62px;height:62px;border-radius:11px;color:var(--ink);background:var(--pap);padding:9px 12px 13px;box-shadow:0 4px 0 var(--ink);outline-offset:0}#or button:hover:not(:disabled){background:#fff}#or .sel{background:var(--zut)!important;transform:translateY(-6px);box-shadow:0 10px 0 var(--ink)}#or button:disabled{opacity:.42;cursor:default}#or svg{width:100%;height:100%;display:block}#or small{position:absolute;left:6px;top:2px;font-size:13px;line-height:1.2;font-weight:700}#or em{position:absolute;right:6px;bottom:1px;font:700 14px/1.3 Saira,sans-serif}
+#opis{text-align:center;margin-bottom:12px}#opis span{display:inline-block;background:var(--ink);border-radius:9px;padding:5px 14px}#opis b{color:var(--zut);font-weight:700}
+#karta{justify-self:end;width:230px;height:105px;border-radius:12px;background:var(--ink);display:block}
+#poruka{position:absolute;left:0;right:0;top:20%;text-align:center;opacity:0;transform:translateY(-10px);transition:.25s}#poruka.on{opacity:1;transform:none}#poruka span{display:inline-block;font:400 34px/1.1 var(--st);padding:12px 26px;border-radius:14px;background:var(--b,var(--ink));color:#fff;border:4px solid var(--ink);max-width:90%}
+#pz{position:absolute;pointer-events:auto;right:16px;top:96px;height:44px;padding:0 16px;border-radius:11px;background:var(--ink);color:#fff}
+#ov{position:fixed;inset:0;overflow:auto;display:flex;align-items:center;gap:clamp(24px,5vw,90px);padding:28px clamp(18px,6vw,110px)}#ov.sam{justify-content:center;background:#1c1a248c}
+#nas{flex:1;align-self:flex-start;padding-top:3vh}#nas h1{font-size:clamp(56px,10.4vw,176px);line-height:.9;color:#fff;-webkit-text-stroke:.09em var(--ink);paint-order:stroke fill;filter:drop-shadow(0 .05em 0 var(--ink))}#nas p{display:inline-block;margin-top:20px;background:var(--ink);color:#fff;border-radius:10px;padding:8px 16px;font-size:20px}
+#pl{flex:none;width:min(100%,430px);background:var(--pap);border:4px solid var(--ink);border-radius:20px;padding:22px;display:grid;gap:12px;margin:auto 0}#pl.sir{width:min(100%,860px)}#pl.upu{width:min(100%,1120px);padding:18px 24px;gap:10px}.upu .oru{grid-template-columns:repeat(3,minmax(0,1fr))}
+#pl button,#pl a{min-height:48px;border-radius:11px;background:var(--pap2);padding:6px 14px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:600;line-height:1.15}#pl button:hover:not(:disabled),#pl a:hover{background:#d9c48f}
+#pl .go{background:var(--mas);color:#fff;font:400 25px/1 var(--st);min-height:64px}#pl .go:hover{background:var(--mas2)}#pl .r{display:flex;gap:8px}#pl .r>*{flex:1}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:700;margin-bottom:6px}fieldset>div{display:flex;flex-wrap:wrap;gap:6px}fieldset button{flex:1 1 auto;min-height:44px!important}#pl .sel{background:var(--ink)!important;color:#fff}
+.ime{display:grid;gap:4px;font-weight:700}.ime input{width:100%;height:46px;border-radius:11px;border:3px solid var(--b);background:#fff;padding:0 12px;font-weight:600;user-select:text}
+#pl .ter button{flex:1 1 118px;display:grid;padding:0 0 6px;overflow:hidden;gap:5px;border:3px solid transparent}.ter canvas{width:100%;height:56px;display:block}#pl .ter .sel{border-color:var(--ink)}
+.bit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#pl .bit button{display:grid;gap:3px;min-height:74px;padding:8px;border-left:8px solid var(--b);align-content:center}.bit button:disabled{opacity:.45;cursor:default}.zv{display:flex;gap:3px;justify-content:center}.zv i{width:15px;height:15px;background:#1c1a2433;clip-path:polygon(50% 0,64% 34%,100% 37%,72% 60%,81% 97%,50% 77%,19% 97%,28% 60%,0 37%,36% 34%)}.zv .on{background:#d98a00}.zv.vel{gap:10px}.zv.vel i{width:56px;height:56px}
+.tip{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:8px 14px;align-items:center}.tip kbd{font:600 15px/1 Saira,sans-serif;background:#fff;border-radius:7px;padding:7px 10px;box-shadow:0 3px 0 #b8a676;white-space:nowrap;justify-self:start}
+.oru{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}.oru p{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;font-size:15px;line-height:1.25}.oru svg{width:34px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:6px 4px;border-top:2px solid var(--pap2);text-align:right;font-weight:600}td:first-child{text-align:left;font-weight:500}thead th{border:0}
+#mal{display:none;position:fixed;inset:0;background:var(--mas);color:#fff;padding:28px;place-content:center;gap:16px;text-align:center;font-size:19px}#mal a{color:var(--ink);background:var(--zut);border-radius:11px;padding:12px 18px;font-weight:700;justify-self:center}
+@media(max-width:1180px){#dolje{grid-template-columns:200px minmax(0,1fr)}#karta{display:none}#or button{width:52px;height:52px;padding:8px 9px 11px}}
+@media(max-width:900px){#ov{flex-direction:column;align-items:center;gap:20px}#nas{flex:none;text-align:center;padding:0}.bit{grid-template-columns:repeat(2,minmax(0,1fr))}#gore{gap:8px}#vj{width:90px}}
+@media(max-width:699px),(max-height:419px){#mal{display:grid}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="cv" tabindex="0" aria-label="Bojište. Strelice voze i dižu cijev, razmak puca."></canvas>
+<div id="hud" hidden>
+ <div id="gore"><div class="ek" id="e0" style="--b:var(--crv)"></div><div id="sred"><div id="sat">45</div><svg id="vj" viewBox="-75 -15 150 30" aria-hidden="true"><rect x="-75" y="-9" width="150" height="18" rx="5" fill="#4a4756"/><path id="vjp" fill="#f2c230"/><path d="M0-13V13" stroke="#fff" stroke-width="3"/></svg><div id="krug"></div><div id="vjt"></div></div><div class="ek" id="e1" style="--b:var(--pla)"></div></div>
+ <button id="pz">Pauza</button>
+ <div id="poruka" role="status"><span></span></div>
+ <div id="dolje"><div id="mj"><div class="mj">Gorivo<s id="gor"><u></u></s><b></b></div><div class="mj">Kut<s id="kut"><u></u></s><b></b></div><div class="mj">Snaga<s id="tsn"><u></u><em></em></s><b></b></div></div><div><p id="opis"><span></span></p><div id="or"></div></div><canvas id="karta" width="460" height="210" aria-hidden="true"></canvas></div>
+</div>
+<div id="ov"></div>
+<div id="mal"><h2>Prebačaj</h2><p>Ova igra traži veći ekran, miš i tipkovnicu. Otvori je na računalu.</p><a href="../index.html">Sve igre</a></div>
+<script src="igra.js"></script><script src="slike.js"></script><script src="ui.js"></script></body></html>
