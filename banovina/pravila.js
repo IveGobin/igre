@@ -5,8 +5,8 @@
 function novoStanje(karta = KARTA) {
   const S = { sirina: karta[0].length, visina: karta.length, potez: 1, tereni: [], jedinice: [] };
   karta.forEach((red, y) => [...red].forEach((znak, x) => {
-    const vrsta = JEDINICE_NA_KARTI[znak];
-    if (vrsta) S.jedinice.push({ id: S.jedinice.length + 1, vrsta, x, y, mp: VRSTE[vrsta].mp });
+    const [vrsta, strana] = JEDINICE_NA_KARTI[znak] || [];
+    if (vrsta) S.jedinice.push({ id: S.jedinice.length + 1, vrsta, strana, x, y, hp: VRSTE[vrsta].hp, mp: VRSTE[vrsta].mp, napao: false });
     S.tereni.push(vrsta ? 'trava' : ZNAKOVI[znak]);
   }));
   return S;
@@ -61,7 +61,48 @@ function kreni(S, j, x, y) {
 
 const mozeDalje = (S, j) => susjedi(S, j.x, j.y).some(p => cijenaUlaska(S, j, p.x, p.y) <= j.mp);
 
+/* ---------- borba ---------- */
+const zaklon = (S, j) => TERENI[teren(S, j.x, j.y)].zaklon;
+const steta = (S, a, b) => Math.max(1, VRSTE[a.vrsta].napad - VRSTE[b.vrsta].obrana - zaklon(S, b));
+const susjedne = (S, a, b) => susjedi(S, a.x, a.y).some(p => p.x === b.x && p.y === b.y);
+const mozeNapasti = (S, a, b) => a.hp > 0 && b.hp > 0 && a.strana !== b.strana && !a.napao && susjedne(S, a, b);
+
+/* napad i kontranapad; vrati događaj za prikaz ili null ako napad nije dopušten */
+function napadni(S, a, b) {
+  if (!mozeNapasti(S, a, b)) return null;
+  const s = steta(S, a, b), k = Math.ceil(steta(S, b, a) / 2);
+  a.napao = true; a.mp = 0;                         // napad završava kretanje
+  b.hp = Math.max(0, b.hp - s);
+  if (b.hp) a.hp = Math.max(0, a.hp - k);
+  S.jedinice = S.jedinice.filter(j => j.hp > 0);
+  return { tip: 'napad', tko: a.id, meta: b.id, steta: s, hpMete: b.hp, zaklon: zaklon(S, b), kontra: b.hp ? k : 0, hp: a.hp };
+}
+
+/* 'pobjeda', 'poraz' ili '' dok borba traje */
+const ishod = S => !S.jedinice.some(j => j.strana === 'oni') ? 'pobjeda' : !S.jedinice.some(j => j.strana === 'mi') ? 'poraz' : '';
+
+/* ---------- neprijatelj i tijek poteza ---------- */
+/* Ako ovaj potez može do mete, staje na susjedno polje s najboljim zaklonom i napada. Inače joj prilazi. */
+function potezNeprijatelja(S, j) {
+  const P = putovi(S, j), dogadaji = [], mjesta = [];
+  for (const meta of S.jedinice) if (meta.strana !== j.strana)
+    for (const p of susjedi(S, meta.x, meta.y)) { const d = P.d[indeks(S, p.x, p.y)]; if (d < Infinity) mjesta.push({ ...p, d, meta, z: TERENI[teren(S, p.x, p.y)].zaklon }); }
+  if (!mjesta.length) return dogadaji;
+  const blizu = mjesta.filter(m => m.d <= j.mp).sort((a, b) => b.z - a.z || a.d - b.d)[0];
+  const cilj = blizu || mjesta.sort((a, b) => a.d - b.d || b.z - a.z)[0];
+  const dokle = cilj.d ? put(S, j, cilj.x, cilj.y, P).polja.filter(p => P.d[indeks(S, p.x, p.y)] <= j.mp).at(-1) : null;
+  if (dokle) { const od = { x: j.x, y: j.y }; dogadaji.push({ tip: 'hod', tko: j.id, polja: [od, ...kreni(S, j, dokle.x, dokle.y).polja] }); }
+  if (blizu) dogadaji.push(napadni(S, j, blizu.meta));
+  return dogadaji;
+}
+
+const obnovi = (S, strana) => { for (const j of S.jedinice) if (j.strana === strana) { j.mp = VRSTE[j.vrsta].mp; j.napao = false; } };
+
+/* odigra potez neprijatelja, pa počinje naš sljedeći; vrati događaje za prikaz */
 function krajPoteza(S) {
-  S.potez++;
-  for (const j of S.jedinice) j.mp = VRSTE[j.vrsta].mp;
+  const dogadaji = [];
+  obnovi(S, 'oni');
+  for (const j of S.jedinice.filter(q => q.strana === 'oni')) if (j.hp > 0 && !ishod(S)) dogadaji.push(...potezNeprijatelja(S, j));
+  S.potez++; obnovi(S, 'mi');
+  return dogadaji;
 }
