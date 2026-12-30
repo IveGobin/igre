@@ -233,6 +233,38 @@ test('za pobjedu ne treba ubiti krokodile', () => {
   const S = naKartu('P', '.', 'C'); jednako(ishod(S), 'pobjeda');
 });
 
+/* ---------- zlato, posjedi i novačenje ---------- */
+test('posjed zauzima jedinica koja na njemu stane, a ne ona koja samo prođe', () => {
+  const S = naKartu('P', 'r', '.'), [p] = S.jedinice;
+  jednako(kreni(S, p, 0, 2).osvojeno, undefined); jednako(S.vlasnik, {});
+  jednako(kreni(S, p, 0, 1).osvojeno, 1); jednako([S.vlasnik[1], prihod(S, 'mi'), prihod(S, 'oni')], ['mi', 3, 0]);
+});
+test('prihod stiže na početku poteza i zbraja posjede', () => {
+  const S = naKartu('P', 'x', 'g', 'r', 'r'); S.vlasnik = { 2: 'mi', 3: 'mi', 4: 'oni' };
+  krajPoteza(S); jednako(S.zlato, { mi: POCETNO_ZLATO + 8, oni: POCETNO_ZLATO + 3 });
+});
+test('novači se samo u svom slobodnom gradu i ako ima zlata', () => {
+  const S = naKartu('P', '.', 'g'); S.zlato.mi = 10;
+  jednako(unovaci(S, 'mi', 'pjesak'), null, 'ničiji grad'); S.vlasnik[2] = 'oni'; jednako(unovaci(S, 'mi', 'pjesak'), null, 'tuđi grad');
+  S.vlasnik[2] = 'mi'; jednako(unovaci(S, 'mi', 'strijelac'), null, 'premalo zlata'); jednako(unovaci(S, 'mi', 'ork'), null, 'tuđa vrsta');
+  istina(unovaci(S, 'mi', 'pjesak'), 'smije'); jednako([S.zlato.mi, S.jedinice.length], [0, 2]);
+  S.zlato.mi = 99; jednako(unovaci(S, 'mi', 'pjesak'), null, 'grad je zauzet');
+});
+test('novak ovaj potez ne djeluje, a sljedeći može; id mu je nov', () => {
+  const S = naKartu('P', '.', 'g', '.'); S.vlasnik[2] = 'mi'; S.zlato.mi = 10; unovaci(S, 'mi', 'pjesak');
+  const n = S.jedinice[1]; jednako([n.x, n.y, n.mp, n.napao, mozeDalje(S, n)], [0, 2, 0, true, false]);
+  krajPoteza(S); jednako([n.mp, n.napao], [3, false]);
+  S.jedinice.shift(); S.zlato.mi = 99; kreni(S, n, 0, 3); const e = unovaci(S, 'mi', 'pjesak'); istina(e.tko !== n.id, 'isti id');
+});
+test('neprijatelj zauzima posjed i novači u svom gradu', () => {
+  const S = naKartu('P', 'x', 'g', '.', 'O'); S.zlato.oni = 13; const e = krajPoteza(S);
+  jednako(S.vlasnik[2], 'oni'); jednako(e.map(q => q.tip), ['hod']);
+  S.jedinice[1].y = 4; const f = novaciRacunalo(S, 'oni'); jednako(f.length, 1); jednako(jedinicaNa(S, 0, 2).strana, 'oni');
+});
+test('krokodil ne zauzima ništa', () => {
+  const S = naKartu('P', '.', 'C'); jednako(osvojivo({ ...S, tereni: ['grad', 'grad', 'grad'] }, S.jedinice[1], 0, 2), false);
+});
+
 /* igrač je ili nasumičan ili igra kao neprijatelj */
 function odigrajBorbu(sjeme, pametan) {
   let r = sjeme; const sl = n => (r = (r * 16807) % 2147483647) % n;
@@ -245,7 +277,9 @@ function odigrajBorbu(sjeme, pametan) {
       if (p && sl(3)) kreni(S, j, p.x, p.y);
       const m = S.jedinice.filter(q => mozeNapasti(S, j, q)); if (m.length) napadni(S, j, m[sl(m.length)]);
     }
+    if (pametan) novaciRacunalo(S, 'mi'); else unovaci(S, 'mi', NOVACI.mi[sl(3)]);
     if (!ishod(S)) krajPoteza(S);
+    istina(S.zlato.mi >= 0 && S.zlato.oni >= 0, 'zlato u minusu');
     for (const j of S.jedinice) istina(j.hp > 0 && j.hp <= VRSTE[j.vrsta].hp && j.mp >= 0 && VRSTE[j.vrsta].cijena[teren(S, j.x, j.y)], 'neispravna jedinica ' + JSON.stringify(j));
     istina(new Set(S.jedinice.map(j => indeks(S, j.x, j.y))).size === S.jedinice.length, 'dvije jedinice na istom polju');
   }

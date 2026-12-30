@@ -3,13 +3,20 @@
    Heksovi su ravni na vrhu, a neparni stupci spušteni su za pola polja. */
 
 function novoStanje(karta = KARTA) {
-  const S = { sirina: karta[0].length, visina: karta.length, potez: 1, tereni: [], jedinice: [], trag: {} };   // trag: gdje je koja strana zadnji put vidjela protivnika
+  const S = { sirina: karta[0].length, visina: karta.length, potez: 1, tereni: [], jedinice: [],
+    trag: {},                                      // gdje je koja strana zadnji put vidjela protivnika
+    zlato: { mi: POCETNO_ZLATO, oni: POCETNO_ZLATO }, vlasnik: {}, rodjeno: 0 };   // vlasnik: polje -> strana
   karta.forEach((red, y) => [...red].forEach((znak, x) => {
     const [vrsta, strana, tlo = 'trava'] = JEDINICE_NA_KARTI[znak] || [];
-    if (vrsta) S.jedinice.push({ id: S.jedinice.length + 1, vrsta, strana, x, y, hp: VRSTE[vrsta].hp, mp: VRSTE[vrsta].mp, napao: false });
+    if (vrsta) dodaj(S, vrsta, strana, x, y);
     S.tereni.push(vrsta ? tlo : ZNAKOVI[znak]);
   }));
   return S;
+}
+
+function dodaj(S, vrsta, strana, x, y) {
+  const j = { id: ++S.rodjeno, vrsta, strana, x, y, hp: VRSTE[vrsta].hp, mp: VRSTE[vrsta].mp, napao: false };
+  S.jedinice.push(j); return j;
 }
 
 const naKarti = (S, x, y) => x >= 0 && y >= 0 && x < S.sirina && y < S.visina;
@@ -124,7 +131,31 @@ function kreni(S, j, x, y) {
     const c = VRSTE[j.vrsta].cijena[teren(S, q.x, q.y)];
     j.x = q.x; j.y = q.y; j.mp -= c; e.cijena += c; e.polja.push(q); e.snimke.push(slikaVida(S));
   }
+  if (osvojivo(S, j, j.x, j.y)) { const i = indeks(S, j.x, j.y); S.vlasnik[i] = j.strana; e.osvojeno = i; }
   return e;
+}
+
+/* ---------- posjedi i zlato ---------- */
+const osvojivo = (S, j, x, y) => j.strana !== 'neman' && !!TERENI[teren(S, x, y)].prihod && S.vlasnik[indeks(S, x, y)] !== j.strana;
+const prihod = (S, strana) => Object.keys(S.vlasnik).reduce((z, i) => z + (S.vlasnik[i] === strana ? TERENI[S.tereni[i]].prihod : 0), 0);
+const gradovi = (S, strana) => S.tereni.flatMap((t, i) => t === 'grad' && S.vlasnik[i] === strana ? [{ x: i % S.sirina, y: Math.floor(i / S.sirina) }] : []);
+/* slobodan grad u kojem strana može novačiti */
+const slobodanGrad = (S, strana) => gradovi(S, strana).find(p => !jedinicaNa(S, p.x, p.y));
+const mozeNovaciti = (S, strana, vrsta) => NOVACI[strana].includes(vrsta) && S.zlato[strana] >= VRSTE[vrsta].zlato && !!slobodanGrad(S, strana);
+
+/* novak stane u grad i čeka sljedeći potez; vrati događaj ili null */
+function unovaci(S, strana, vrsta) {
+  if (!mozeNovaciti(S, strana, vrsta)) return null;
+  const g = slobodanGrad(S, strana), j = dodaj(S, vrsta, strana, g.x, g.y);
+  j.mp = 0; j.napao = true; S.zlato[strana] -= VRSTE[vrsta].zlato;
+  return { tip: 'novak', tko: j.id, snimka: slikaVida(S) };
+}
+/* računalo uzima strijelca dok ih je manje od pola vojske, inače najskuplju jedinicu za koju ima; na nju zna i pričekati */
+function novaciRacunalo(S, strana) {
+  const nasi = S.jedinice.filter(j => j.strana === strana), strijelaca = nasi.filter(j => VRSTE[j.vrsta].klasa === 'strijelci').length;
+  const zeli = NOVACI[strana].find(v => (VRSTE[v].klasa === 'strijelci') === (strijelaca * 2 < nasi.length));
+  const e = unovaci(S, strana, zeli);
+  return e ? [e] : [];
 }
 
 const mozeDalje = (S, j) => doseg(S, j).length > 0;
@@ -168,13 +199,13 @@ function najboljiNapad(S, j, polja, d = null) {
     const a = { ...j, ...p };
     if (!dobacuje(S, a, m)) continue;
     const r = izracun(S, a, m), uz = VRSTE[j.vrsta].domet > 1 ? mete.filter(q => udaljenost(p, q) < 2).length : 0;   // strijelac se drži podalje
-    const v = Math.min(r.steta, m.hp) + (r.pada ? 8 : 0) - r.kontra * .7 + zaklon(S, a) * .8 - uz * 1.5 - (m.strana === 'neman' ? 4 : 0) - (d ? d[indeks(S, p.x, p.y)] * .01 : 0);
+    const v = Math.min(r.steta, m.hp) + (r.pada ? 8 : 0) - r.kontra * .7 + zaklon(S, a) * .8 - uz * 1.5 - (m.strana === 'neman' ? 4 : 0) + (osvojivo(S, j, p.x, p.y) ? 3 : 0) - (d ? d[indeks(S, p.x, p.y)] * .01 : 0);
     if (!naj || v > naj.v) naj = { v, p, m };
   }
   return naj;
 }
-/* Napada ako ovaj potez može. Inače prilazi najbližem protivniku kojeg vidi, pa mjestu gdje ga je zadnji put vidio,
-   pa vidikovcu. Neman prilazi samo onome koga vidi. */
+/* Napada ako ovaj potez može. Inače ide po posjed do kojeg stiže za najviše dva poteza, pa prema najbližem protivniku
+   kojeg vidi, pa mjestu gdje ga je zadnji put vidio, pa daljem posjedu, pa vidikovcu. Neman prilazi samo onome koga vidi. */
 function potezNeprijatelja(S, j) {
   const P = putovi(S, j), dogadaji = [], ovdje = { x: j.x, y: j.y }, V = vidljivo(S, j.strana);
   const stani = p => { if (p.x !== j.x || p.y !== j.y) { const e = kreni(S, j, p.x, p.y); if (e.polja.length > 1) dogadaji.push(e); } };
@@ -188,9 +219,11 @@ function potezNeprijatelja(S, j) {
   if (naj) stani(naj.p);
   else {
     /* odredišta: mjesta s kojih bi mogao napasti; ona na kojima stoji netko njegov dolaze zadnja */
-    let kamo = P.d.flatMap((d, i) => d && d < Infinity && mete.some(m => dobacuje(S, { ...j, ...mjesto(S, i) }, m)) ? [{ i, v: d + (P.zauzeto.has(i) ? 1000 : 0) }] : []).sort((a, b) => a.v - b.v);
+    const posjedi = P.d.flatMap((d, i) => { const p = mjesto(S, i); return d && d < Infinity && !P.zauzeto.has(i) && osvojivo(S, j, p.x, p.y) ? [{ i, v: d }] : []; }).sort((a, b) => a.v - b.v);
+    let kamo = posjedi.filter(q => q.v <= VRSTE[j.vrsta].mp * 2).slice(0, 1);
+    if (!kamo.length) kamo = P.d.flatMap((d, i) => d && d < Infinity && mete.some(m => dobacuje(S, { ...j, ...mjesto(S, i) }, m)) ? [{ i, v: d + (P.zauzeto.has(i) ? 1000 : 0) }] : []).sort((a, b) => a.v - b.v);
     if (!kamo.length && !mete.length && j.strana !== 'neman') {
-      const t = S.trag[j.strana], i = t ? indeks(S, t.x, t.y) : S.tereni.indexOf('vidikovac');
+      const t = S.trag[j.strana], i = t ? indeks(S, t.x, t.y) : posjedi.length ? posjedi[0].i : S.tereni.indexOf('vidikovac');
       if (i >= 0 && P.d[i] && P.d[i] < Infinity) kamo = [{ i }];
     }
     if (kamo.length) for (let i = kamo[0].i; P.od[i] >= 0; i = P.od[i])                    // unatrag po putu do slobodnog polja za koje ima MP-a
@@ -206,10 +239,12 @@ const obnovi = (S, strana) => { for (const j of S.jedinice) if (j.strana === str
 /* odigra potez neprijatelja i nemani, pa počinje naš sljedeći; vrati događaje za prikaz */
 function krajPoteza(S) {
   const dogadaji = [];
+  S.zlato.oni += prihod(S, 'oni');
   for (const strana of ['oni', 'neman']) {
     obnovi(S, strana);
     for (const j of S.jedinice.filter(q => q.strana === strana)) if (j.hp > 0 && !ishod(S)) dogadaji.push(...potezNeprijatelja(S, j));
   }
-  S.potez++; obnovi(S, 'mi');
+  if (!ishod(S)) dogadaji.push(...novaciRacunalo(S, 'oni'));
+  S.potez++; obnovi(S, 'mi'); S.zlato.mi += prihod(S, 'mi');
   return dogadaji;
 }
