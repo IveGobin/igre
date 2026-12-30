@@ -13,7 +13,7 @@ let polje = null;         // dodirnuto polje do kojeg nema puta, ili bez odabran
 let poruka = '';          // što se upravo dogodilo, do sljedećeg dodira
 let radi = '';            // tko se upravo miče ('mi' ili 'oni'); dok nije prazno, unos čeka
 let likovi = [];          // ono što se vidi; u animaciji položaj i HP kasne za stanjem
-let brojke = [];          // štete koje lebde iznad jedinica
+let brojke = [], strijele = [];   // štete koje lebde iznad jedinica i strijele u zraku
 let ceka = false;
 
 const jedinica = id => S.jedinice.find(j => j.id === id);
@@ -27,6 +27,7 @@ const smjesti = () => { for (const l of likovi) { const a = sredina(S, l.a.x, l.
 
 /* ---------- prikaz ---------- */
 function osvjezi() {
+  for (const l of likovi) { const t = jedinica(l.id); l.gotov = !radi && t && t.strana === 'mi' && !imaPosla(t); }
   const j = covjek(), q = jedinica(meta) || j, v = q && VRSTE[q.vrsta], gotovo = !radi && ishod(S);
   $('potez').textContent = radi === 'oni' ? 'Neprijatelj igra' : `Potez ${S.potez}.`;
   $('ime').textContent = q ? v.ime : 'Nitko nije odabran';
@@ -38,7 +39,8 @@ function osvjezi() {
     const t = document.createElement('span'); t.textContent = q.strana === 'mi' ? `${mp} od ${v.mp} MP` : bodova(v.mp); $('mp').append(t);
     const z = zaklon(S, q), l = lik(q.id);
     $('brojke').append(`HP\u00a0${Math.round(l ? l.hp : q.hp)}/${v.hp}, napad\u00a0${v.napad}, obrana\u00a0${v.obrana}`);
-    if (z && !radi) { const b = document.createElement('b'); b.textContent = `\u00a0+${z}\u00a0${mala(TERENI[teren(S, q.x, q.y)].ime)}`; $('brojke').append(b); }
+    if (z && !radi) { const b = document.createElement('b'); b.textContent = `\u00a0+${z}`; $('brojke').append(b); }
+    if (v.domet > 1) $('brojke').append(`, domet\u00a0${v.domet}`);
   }
   $('info').textContent = opis(j);
   $('kraj').disabled = !!radi;
@@ -49,13 +51,19 @@ function osvjezi() {
 const mete = j => S.jedinice.filter(q => mozeNapasti(S, j, q));
 const imaPosla = j => mozeDalje(S, j) || mete(j).length > 0;
 const zaklonTekst = t => TERENI[t].zaklon ? ` (zaklon +${TERENI[t].zaklon})` : '';
+/* zašto toliko štete i što se vraća */
+function pregledNapada(r, q) {
+  const zasto = [r.prednost && `prednost +${r.prednost}`, r.zaklon && `${mala(TERENI[teren(S, q.x, q.y)].ime)} −${r.zaklon}`].filter(Boolean).join(', ');
+  return `Šteta ${r.steta}${zasto ? ` (${zasto})` : ''}, ${r.pada ? 'pada' : r.kontra ? `uzvrat ${r.kontra}${r.slabost ? ` (slabost +${r.slabost})` : ''}` : 'bez uzvrata'}.`;
+}
 function opis(j) {
   if (poruka || radi) return poruka;
   const q = jedinica(meta);
   if (q) {
     if (!j) return 'Neprijatelj. Prvo odaberi svoju jedinicu.';
-    if (mozeNapasti(S, j, q)) return `${metaMis ? 'Klikni' : 'Dodirni ponovno'} za napad.`;
-    return j.napao ? 'U ovom potezu već je napao.' : 'Predaleko za napad. Stani na polje do njega.';
+    if (mozeNapasti(S, j, q)) return `${pregledNapada(izracun(S, j, q), q)} ${metaMis ? 'Klikni' : 'Dodirni ponovno'} za napad.`;
+    const odnos = prednost(j, q) ? ` ${VRSTE[j.vrsta].ime} ima prednost (+${PREDNOST}).` : prednost(q, j) ? ` Čuvaj se, on ima prednost (+${PREDNOST}).` : '';
+    return (j.napao ? 'U ovom potezu već je napao.' : 'Predaleko za napad.') + odnos;
   }
   if (plan) {
     const t = teren(S, plan.x, plan.y), ime = TERENI[t].ime + zaklonTekst(t);
@@ -63,11 +71,13 @@ function opis(j) {
     return `${ime}: put stoji ${bodova(plan.cijena)}, ostaje ${j.mp - plan.cijena}. ${plan.mis ? 'Klikni' : 'Dodirni ponovno'} za polazak.`;
   }
   if (polje) {
-    const t = teren(S, polje.x, polje.y), c = VRSTE.konjanik.cijena[t];
-    return `${TERENI[t].ime}${zaklonTekst(t)}: ${c ? `ulazak konjanika stoji ${bodova(c)}` : 'neprohodno'}.${j ? '' : ' Prvo odaberi konjanika.'}`;
+    const t = teren(S, polje.x, polje.y), ime = TERENI[t].ime + zaklonTekst(t), c = v => VRSTE[v].cijena[t];
+    if (j) return `${ime}: ${c(j.vrsta) ? 'nema slobodnog puta' : `${mala(VRSTE[j.vrsta].ime)} ne može ovamo`}.`;
+    const nasi = ['konjanik', 'pjesak', 'strijelac'];
+    return `${ime}: ${nasi.some(c) ? 'ulazak u MP, ' + nasi.map(v => `${mala(VRSTE[v].ime)} ${c(v) || 'ne može'}`).join(', ') : 'neprohodno'}.`;
   }
-  if (!j) return 'Dodirni konjanika da vidiš kamo može.';
-  if (mete(j).length) return `Neprijatelj je do tebe: dodirni ga za napad${mozeDalje(S, j) ? ' ili se pomakni' : ''}.`;
+  if (!j) return 'Dodirni svoju jedinicu (plava) da vidiš kamo može.';
+  if (mete(j).length) return `Dodirni crveno polje za pregled napada${mozeDalje(S, j) ? ' ili se pomakni' : ''}.`;
   if (j.napao) return 'Napao je i ne može dalje. Završi potez.';
   return mozeDalje(S, j) ? 'Odaberi jedno od svijetlih polja.' : 'Nema dovoljno bodova za dalje. Završi potez.';
 }
@@ -84,9 +94,16 @@ function slika(t) {
 }
 function prikazi() {
   smjesti();
-  const j = radi || ishod(S) ? null : covjek(), doseg = [];
-  if (j) P.d.forEach((d, i) => { if (d && d <= j.mp) doseg.push({ x: i % S.sirina, y: Math.floor(i / S.sirina) }); });
-  crtaj(S, { likovi, odabran, meta: radi ? 0 : meta, doseg, mete: j ? mete(j) : [], brojke, polje, plan: plan && j ? { ...plan, od: lik(odabran) } : null, moze: plan && j && plan.cijena <= j.mp });
+  const j = radi || ishod(S) ? null : covjek(), q = j && jedinica(meta), tek = !!(plan && j && plan.cijena <= j.mp);
+  /* pregled napada: brojke iznad obojice i dio HP-a koji bi otišao */
+  const r = q && mozeNapasti(S, j, q) ? izracun(S, j, q) : null, najava = [];
+  for (const l of likovi) {
+    const t = jedinica(l.id);
+    l.gubi = r ? l.id === q.id ? r.steta : l.id === j.id ? r.kontra : 0 : 0;
+    l.odnos = j && t && t.strana === 'oni' ? prednost(j, t) - prednost(t, j) : 0;
+    if (l.gubi) najava.push({ l, tekst: `−${l.gubi}`, k: 0, visina: .05, boja: l.id === q.id ? '#fff' : '#ffb3a3' });
+  }
+  crtaj(S, { likovi, odabran, meta: radi ? 0 : meta, doseg: j ? doseg(S, j, P) : [], mete: j ? mete(tek ? { ...j, x: plan.x, y: plan.y } : j) : [], tek, brojke: [...brojke, ...najava], strijele, polje, plan: plan && j ? { ...plan, od: lik(odabran) } : null, moze: plan && j && plan.cijena <= j.mp });
 }
 
 /* ---------- animacije ---------- */
@@ -103,11 +120,12 @@ async function hodaj(e) {
   l.a = l.b; l.u = l.hod = 0;
 }
 /* zamah prema meti, pa bljesak, brojka i pad HP-a */
-async function udarac(a, b, kolicina, hp) {
+async function udarac(a, b, kolicina, hp, daljina) {
   const p = { x: b.px - a.px, y: b.py - a.py }, d = Math.hypot(p.x, p.y) || 1, od = b.hp;
   okreni(a, b.a); okreni(b, a.a);
-  const zamah = k => { a.dx = p.x / d * k * .6; a.dy = p.y / d * k * .6; };
-  await animiraj(130, zamah);
+  const zamah = daljina > 1 ? () => {} : k => { a.dx = p.x / d * k * .6; a.dy = p.y / d * k * .6; };
+  if (daljina > 1) { const s = { a, b, k: 0 }; strijele.push(s); await animiraj(260, k => { s.k = k; }); strijele = strijele.filter(q => q !== s); }
+  else await animiraj(130, zamah);
   b.pogoden = true;
   const br = { l: b, tekst: `−${kolicina}`, k: 0 }; brojke.push(br);
   animiraj(950, k => { br.k = k; }).then(() => { brojke = brojke.filter(q => q !== br); nacrtaj(); });
@@ -117,12 +135,12 @@ async function udarac(a, b, kolicina, hp) {
 }
 async function borba(e) {
   const a = lik(e.tko), b = lik(e.meta), imeA = VRSTE[a.vrsta].ime, imeB = VRSTE[b.vrsta].ime;
-  poruka = `${imeA} udara za ${e.steta}${e.zaklon ? ` (zaklon odbija ${e.zaklon})` : ''}.`; osvjezi();
-  await udarac(a, b, e.steta, e.hpMete);
+  poruka = `${imeA} ${e.daljina > 1 ? 'gađa' : 'udara'} za ${e.steta}.`; osvjezi();
+  await udarac(a, b, e.steta, e.hpMete, e.daljina);
   if (!e.hpMete) poruka += ` ${imeB} je poražen.`;
-  else {
+  else if (e.kontra) {
     poruka += ` ${imeB} uzvraća za ${e.kontra}.`; osvjezi();
-    await udarac(b, a, e.kontra, e.hp);
+    await udarac(b, a, e.kontra, e.hp, e.daljina);
     if (!e.hp) poruka += ` ${imeA} je poražen.`;
   }
 }
@@ -188,7 +206,7 @@ addEventListener('contextmenu', e => e.preventDefault());
 $('kraj').onclick = () => {
   if (radi) return;
   if (!ishod(S)) return odigraj(krajPoteza(S), 'oni');
-  S = novoStanje(); brojke = []; noviLikovi(); odaberi(0);
+  S = novoStanje(); brojke = []; strijele = []; noviLikovi(); odaberi(0);
 };
 addEventListener('keydown', e => { if (e.key === 'Escape' && !radi && !ishod(S)) odaberi(0); });
 

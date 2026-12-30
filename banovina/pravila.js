@@ -23,8 +23,17 @@ function susjedi(S, x, y) {
     .map(([dx, dy]) => ({ x: x + dx, y: y + dy })).filter(p => naKarti(S, p.x, p.y));
 }
 
-/* cijena ulaska u polje; Infinity je neprohodno ili zauzeto */
-const cijenaUlaska = (S, j, x, y) => jedinicaNa(S, x, y) ? Infinity : VRSTE[j.vrsta].cijena[teren(S, x, y)] ?? Infinity;
+/* broj polja između dva mjesta, bez obzira na teren */
+function udaljenost(a, b) {
+  const r = p => p.y - (p.x - (p.x & 1)) / 2, dx = a.x - b.x, dr = r(a) - r(b);
+  return Math.max(Math.abs(dx), Math.abs(dr), Math.abs(dx + dr));
+}
+
+/* cijena ulaska u polje; Infinity je neprohodno ili ga drži protivnik. Kroz svoje se smije proći, ali ne i stati. */
+function cijenaUlaska(S, j, x, y) {
+  const tko = jedinicaNa(S, x, y);
+  return tko && tko.strana !== j.strana ? Infinity : VRSTE[j.vrsta].cijena[teren(S, x, y)] ?? Infinity;
+}
 
 /* Dijkstra od jedinice preko cijele karte: d je najmanja cijena do polja, od je prethodno polje */
 function putovi(S, j) {
@@ -42,11 +51,17 @@ function putovi(S, j) {
   return { d, od };
 }
 
+/* polja na koja jedinica smije stati ovaj potez */
+const doseg = (S, j, P = putovi(S, j)) => P.d.flatMap((d, i) => {
+  const p = { x: i % S.sirina, y: Math.floor(i / S.sirina) };
+  return d && d <= j.mp && !jedinicaNa(S, p.x, p.y) ? [p] : [];
+});
+
 /* najjeftiniji put bez polaznog polja; null ako puta nema. Smije biti i dulji od preostalih MP. */
 function put(S, j, x, y, P = putovi(S, j)) {
   let i = indeks(S, x, y);
   const cijena = P.d[i], polja = [];
-  if (!cijena || cijena === Infinity) return null;
+  if (!cijena || cijena === Infinity || jedinicaNa(S, x, y)) return null;
   for (; P.od[i] >= 0; i = P.od[i]) polja.unshift({ x: i % S.sirina, y: Math.floor(i / S.sirina) });
   return { cijena, polja };
 }
@@ -59,40 +74,64 @@ function kreni(S, j, x, y) {
   return p;
 }
 
-const mozeDalje = (S, j) => susjedi(S, j.x, j.y).some(p => cijenaUlaska(S, j, p.x, p.y) <= j.mp);
+const mozeDalje = (S, j) => doseg(S, j).length > 0;
 
 /* ---------- borba ---------- */
 const zaklon = (S, j) => TERENI[teren(S, j.x, j.y)].zaklon;
-const steta = (S, a, b) => Math.max(1, VRSTE[a.vrsta].napad - VRSTE[b.vrsta].obrana - zaklon(S, b));
-const susjedne = (S, a, b) => susjedi(S, a.x, a.y).some(p => p.x === b.x && p.y === b.y);
-const mozeNapasti = (S, a, b) => a.hp > 0 && b.hp > 0 && a.strana !== b.strana && !a.napao && susjedne(S, a, b);
+const prednost = (a, b) => JACI_OD[VRSTE[a.vrsta].klasa] === VRSTE[b.vrsta].klasa ? PREDNOST : 0;
+const steta = (S, a, b) => Math.max(1, VRSTE[a.vrsta].napad + prednost(a, b) - VRSTE[b.vrsta].obrana - zaklon(S, b));
+const dobacuje = (a, b) => udaljenost(a, b) <= VRSTE[a.vrsta].domet;
+const mozeNapasti = (S, a, b) => a.hp > 0 && b.hp > 0 && a.strana !== b.strana && !a.napao && dobacuje(a, b);
+
+/* ishod napada prije nego se dogodi. Isti račun koriste pregled, sam napad i neprijatelj. */
+function izracun(S, a, b) {
+  const s = steta(S, a, b), pada = s >= b.hp;
+  return { steta: s, prednost: prednost(a, b), zaklon: zaklon(S, b), pada, daljina: udaljenost(a, b),
+    kontra: !pada && dobacuje(b, a) ? Math.ceil(steta(S, b, a) / 2) : 0, slabost: prednost(b, a) };
+}
 
 /* napad i kontranapad; vrati događaj za prikaz ili null ako napad nije dopušten */
 function napadni(S, a, b) {
   if (!mozeNapasti(S, a, b)) return null;
-  const s = steta(S, a, b), k = Math.ceil(steta(S, b, a) / 2);
+  const r = izracun(S, a, b);
   a.napao = true; a.mp = 0;                         // napad završava kretanje
-  b.hp = Math.max(0, b.hp - s);
-  if (b.hp) a.hp = Math.max(0, a.hp - k);
+  b.hp = Math.max(0, b.hp - r.steta);
+  a.hp = Math.max(0, a.hp - r.kontra);
   S.jedinice = S.jedinice.filter(j => j.hp > 0);
-  return { tip: 'napad', tko: a.id, meta: b.id, steta: s, hpMete: b.hp, zaklon: zaklon(S, b), kontra: b.hp ? k : 0, hp: a.hp };
+  return { tip: 'napad', tko: a.id, meta: b.id, ...r, hpMete: b.hp, hp: a.hp };
 }
 
 /* 'pobjeda', 'poraz' ili '' dok borba traje */
 const ishod = S => !S.jedinice.some(j => j.strana === 'oni') ? 'pobjeda' : !S.jedinice.some(j => j.strana === 'mi') ? 'poraz' : '';
 
 /* ---------- neprijatelj i tijek poteza ---------- */
-/* Ako ovaj potez može do mete, staje na susjedno polje s najboljim zaklonom i napada. Inače joj prilazi. */
+/* Ako ovaj potez može nekoga napasti, bira najbolji spoj polja i mete. Inače prilazi najbližoj meti. */
 function potezNeprijatelja(S, j) {
-  const P = putovi(S, j), dogadaji = [], mjesta = [];
-  for (const meta of S.jedinice) if (meta.strana !== j.strana)
-    for (const p of susjedi(S, meta.x, meta.y)) { const d = P.d[indeks(S, p.x, p.y)]; if (d < Infinity) mjesta.push({ ...p, d, meta, z: TERENI[teren(S, p.x, p.y)].zaklon }); }
+  const P = putovi(S, j), dogadaji = [], mete = S.jedinice.filter(m => m.strana !== j.strana);
+  const stani = p => { const od = { x: j.x, y: j.y }; dogadaji.push({ tip: 'hod', tko: j.id, polja: [od, ...kreni(S, j, p.x, p.y).polja] }); };
+  let naj = null;
+  for (const p of [{ x: j.x, y: j.y }, ...doseg(S, j, P)]) for (const m of mete) {
+    const a = { ...j, ...p };
+    if (!mozeNapasti(S, a, m)) continue;
+    const r = izracun(S, a, m), uz = VRSTE[j.vrsta].domet > 1 ? mete.filter(q => udaljenost(p, q) < 2).length : 0;   // strijelac se drži podalje
+    const v = Math.min(r.steta, m.hp) + (r.pada ? 8 : 0) - r.kontra * .7 + zaklon(S, a) * .8 - uz * 1.5 - P.d[indeks(S, p.x, p.y)] * .01;
+    if (!naj || v > naj.v) naj = { v, p, m };
+  }
+  if (naj) {
+    if (naj.p.x !== j.x || naj.p.y !== j.y) stani(naj.p);
+    dogadaji.push(napadni(S, j, naj.m));
+    return dogadaji;
+  }
+  /* mjesta s kojih bi mogao napasti; ona na kojima već stoji netko njegov dolaze zadnja */
+  const mjesta = P.d.flatMap((d, i) => {
+    const p = { x: i % S.sirina, y: Math.floor(i / S.sirina) };
+    return d && d < Infinity && mete.some(m => dobacuje({ ...j, ...p }, m)) ? [{ i, v: d + (jedinicaNa(S, p.x, p.y) ? 1000 : 0) }] : [];
+  }).sort((a, b) => a.v - b.v);
   if (!mjesta.length) return dogadaji;
-  const blizu = mjesta.filter(m => m.d <= j.mp).sort((a, b) => b.z - a.z || a.d - b.d)[0];
-  const cilj = blizu || mjesta.sort((a, b) => a.d - b.d || b.z - a.z)[0];
-  const dokle = cilj.d ? put(S, j, cilj.x, cilj.y, P).polja.filter(p => P.d[indeks(S, p.x, p.y)] <= j.mp).at(-1) : null;
-  if (dokle) { const od = { x: j.x, y: j.y }; dogadaji.push({ tip: 'hod', tko: j.id, polja: [od, ...kreni(S, j, dokle.x, dokle.y).polja] }); }
-  if (blizu) dogadaji.push(napadni(S, j, blizu.meta));
+  for (let i = mjesta[0].i; P.od[i] >= 0; i = P.od[i]) {           // unatrag po putu do prvog slobodnog polja za koje ima MP-a
+    const p = { x: i % S.sirina, y: Math.floor(i / S.sirina) };
+    if (P.d[i] <= j.mp && !jedinicaNa(S, p.x, p.y)) { stani(p); break; }
+  }
   return dogadaji;
 }
 
