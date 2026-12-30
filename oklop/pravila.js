@@ -6,9 +6,9 @@ function novaJedinica(S, vrsta, strana, x, y) {
   const v = VRSTE[vrsta], j = { id: S.iduci++, vrsta, strana, x, y, hp: v.hp, mp: v.mp, napao: false, hodao: false, cuva: false, zaliha: v.zaliha };
   S.jedinice.push(j); return j;
 }
-function novoStanje({ karta, jedinice = [], vlasnik = {}, novac } = BITKA) {
+function novoStanje({ karta, jedinice = [], vlasnik = {}, novac, cilj = {}, dolasci = [] } = BITKA) {
   const S = { sirina: karta[0].length, visina: karta.length, potez: 1, tereni: [], jedinice: [], iduci: 1, trag: {}, vlasnik: {}, novac: { mi: 0, oni: 0, ...novac } };   // trag: gdje je koja strana zadnji put vidjela protivnika
-  const dodaj = (vrsta, strana, x, y, cuva = false) => { novaJedinica(S, vrsta, strana, x, y).cuva = cuva; };
+  const dodaj = (vrsta, strana, x, y, cuva = false, hp = VRSTE[vrsta].hp) => { Object.assign(novaJedinica(S, vrsta, strana, x, y), { cuva, hp }); };
   karta.forEach((red, y) => [...red].forEach((znak, x) => {
     const j = JEDINICE_NA_KARTI[znak];
     if (j) dodaj(...j, x, y);
@@ -16,6 +16,9 @@ function novoStanje({ karta, jedinice = [], vlasnik = {}, novac } = BITKA) {
   }));
   for (const j of jedinice) dodaj(...j);
   for (const strana in vlasnik) for (const [x, y] of vlasnik[strana]) S.vlasnik[indeks(S, x, y)] = strana;      // zgrade kojih nema na popisu su ničije
+  const mjesta = p => p?.map(([x, y]) => indeks(S, x, y));
+  S.cilj = { zauzmi: mjesta(cilj.zauzmi), drzi: mjesta(cilj.drzi), rok: cilj.rok || 0 };
+  S.dolasci = dolasci;
   return S;
 }
 
@@ -131,6 +134,7 @@ function kreni(S, j, x, y) {
   if (n < 0) n = p.polja.length; else { e.zasjeda = tkoJe[n].id; while (n && tkoJe[n - 1]) n--; }      // ne staje ni na polje preko kojeg samo prolazi
   for (const q of p.polja.slice(0, n)) {
     const c = VRSTE[j.vrsta].cijena[teren(S, q.x, q.y)];
+    const i = indeks(S, q.x, q.y); if (S.tereni[i] === 'zica' && VRSTE[j.vrsta].gazi) { S.tereni[i] = 'polje'; e.gazi = true; }   // žica ne zaklanja, pa zapamćeni vid i dalje vrijedi
     j.x = q.x; j.y = q.y; j.mp -= c; j.hodao = true; e.cijena += c; e.polja.push(q); e.snimke.push(slikaVida(S));
   }
   const i = indeks(S, j.x, j.y);
@@ -178,9 +182,16 @@ function napadni(S, a, b) {
   return { tip: 'napad', tko: a.id, meta: b.id, ...r, hpMete: b.hp, hp: a.hp, vidi, snimka: slikaVida(S) };
 }
 
-/* 'pobjeda', 'poraz' ili '' dok borba traje; gubi tko nema ni kopnenih jedinica ni tvornice */
+/* 'pobjeda', 'poraz' ili '' dok borba traje. Uvijek gubi tko nema ni kopnenih jedinica ni tvornice, a misija može imati i mjesta za zauzeti ili držati te rok. */
 const imaKopna = (S, strana) => S.jedinice.some(j => j.strana === strana && !avion(j)) || zgrade(S, strana).some(i => S.tereni[i] === 'tvornica');
-const ishod = S => !imaKopna(S, 'oni') ? 'pobjeda' : !imaKopna(S, 'mi') ? 'poraz' : '';
+function ishod(S) {
+  const c = S.cilj, nasa = i => S.vlasnik[i] === 'mi';
+  if (!imaKopna(S, 'oni')) return 'pobjeda';
+  if (!imaKopna(S, 'mi')) return 'poraz';
+  if (c.zauzmi?.every(nasa)) return 'pobjeda';
+  if (c.rok && S.potez > c.rok) return c.drzi?.every(nasa) ? 'pobjeda' : 'poraz';
+  return '';
+}
 
 /* ---------- novac i kupnja ---------- */
 const zgrade = (S, strana) => Object.keys(S.vlasnik).map(Number).filter(i => S.vlasnik[i] === strana);
@@ -291,5 +302,13 @@ function krajPoteza(S) {
   if (!ishod(S)) dogadaji.push(...nabava(S, 'oni'));
   S.potez++;
   const tko = obnovi(S, 'mi'); if (tko.length) dogadaji.push({ tip: 'opskrba', tko });
+  /* pojačanje staje na zadano polje ili najbliže slobodno koje mu odgovara */
+  for (const d of S.dolasci) if (d.potez === S.potez && !ishod(S)) {
+    const novi = d.jedinice.flatMap(([vrsta, strana, x, y]) => {
+      const p = S.tereni.map((_, i) => mjesto(S, i)).filter(q => !jedinicaNa(S, q.x, q.y) && VRSTE[vrsta].cijena[teren(S, q.x, q.y)]).sort((a, b) => udaljenost(a, { x, y }) - udaljenost(b, { x, y }))[0];
+      return p ? [novaJedinica(S, vrsta, strana, p.x, p.y).id] : [];
+    });
+    dogadaji.push({ tip: 'dolazak', tko: novi, snimka: slikaVida(S) });
+  }
   return dogadaji;
 }

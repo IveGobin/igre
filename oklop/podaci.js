@@ -15,6 +15,8 @@ const TERENI = {
   jezevi: { ime: 'Ježevi', zaklon: { meko: 1, oklop: 0 } },
   tvornica: { ime: 'Tvornica', zaklon: { meko: 3, oklop: -3 }, zaklanja: 1 },
   aerodrom: { ime: 'Aerodrom', zaklon: { meko: 0, oklop: 0 } },
+  rov: { ime: 'Rov', zaklon: { meko: 3, oklop: 0 } },
+  zica: { ime: 'Bodljikava žica', zaklon: { meko: 0, oklop: 0 } },
   planina: { ime: 'Planina', zaklon: { meko: 0, oklop: 0 }, zaklanja: 2 },
 };
 
@@ -26,14 +28,19 @@ const PONUDA = { tvornica: ['pjesadija', 'protuzracna', 'topnistvo', 'tenk'], ae
    neizravno: gađa i bez čiste linije, ali metu mora vidjeti netko s njegove strane; mirno: ne može gađati u potezu u kojem se kretao
    klasa zrak leti preko svega i troši zalihu (broj napada do slijetanja); koga nema u popisu napada, toga jedinica ne može gađati
    stiti: uzvraća svakom avionu u dometu koji napadne nekoga njegova
+   gazi: polje sa žicom iza sebe ostavlja prohodnim
    trosak: koliko novca stoji; zauzima: smije zauzeti zgradu
    cijena: koliko bodova kretanja (MP) stoji ulazak; teren kojeg nema na popisu je neprohodan */
 const LET = Object.fromEntries(Object.keys(TERENI).map(t => [t, 1])), POPRAVAK = 5;      // POPRAVAK: HP po potezu na aerodromu
 const VRSTE = {
-  tenk: { ime: 'Tenk', trosak: 100, klasa: 'oklop', hp: 20, napad: { meko: 9, oklop: 9 }, obrana: 4, domet: [1, 1], vid: 3, mp: 8,
-    cijena: { cesta: 1, most: 1, aerodrom: 1, polje: 2, grad: 2, tvornica: 2, suma: 4, brdo: 4 } },
+  tenk: { ime: 'Tenk', trosak: 100, klasa: 'oklop', hp: 20, napad: { meko: 9, oklop: 9 }, obrana: 4, domet: [1, 1], gazi: true, vid: 3, mp: 8,
+    cijena: { cesta: 1, most: 1, aerodrom: 1, polje: 2, grad: 2, tvornica: 2, zica: 1, rov: 3, suma: 4, brdo: 4 } },
+  mark4: { ime: 'Mark IV', klasa: 'oklop', hp: 20, napad: { meko: 9, oklop: 8 }, obrana: 4, domet: [1, 1], gazi: true, vid: 2, mp: 4,
+    cijena: { cesta: 1, most: 1, polje: 1, grad: 2, zica: 1, rov: 2, suma: 3, brdo: 3 } },
+  a7v: { ime: 'A7V', klasa: 'oklop', hp: 24, napad: { meko: 9, oklop: 9 }, obrana: 5, domet: [1, 1], gazi: true, vid: 2, mp: 4,
+    cijena: { cesta: 1, most: 1, polje: 1, grad: 2, zica: 1, suma: 4, brdo: 3 } },
   pjesadija: { ime: 'Pješadija', trosak: 40, zauzima: true, klasa: 'meko', hp: 20, napad: { meko: 6, oklop: 6, zrak: 4 }, obrana: 2, domet: [1, 1], vid: 3, mp: 4,
-    cijena: { cesta: 1, most: 1, aerodrom: 1, polje: 1, grad: 1, tvornica: 1, jezevi: 1, suma: 2, brdo: 2, rijeka: 4 } },
+    cijena: { cesta: 1, most: 1, aerodrom: 1, polje: 1, grad: 1, tvornica: 1, jezevi: 1, rov: 1, suma: 2, brdo: 2, rijeka: 4 } },
   topnistvo: { ime: 'Topništvo', trosak: 70, klasa: 'meko', hp: 12, napad: { meko: 9, oklop: 7 }, obrana: 1, domet: [2, 3], neizravno: true, mirno: true, vid: 1, mp: 6,
     cijena: { cesta: 1, most: 1, aerodrom: 1, polje: 2, grad: 2, tvornica: 2, suma: 4, brdo: 4 } },
   protuzracna: { ime: 'PZO', trosak: 60, klasa: 'meko', hp: 12, napad: { zrak: 10 }, obrana: 1, domet: [1, 2], stiti: true, vid: 2, mp: 6,
@@ -42,7 +49,7 @@ const VRSTE = {
   bombarder: { ime: 'Bombarder', trosak: 120, klasa: 'zrak', hp: 14, napad: { meko: 8, oklop: 12 }, obrana: 2, domet: [1, 1], zaliha: 2, vid: 4, mp: 9, cijena: LET },
 };
 
-const ZNAKOVI = { '.': 'polje', c: 'cesta', m: 'most', s: 'suma', b: 'brdo', g: 'grad', v: 'rijeka', z: 'jezevi', p: 'planina', e: 'aerodrom', f: 'tvornica' };
+const ZNAKOVI = { '.': 'polje', c: 'cesta', m: 'most', s: 'suma', b: 'brdo', g: 'grad', v: 'rijeka', z: 'jezevi', p: 'planina', e: 'aerodrom', f: 'tvornica', r: 'rov', x: 'zica' };
 /* jedinice u malim kartama za testove; stoje na polju */
 const JEDINICE_NA_KARTI = { T: ['tenk', 'mi'], P: ['pjesadija', 'mi'], A: ['topnistvo', 'mi'], X: ['tenk', 'oni'], Y: ['pjesadija', 'oni'], Z: ['topnistvo', 'oni'],
   O: ['protuzracna', 'mi'], L: ['lovac', 'mi'], B: ['bombarder', 'mi'], N: ['protuzracna', 'oni'], K: ['lovac', 'oni'], M: ['bombarder', 'oni'] };
