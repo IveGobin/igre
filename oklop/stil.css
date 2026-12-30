@@ -23,6 +23,7 @@ footer { display: grid; gap: 6px; padding: 9px 12px 12px; background: var(--pan)
 #jedinica { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 #ime { font-size: 20px; } #ime small { font-size: 17px; font-weight: 400; color: var(--soft); margin-left: 8px; }
 #ime.oni { color: #ff9a80; }
+#ime small, #mp { white-space: nowrap; }
 #mp b { color: var(--zlato); }
 /* stalne visine: karta ne smije skakati kad se promijeni tekst */
 #brojke { height: 2.6em; } #brojke b { color: var(--zlato); }

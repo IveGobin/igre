@@ -23,9 +23,10 @@ test('susjedstvo je uzajamno, a udaljenost jednaka broju koraka', () => {
 });
 test('cijene terena po jedinici', () => {
   const c = (j, t) => { const [S, q] = proba(j, t); const d = cijenaDo(S, q, 0, 1); return d === Infinity ? '-' : d; };
-  jednako([...'cm.gsbvzp'].map(t => c('T', t)), [1, 1, 2, 2, 4, 4, '-', '-', '-'], 'tenk');
-  jednako([...'cm.gsbvzp'].map(t => c('P', t)), [1, 1, 1, 1, 2, 2, 4, 1, '-'], 'pješadija');
-  jednako([...'cm.gsbvzp'].map(t => c('A', t)), [1, 1, 2, 2, 4, 4, '-', '-', '-'], 'topništvo');
+  jednako([...'cm.gsbvzpe'].map(t => c('T', t)), [1, 1, 2, 2, 4, 4, '-', '-', '-', 1], 'tenk');
+  jednako([...'cm.gsbvzpe'].map(t => c('P', t)), [1, 1, 1, 1, 2, 2, 4, 1, '-', 1], 'pješadija');
+  jednako([...'cm.gsbvzpe'].map(t => c('A', t)), [1, 1, 2, 2, 4, 4, '-', '-', '-', 1], 'topništvo');
+  for (const z of 'LB') jednako([...'cm.gsbvzpe'].map(t => c(z, t)), Array(10).fill(1), 'avion');
 });
 test('tenk radije ide cestom nego kraćim putem', () => {
   const [S, t] = proba('Tc.', 's.c', '..c', '..c'), p = put(S, t, 0, 1);
@@ -88,7 +89,7 @@ test('topništvo ne gađa u potezu u kojem se kretalo, a sljedeći može', () =>
 });
 test('pregled štete uvijek je jednak stvarnom ishodu', () => {
   let n = 0;
-  for (const a of 'TPA') for (const b of 'XYZ') for (const t of ['polje', 'suma', 'brdo', 'grad']) for (const hp of [3, 12]) for (const k of [0, 1]) {
+  for (const a of 'TPAOLB') for (const b of 'XYZNKM') for (const t of ['polje', 'suma', 'brdo', 'grad']) for (const hp of [3, 12]) for (const k of [0, 1]) {
     const S = k ? naKartu(a + '.', '..', b + 'P') : naKartu(a, b), x = S.jedinice[0], y = S.jedinice[1]; S.tereni[indeks(S, y.x, y.y)] = t; y.hp = hp;
     const r = izracun(S, x, y), h = x.hp, e = napadni(S, x, y); if (!e) continue;
     n++; jednako([h - x.hp, Math.max(0, hp - r.steta), !y.hp], [r.kontra, y.hp, r.pada]);
@@ -111,6 +112,62 @@ test('s jednake visine vid je uzajaman', () => {
 test('magla ne odaje skrivenoga: hod završi zasjedom', () => {
   const [S, p, y] = proba('P', '.', '.', '.', '.', 'Y'); p.mp = 9; istina(!vidiJedinicu(S, 'mi', y), 'vidi se'); jednako(put(S, p, 0, 5).cijena, 5);
   const e = kreni(S, p, 0, 5); jednako([p.y, p.mp, e.zasjeda], [4, 5, y.id]);
+});
+
+/* ---------- avioni ---------- */
+test('tko koga može gađati u zraku i na aerodromu', () => {
+  const moze = (a, b, t = 'polje') => { const [S, x, y] = proba(a, b); S.tereni[1] = t; return mozeNapasti(S, x, y); };
+  jednako([...'TPOLB'].map(a => moze(a, 'M')), [false, true, true, true, false], 'u zraku');
+  jednako([...'TPOLB'].map(a => moze(a, 'M', 'aerodrom')), [true, true, false, true, true], 'na aerodromu');
+  jednako([...'XYZNKM'].map(b => moze('O', b)), [false, false, false, false, true, true], 'protuzračna');
+});
+test('šteta u zraku ne ovisi o terenu ispod aviona', () => {
+  jednako(['polje', 'suma', 'grad', 'rijeka', 'planina'].map(t => stetaNa('O', 'M', t)), [8, 8, 8, 8, 8]);
+  jednako([stetaNa('L', 'M', 'polje'), stetaNa('L', 'K', 'polje'), stetaNa('P', 'M', 'polje'), stetaNa('B', 'X', 'polje'), stetaNa('B', 'X', 'grad'), stetaNa('B', 'Y', 'grad')], [6, 5, 2, 8, 11, 3]);
+});
+test('avion prolazi preko kopna, a kopno ispod aviona, ali ne staju na isto polje', () => {
+  const [S, l] = proba('L', 'X', '.'); jednako([put(S, l, 0, 1), put(S, l, 0, 2).cijena], [null, 2]);
+  const [A, t] = proba('T', 'K', '.'); jednako([put(A, t, 0, 1), put(A, t, 0, 2).cijena], [null, 4]);
+  const [B, b] = proba('B', 'K', '.'); jednako(put(B, b, 0, 2), null, 'protivnički avion zatvara put');
+});
+test('avion vidi preko zaklona, a na aerodromu samo sa zemlje', () => {
+  const S = naKartu('L', 'p', '.', '.', '.', '.'); jednako([vidiPolje(S, 0, 4), vidiPolje(S, 0, 5)], [true, false]);
+  const A = naKartu('L', 'p', '.'); A.tereni[0] = 'aerodrom'; jednako(vidiPolje(A, 0, 2), false);
+});
+test('avion u zraku vidi se i iza planine, a prizemljen ne', () => {
+  const [S, p, k] = proba('P', 'p', 'K'); jednako(vidiJedinicu(S, 'mi', k), true);
+  const [A, q, m] = proba('P', 'p', 'K'); A.tereni[2] = 'aerodrom'; jednako(vidiJedinicu(A, 'mi', m), false);
+});
+test('let na skriveno zauzeto polje staje na zadnjem slobodnom', () => {
+  const [S, l, y1] = proba('L', '.', '.', '.', 'Y', 'Y'); istina(vidiJedinicu(S, 'mi', y1), 'prvi se vidi');
+  const e = kreni(S, l, 0, 5); jednako([l.y, e.zasjeda, l.mp], [3, S.jedinice[2].id, 9]);
+});
+test('protuzračna obrana uzvraća za druge, i kad je meta uništena', () => {
+  const S = naKartu('BY', '.N'), [b, y, n] = S.jedinice; istina(udaljenost(b, n) <= 2, 'domet'); let r = izracun(S, b, y); jednako([r.steta, r.kontra, r.uzvraca], [6, 4, n.id]);
+  y.hp = 2; r = izracun(S, b, y); jednako([r.pada, r.kontra], [true, 4]); napadni(S, b, y); jednako([b.hp, S.jedinice.length], [10, 2]);
+  const D = naKartu('BY.', '...', '...', '.N.'); jednako(izracun(D, ...D.jedinice).kontra, 1, 'izvan dometa uzvraća samo pješadija');
+});
+test('procjena izdaleka ne odaje protuzračnu obranu u magli, a na mjestu napada je točna', () => {
+  const S = naKartu('B', '.', '.', '.', 'X', '.'), [b, x] = S.jedinice, z = { ...x, id: 9, vrsta: 'protuzracna', hp: 12, y: 5 }; S.jedinice.push(z);
+  jednako(izracun(S, { ...b, y: 3 }, x).kontra, 0, 'izdaleka'); istina(kreni(S, b, 0, 3), 'let'); jednako(izracun(S, b, x).kontra, 4, 'na mjestu');
+});
+test('zaliha se troši napadom, a puni na aerodromu uz popravak', () => {
+  const [S, b, x] = proba('B', 'X', '.', '.', '.', '.', '.', '.'); x.cuva = true;
+  napadni(S, b, x); jednako(b.zaliha, 1); obnovi(S, 'mi'); jednako(b.zaliha, 1, 'u zraku se ne puni');
+  b.zaliha = 0; b.hp = 3; jednako(mozeNapasti(S, b, x), false, 'bez zalihe'); b.y = 7; S.tereni[7] = 'aerodrom';
+  jednako(krajPoteza(S), [{ tip: 'opskrba', tko: [b.id] }]); jednako([b.zaliha, b.hp], [2, 8]);
+});
+test('prizemljen ili prazan avion ne napada i ne uzvraća', () => {
+  const [S, l, k] = proba('L', 'K'); istina(izracun(S, l, k).kontra > 0, 'uzvrat'); k.zaliha = 0; jednako(izracun(S, l, k).kontra, 0);
+  k.zaliha = 3; S.tereni[1] = 'aerodrom'; jednako(izracun(S, l, k).kontra, 0); S.tereni[1] = 'polje'; S.tereni[0] = 'aerodrom'; jednako(mozeNapasti(S, l, k), false);
+});
+test('gubi tko ostane bez kopnenih jedinica', () => {
+  jednako([ishod(naKartu('PK')), ishod(naKartu('LX')), ishod(naKartu('PX'))], ['pobjeda', 'poraz', '']);
+});
+test('neprijateljski bombarder napada iz daljine, a prazan ide na aerodrom', () => {
+  const S = naKartu('T', '.', '.', '.', 'M', '.', '.', '.'), m = S.jedinice[1]; S.jedinice.push({ ...m, id: 9, vrsta: 'pjesadija', hp: 20, x: 0, y: 7, cuva: true, zaliha: undefined }); S.tereni[6] = 'aerodrom';
+  jednako(potezNeprijatelja(S, m).map(e => e.tip), ['hod', 'napad']); m.zaliha = 0; obnovi(S, 'oni'); jednako(potezNeprijatelja(S, m).map(e => e.tip), ['hod']); jednako(m.y, 6);
+  obnovi(S, 'oni'); jednako(m.zaliha, 2);
 });
 
 /* ---------- neprijatelj ---------- */
