@@ -1,0 +1,274 @@
+'use strict';
+/* Unos, prikaz stanja i animacije. Stanje mijenjaju samo kreni(), napadni() i krajPoteza(). */
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TRAJANJE_KORAKA = 170;
+
+let S = novoStanje();
+let odabran = 0;          // id naše jedinice, 0 je nijedna
+let meta = 0;             // id dodirnutog neprijatelja
+let P = null;             // putovi odabrane jedinice
+let plan = null;          // pregled puta prije potvrde
+let polje = null;         // dodirnuto polje do kojeg nema puta, ili bez odabrane jedinice
+let poruka = '';          // što se upravo dogodilo, do sljedećeg dodira
+let radi = '';            // tko se upravo miče ('mi' ili 'oni'); dok nije prazno, unos čeka
+let likovi = [];          // ono što se vidi; u animaciji položaj i HP kasne za stanjem
+let vid = null;           // snimka vida koja se prikazuje; i ona u animaciji kasni za stanjem
+let brojke = [], hici = [], prasci = [];
+let ceka = false, metaMis = false, bliziR = 0;       // bliziR: zoom na koji se vraća gumb za cijelu kartu
+
+const jedinica = id => S.jedinice.find(j => j.id === id);
+const covjek = () => jedinica(odabran);
+const lik = id => likovi.find(l => l.id === id);
+const mala = s => s[0].toLowerCase() + s.slice(1);
+const vidljivaNa = p => S.jedinice.find(j => j.x === p.x && j.y === p.y && vid.znani.includes(j.id));
+const predznak = n => n < 0 ? `−${-n}` : `+${n}`;
+/* rod za glagole u porukama */
+const ROD = { tenk: ['uništen', 'stao'], pjesadija: ['uništena', 'stala'], topnistvo: ['uništeno', 'stalo'] };
+
+function prikaziVid(sn) { vid = sn; for (const l of likovi) l.skriven = !sn.znani.includes(l.id); }
+function noviLikovi() {
+  likovi = S.jedinice.map(j => ({ id: j.id, vrsta: j.vrsta, strana: j.strana, a: j, b: j, u: 0, hp: j.hp, hod: 0, vidi: 1, dx: 0, lijevo: j.strana === 'oni', pogoden: false }));
+  for (const l of likovi) l.a = l.b = { x: l.a.x, y: l.a.y };
+  prikaziVid(slikaVida(S)); smjesti();
+}
+const smjesti = () => { for (const l of likovi) { const a = sredina(S, l.a.x, l.a.y), b = sredina(S, l.b.x, l.b.y); l.px = a.x + (b.x - a.x) * l.u + l.dx * R; l.py = a.y + (b.y - a.y) * l.u; } };
+
+/* ---------- prikaz ---------- */
+const mete = j => S.jedinice.filter(q => mozeNapasti(S, j, q));
+const meteOdande = (j, p) => j.napao || VRSTE[j.vrsta].mirno ? [] : S.jedinice.filter(q => q.strana !== 'mi' && vid.znani.includes(q.id) && dobacuje(S, { ...j, x: p.x, y: p.y }, q));
+const imaPosla = j => mozeDalje(S, j) || mete(j).length > 0;
+const nase = () => S.jedinice.filter(q => q.strana === 'mi');
+function osvjezi() {
+  for (const l of likovi) { const t = jedinica(l.id); l.gotov = !radi && t && t.strana === 'mi' && !imaPosla(t); }
+  const j = covjek(), q = jedinica(meta) || j, v = q && VRSTE[q.vrsta], gotovo = !radi && ishod(S);
+  $('potez').textContent = radi === 'oni' ? 'Neprijatelj igra' : `Potez ${S.potez}.`;
+  $('ime').textContent = q ? v.ime : 'Ništa nije odabrano'; $('ime').className = q ? q.strana : '';
+  $('mp').replaceChildren(); $('brojke').replaceChildren();
+  const zlatno = t => { const b = document.createElement('b'); b.textContent = t; return b; };
+  if (q) {
+    const hp = document.createElement('small'); hp.textContent = `HP ${Math.round(lik(q.id).hp)}/${v.hp}`; $('ime').append(hp);
+    const mp = q.strana === 'mi' ? q.mp : v.mp, trosi = q === j && plan && plan.cijena <= mp;
+    $('mp').append(q.strana === 'mi' ? `MP ${mp}/${v.mp}` : `MP ${v.mp}`); if (trosi) $('mp').append(zlatno(` → ${mp - plan.cijena}`));
+    const z = zaklon(S, q), [d1, d2] = v.domet;
+    $('brojke').append(`Napad: ljudi ${v.napad.meko}, oklop ${v.napad.oklop}`, document.createElement('br'), `Obrana ${v.obrana}`);
+    if (z && !radi) $('brojke').append(zlatno(` ${predznak(z)} ${mala(TERENI[teren(S, q.x, q.y)].ime)}`));
+    $('brojke').append(`, domet ${d1 === d2 ? d1 : `${d1} do ${d2}`}, vid ${v.vid}`);
+  }
+  $('info').textContent = opis(j);
+  $('kraj').disabled = $('sljedeca').disabled = !!radi;
+  $('kraj').textContent = gotovo ? 'Nova bitka' : 'Kraj poteza';
+  const jos = nase().filter(imaPosla).length;
+  if (gotovo || !jos) $('sljedeca').disabled = true;
+  $('kraj').classList.toggle('gotovo', !radi && (!!gotovo || !jos));
+  nacrtaj();
+}
+/* zaklon terena riječima; bez jedinice piše za obje klase */
+function zaklonTekst(t, j) {
+  const z = TERENI[t].zaklon;
+  if (j) { const n = z[VRSTE[j.vrsta].klasa]; return n ? ` (zaklon ${predznak(n)})` : ''; }
+  return z.meko || z.oklop ? `, zaklon: ljudi ${predznak(z.meko)}, tenk ${predznak(z.oklop)}` : '';
+}
+function pregledNapada(r, q) {
+  const z = r.zaklon ? ` (${mala(TERENI[teren(S, q.x, q.y)].ime)} ${predznak(-r.zaklon)})` : '';
+  return `Šteta ${r.steta}${z}, ${r.pada ? 'uništava ga' : r.kontra ? `uzvrat ${r.kontra}` : 'bez uzvrata'}.`;
+}
+function opis(j) {
+  if (poruka || radi) return poruka;
+  const q = jedinica(meta);
+  if (q) {
+    if (!j) return 'Neprijatelj. Prvo odaberi svoju jedinicu.';
+    if (mozeNapasti(S, j, q)) return `${pregledNapada(izracun(S, j, q), q)} ${metaMis ? 'Klikni' : 'Dodirni ponovno'} za napad.`;
+    if (j.napao) return 'Ova jedinica je već napala.';
+    if (!smijePucati(j)) return 'Topništvo se kretalo, pa ovaj potez ne gađa.';
+    const d = udaljenost(j, q), v = VRSTE[j.vrsta];
+    return d < v.domet[0] ? 'Preblizu: topništvo gađa na 2 i 3 polja.' : d > v.domet[1] ? 'Predaleko za napad.' : 'Nešto zaklanja pogled.';
+  }
+  if (plan) {
+    const t = teren(S, plan.x, plan.y), ime = TERENI[t].ime + zaklonTekst(t, j);
+    if (plan.cijena > j.mp) return `${ime}: predaleko, put stoji ${plan.cijena} MP, a ostalo je ${j.mp}.`;
+    return `${ime}: ${plan.cijena} MP. ${plan.mis ? 'Klikni' : 'Dodirni ponovno'} za polazak.${VRSTE[j.vrsta].mirno && !j.napao ? ' Nakon hoda ne gađa.' : ''}`;
+  }
+  if (polje) {
+    const t = teren(S, polje.x, polje.y), c = v => VRSTE[v].cijena[t];
+    if (j) return `${TERENI[t].ime}: ${c(j.vrsta) ? 'nema slobodnog puta' : 'ova jedinica ne može ovamo'}.`;
+    return `${TERENI[t].ime}${zaklonTekst(t)}. ${c('pjesadija') ? `MP: tenk ${c('tenk') || 'ne može'}, pješadija ${c('pjesadija')}, top ${c('topnistvo') || 'ne može'}.` : 'Neprohodno.'}`;
+  }
+  if (!j) return 'Dodirni svoju jedinicu (plavi podložak). Kartu pomiči prstom, a zumiraj s dva.';
+  if (mete(j).length) return `Dodirni crveno polje za pregled napada${mozeDalje(S, j) ? ' ili se pomakni' : ''}.`;
+  if (j.napao) return 'Napad je gotov. Odaberi sljedeću jedinicu.';
+  return mozeDalje(S, j) ? 'Odaberi jedno od svijetlih polja.' : 'Nema dovoljno bodova za dalje.';
+}
+function nacrtaj() { if (!ceka) { ceka = true; requestAnimationFrame(slika); } }
+let zadnje = 0;
+function slika(t) {
+  ceka = false;
+  const dt = Math.min(50, t - zadnje); zadnje = t;
+  for (const a of [...anim]) {
+    a.t0 ??= t;
+    const k = Math.min(1, (t - a.t0) / a.ms); a.f(k);
+    if (k === 1) { anim.splice(anim.indexOf(a), 1); a.gotovo(); }
+  }
+  const klize = klizi(calm ? 1 : 1 - Math.exp(-dt / 110));
+  prikazi();
+  if (anim.length || klize) nacrtaj();
+}
+function prikazi() {
+  smjesti();
+  const j = radi || ishod(S) ? null : covjek(), q = j && jedinica(meta), tek = !!(plan && j && plan.cijena <= j.mp), naMeti = j ? tek ? meteOdande(j, plan) : mete(j) : [];
+  /* pregled napada: brojke na jedinicama i dio HP-a koji bi otišao */
+  const r = q && naMeti.includes(q) ? izracun(S, j, q) : null, najava = [];
+  for (const l of likovi) {
+    const t = jedinica(l.id);
+    l.gubi = r ? l.id === q.id ? r.steta : l.id === j.id ? r.kontra : 0 : 0;
+    l.odnos = naMeti.includes(t) ? razmjena(izracun(S, tek ? { ...j, x: plan.x, y: plan.y } : j, t)) : 0;
+    if (l.gubi) najava.push({ l, tekst: `−${l.gubi}`, k: 0, visina: -.05, boja: l.id === q.id ? '#fff' : '#ffb3a3' });
+  }
+  crtaj(S, { likovi, odabran, meta: radi ? 0 : meta, doseg: j ? doseg(S, j, P) : [], mete: naMeti, tek, vidi: vid.v, brojke: [...brojke, ...najava], hici, prasci, polje, plan: plan && j ? { ...plan, od: lik(odabran) } : null, moze: tek });
+}
+/* je li napad isplativ: 1 dobar, -1 loš, 0 podjednako */
+const razmjena = r => r.pada || r.steta >= r.kontra * 2 + 1 ? 1 : r.kontra >= r.steta ? -1 : 0;
+
+/* ---------- animacije ---------- */
+const anim = [];
+const animiraj = (ms, f = () => {}) => new Promise(gotovo => { anim.push({ ms: calm ? 1 : ms, f, gotovo }); nacrtaj(); });
+const pauza = ms => new Promise(r => setTimeout(r, ms));
+function okreni(l, p) { const a = sredina(S, l.a.x, l.a.y), b = sredina(S, p.x, p.y); if (Math.abs(b.x - a.x) > 1) l.lijevo = b.x < a.x; }
+async function hodaj(e) {
+  const l = lik(e.tko), n = e.polja.length - 1, prije = vid.znani, nas = l.strana === 'mi';
+  if (n && e.snimke.some(q => q.znani.includes(l.id))) {
+    let na = 0;
+    gledaj(S, e.polja[n]);
+    await animiraj(n * TRAJANJE_KORAKA, k => {
+      const u = k * n, i = Math.min(n - 1, Math.floor(u)), sad = Math.round(u);
+      l.a = e.polja[i]; l.b = e.polja[i + 1]; l.u = u - i; l.hod = .01 + u * Math.PI * 2; okreni(l, l.b);
+      while (na < sad) prikaziVid(e.snimke[++na]);
+    });
+  }
+  l.a = l.b = e.polja[n]; l.u = l.hod = 0; prikaziVid(e.snimke[n]);
+  if (!nas) return;
+  const novi = vid.znani.filter(id => !prije.includes(id)).map(id => mala(VRSTE[lik(id).vrsta].ime));
+  if (e.zasjeda) poruka = `Zasjeda! ${VRSTE[l.vrsta].ime} je ${ROD[l.vrsta][1]}, ispred je neprijatelj: ${mala(VRSTE[lik(e.zasjeda).vrsta].ime)}.`;
+  else if (novi.length) poruka = `Na vidiku: ${novi.join(', ')}.`;
+}
+/* hitac, prasak, brojka i pad HP-a */
+async function udarac(a, b, kolicina, hp, daljina) {
+  const od = b.hp, h = { a, b, k: 0, luk: daljina > 1 }, natrag = b.px < a.px ? 1 : -1;
+  okreni(a, b.a); okreni(b, a.a);
+  hici.push(h); animiraj(180, k => { a.dx = natrag * Math.sin(k * Math.PI) * .12; });
+  await animiraj(daljina > 1 ? 480 : 190, k => { h.k = k; }); hici = hici.filter(q => q !== h);
+  const br = { l: b, tekst: `−${kolicina}`, k: 0 }, pr = { l: b, k: 0, velik: !hp }; brojke.push(br); prasci.push(pr);
+  animiraj(950, k => { br.k = k; }).then(() => { brojke = brojke.filter(q => q !== br); nacrtaj(); });
+  animiraj(hp ? 380 : 650, k => { pr.k = k; }).then(() => { prasci = prasci.filter(q => q !== pr); nacrtaj(); });
+  await animiraj(200, k => { b.hp = od + (hp - od) * k; b.pogoden = k < .5; });
+  osvjezi(); await pauza(420);
+  if (!hp) { await animiraj(350, k => { b.vidi = 1 - k; }); likovi = likovi.filter(l => l !== b); }
+}
+async function borba(e) {
+  const a = lik(e.tko), b = lik(e.meta), unisten = l => ` ${VRSTE[l.vrsta].ime}: ${ROD[l.vrsta][0]}.`;
+  a.skriven = b.skriven = false;                     // tko napadne iz magle, na trenutak se oda
+  gledaj(S, b.a); gledaj(S, a.a);
+  poruka = `${a.strana === 'mi' ? 'Tvoj napad' : 'Neprijatelj napada'}: ${mala(VRSTE[a.vrsta].ime)}, šteta ${e.steta}.`; osvjezi();
+  await udarac(a, b, e.steta, e.hpMete, e.daljina);
+  if (!e.hpMete) poruka += unisten(b);
+  else if (e.kontra) { poruka += ` Uzvrat ${e.kontra}.`; osvjezi(); await udarac(b, a, e.kontra, e.hp, e.daljina); if (!e.hp) poruka += unisten(a); }
+  prikaziVid(e.snimka);
+}
+async function odigraj(dogadaji, strana) {
+  radi = strana; ocisti(); osvjezi();
+  let uMagli = false;
+  for (const e of dogadaji) {
+    if (e.tip === 'hod' && !e.snimke.some(q => q.znani.includes(e.tko))) uMagli = true;
+    await (e.tip === 'hod' ? hodaj(e) : borba(e));
+  }
+  if (!poruka && uMagli) poruka = 'Čuju se motori u magli.';
+  radi = '';
+  if (!covjek()) odabran = 0;
+  P = odabran ? putovi(S, covjek()) : null;
+  const kraj = ishod(S);
+  if (kraj) { poruka = kraj === 'pobjeda' ? `Pobjeda u ${S.potez}. potezu! Neprijatelj je razbijen.` : `Poraz u ${S.potez}. potezu. Izgubljene su sve jedinice.`; vid.v = vid.v.map(() => true); prikaziVid({ v: vid.v, znani: S.jedinice.map(j => j.id) }); }
+  osvjezi();
+}
+
+/* ---------- unos ---------- */
+function ocisti() { plan = polje = null; meta = 0; poruka = ''; }
+function odaberi(id) { odabran = id; ocisti(); P = id ? putovi(S, covjek()) : null; osvjezi(); }
+function pregled(p, mis) {
+  ocisti();
+  const tko = vidljivaNa(p), j = covjek();
+  if (tko) { if (tko.strana !== 'mi') { meta = tko.id; metaMis = mis; } return; }
+  const q = j && put(S, j, p.x, p.y, P);
+  if (q) plan = { ...q, ...p, mis }; else polje = p;
+}
+function dodir(p, mis) {
+  if (radi || ishod(S)) return;
+  if (!p) return odaberi(0);
+  const tko = vidljivaNa(p), j = covjek();
+  if (tko && tko.strana === 'mi') return odaberi(tko.id === odabran ? 0 : tko.id);
+  if (tko && tko.id === meta && j && mozeNapasti(S, j, tko)) return odigraj([napadni(S, j, tko)], 'mi');
+  if (plan && plan.x === p.x && plan.y === p.y && plan.cijena <= j.mp) return odigraj([kreni(S, j, p.x, p.y)], 'mi');
+  pregled(p, mis); osvjezi();
+}
+function sljedeca() {
+  const red = nase().filter(imaPosla); if (radi || !red.length) return;
+  const j = red[(red.findIndex(q => q.id === odabran) + 1) % red.length];
+  odaberi(j.id); gledaj(S, j, true); nacrtaj();
+}
+const naPlatnu = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+
+/* jedan prst pomiče kartu, dva zumiraju, a kratak dodir bira */
+const prsti = new Map();
+let vuce = false, podMisem = '';
+const razmak = () => { const [a, b] = [...prsti.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
+cv.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  const [x, y] = naPlatnu(e); if (!prsti.size) vuce = false; else vuce = true;
+  prsti.set(e.pointerId, { x, y, x0: x, y0: y }); try { cv.setPointerCapture(e.pointerId); } catch { /* pokazivač je već otišao */ }
+});
+cv.addEventListener('pointermove', e => {
+  const p = prsti.get(e.pointerId), [x, y] = naPlatnu(e);
+  if (!p) { if (e.pointerType === 'mouse') lebdi(x, y); return; }
+  if (!vuce && Math.hypot(x - p.x0, y - p.y0) < (e.pointerType === 'mouse' ? 5 : 11)) return;
+  const prije = prsti.size === 2 ? razmak() : null, dx = x - p.x, dy = y - p.y; vuce = true; p.x = x; p.y = y;
+  if (prije) { const s = razmak(); pomakni(s.x - prije.x, s.y - prije.y); zumiraj(s.d / prije.d, s.x, s.y); } else if (prsti.size === 1) pomakni(dx, dy);
+  nakonZooma();
+});
+cv.addEventListener('pointerup', e => { const p = prsti.get(e.pointerId); prsti.delete(e.pointerId); if (p && !vuce) dodir(poljeNa(S, p.x0, p.y0), e.pointerType === 'mouse'); });
+cv.addEventListener('pointercancel', e => prsti.delete(e.pointerId));
+cv.addEventListener('wheel', e => { e.preventDefault(); zumiraj(Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * .0016), ...naPlatnu(e)); nakonZooma(); }, { passive: false });
+/* mišem se put i meta vide već pri prelasku, pa je za polazak ili napad dovoljan jedan klik */
+function lebdi(x, y) {
+  if (radi || !odabran || ishod(S)) return;
+  const p = poljeNa(S, x, y), sad = p ? `${p.x},${p.y}` : '';
+  if (sad === podMisem) return;
+  podMisem = sad; if (p) pregled(p, true); else ocisti(); osvjezi();
+}
+cv.addEventListener('pointerleave', e => { if (e.pointerType !== 'mouse') return; podMisem = ''; if (!radi && (plan || polje || meta)) { ocisti(); osvjezi(); } });
+addEventListener('contextmenu', e => e.preventDefault());
+for (const t of ['gesturestart', 'gesturechange', 'dblclick']) addEventListener(t, e => e.preventDefault(), { passive: false });
+
+const cijela = () => R <= Rmin * 1.02;
+function nakonZooma() { $('cijela').setAttribute('aria-pressed', cijela()); nacrtaj(); }
+$('cijela').onclick = () => {
+  const f = covjek() || nase()[0] || S.jedinice[0];
+  if (cijela()) { R = Math.max(bliziR || 40, Rmin * 1.4); stegni(); gledaj(S, f, true); klizi(1); }
+  else { bliziR = R; zumiraj(0, W / 2, H / 2); }
+  nakonZooma();
+};
+$('sljedeca').onclick = sljedeca;
+$('kraj').onclick = () => {
+  if (radi) return;
+  if (!ishod(S)) return odigraj(krajPoteza(S), 'oni');
+  S = novoStanje(); brojke = []; hici = []; prasci = []; noviLikovi(); odaberi(0); gledaj(S, nase()[0], true);
+};
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape' && !radi && !ishod(S)) odaberi(0);
+  if (e.key === 'Tab' && !radi) { e.preventDefault(); sljedeca(); }
+  const s = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key];
+  if (s) { pomakni(...s); nacrtaj(); }
+});
+
+/* crta odmah, jer promjena veličine briše platno */
+new ResizeObserver(() => { velicina(S); if (W) prikazi(); nakonZooma(); }).observe($('mapa'));
+velicina(S); noviLikovi(); gledaj(S, { x: 3, y: 6 }, true); klizi(1); osvjezi();
