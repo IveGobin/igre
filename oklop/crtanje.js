@@ -273,6 +273,9 @@ function crtajHP(l) {
     ctx.beginPath(); ctx.moveTo(u, v + g * r); ctx.lineTo(u + r, v - g * r * .8); ctx.lineTo(u - r, v - g * r * .8); ctx.closePath();
     ctx.fillStyle = l.odnos > 0 ? '#9be04f' : '#ff6a52'; ctx.strokeStyle = TINTA; ctx.lineWidth = 3; ctx.stroke(); ctx.fill();
   }
+  if (l.ceka) {                                      // zlatna točka: naša jedinica koja još čeka svoj potez
+    ctx.beginPath(); ctx.arc(l.px - R * .56, y + h / 2, Math.max(5, R * .17), 0, 7); ctx.fillStyle = '#ffd24a'; ctx.strokeStyle = TINTA; ctx.lineWidth = Math.max(2, R * .06); ctx.stroke(); ctx.fill();
+  }
   ctx.beginPath(); ctx.roundRect(x, y, w, h, 3); ctx.clip();
   ctx.fillStyle = '#4b4740'; ctx.fillRect(x, y, w, h);
   const m = VRSTE[l.vrsta].hp; ctx.fillStyle = bojaLika(l); ctx.fillRect(x, y, w * l.hp / m, h);

@@ -41,9 +41,11 @@ const smjesti = () => { for (const l of likovi) { const a = sredina(S, l.a.x, l.
 const mete = j => S.jedinice.filter(q => mozeNapasti(S, j, q));
 const meteOdande = (j, p) => j.napao || VRSTE[j.vrsta].mirno ? [] : S.jedinice.filter(q => q.strana !== 'mi' && vid.znani.includes(q.id) && dobacuje(S, { ...j, x: p.x, y: p.y }, q));
 const imaPosla = j => mozeDalje(S, j) || mete(j).length > 0;
+/* čeka potez: još nije ništa napravila ili upravo sada ima koga napasti; ostatak MP-a nakon hoda ne računa se */
+const cekaPotez = j => mete(j).length > 0 || !j.hodao && !j.napao && mozeDalje(S, j);
 const nase = () => S.jedinice.filter(q => q.strana === 'mi');
 function osvjezi() {
-  for (const l of likovi) { const t = jedinica(l.id); l.gotov = !radi && t && t.strana === 'mi' && !imaPosla(t); }
+  for (const l of likovi) { const t = jedinica(l.id); const nas = !radi && t && t.strana === 'mi' && !ishod(S); l.gotov = nas && !imaPosla(t); l.ceka = nas && cekaPotez(t); }
   const j = covjek(), q = jedinica(meta) || j, v = q && VRSTE[q.vrsta], gotovo = !radi && ishod(S);
   $('potez').textContent = radi === 'oni' ? 'Neprijatelj igra' : S.cilj.rok ? `Potez ${Math.min(S.potez, S.cilj.rok)}/${S.cilj.rok}` : `Potez ${S.potez}.`;
   $('ime').textContent = q ? v.ime : 'Ništa nije odabrano'; $('ime').className = q ? q.strana : '';
@@ -71,8 +73,9 @@ function osvjezi() {
   $('kupi').disabled = !!radi || !!gotovo; $('kupi').textContent = nudi ? 'Zatvori' : 'Kupi'; $('kupi').classList.toggle('ima', !radi && !gotovo && ponuda().some(v => !zapreka(v)));
   $('kraj').disabled = $('sljedeca').disabled = !!radi;
   $('kraj').textContent = gotovo ? 'Dalje' : 'Kraj poteza';
-  const jos = nase().filter(imaPosla).length;
-  if (gotovo || !jos) $('sljedeca').disabled = true;
+  const jos = radi ? 0 : nase().filter(cekaPotez).length;
+  $('sljedeca').textContent = jos && !gotovo ? `Sljedeća (${jos})` : 'Sljedeća';
+  if (gotovo || !nase().some(imaPosla)) $('sljedeca').disabled = true;
   $('kraj').classList.toggle('gotovo', !radi && (!!gotovo || !jos));
   const sv = !radi && !gotovo && M.savjeti?.find(([f]) => f(S, { j, plan, nudi, roba, meta: jedinica(meta) })); $('savjet').hidden = !sv; if (sv) $('savjet').textContent = sv[1];
   nacrtaj();
@@ -270,7 +273,7 @@ function spremi() {
   try { localStorage.setItem(KLJUC, JSON.stringify(pamti)); } catch { /* pun ili zabranjen */ }
 }
 function pokreni(m, stanje) {
-  M = m; S = stanje || novoStanje(m); radi = ''; brojke = []; hici = []; prasci = []; anim.length = 0;
+  M = m; S = stanje || novoStanje(m); radi = ''; brojke = []; hici = []; prasci = []; anim.length = 0; zadnjiOdabran = 0;
   $('ploca').hidden = true; $('naslov').textContent = m.ime; document.body.classList.toggle('bezKupnje', !m.kupnja);
   podloga = null; R = 0; ciljKam = null; bliziR = 0; velicina(S); noviLikovi(); odaberi(0);
   const n = nase(), sred = n.length ? { x: Math.round(n.reduce((a, j) => a + j.x, 0) / n.length), y: Math.round(n.reduce((a, j) => a + j.y, 0) / n.length) } : { x: 0, y: 0 };
@@ -306,7 +309,8 @@ $('natrag').onclick = izbornik; $('oMisiji').onclick = oMisiji;
 
 /* ---------- unos ---------- */
 function ocisti() { nudi = false; roba = ''; gdje = -1; plan = polje = null; meta = 0; poruka = ''; }
-function odaberi(id) { odabran = id; ocisti(); P = id ? putovi(S, covjek()) : null; osvjezi(); }
+let zadnjiOdabran = 0;
+function odaberi(id) { odabran = id; if (id) zadnjiOdabran = id; ocisti(); P = id ? putovi(S, covjek()) : null; osvjezi(); }
 function pregled(p, mis) {
   ocisti();
   const tko = vidljivaNa(p), j = covjek();
@@ -339,8 +343,9 @@ for (const v of ponuda()) {
 }
 $('kupi').onclick = () => { if (radi || ishod(S)) return; if (nudi) odaberi(0); else otvoriKupnju(); };
 function sljedeca() {
-  const red = nase().filter(imaPosla); if (radi || !red.length) return;
-  const j = red[(red.findIndex(q => q.id === odabran) + 1) % red.length];
+  /* prvo one koje čekaju potez, a kad njih nema, one kojima je ostalo nešto MP-a; nastavlja od zadnje odabrane */
+  const ceka = nase().filter(cekaPotez), red = ceka.length ? ceka : nase().filter(imaPosla); if (radi || !red.length) return;
+  const j = red.find(q => q.id > zadnjiOdabran) || red[0];
   odaberi(j.id); gledaj(S, j, true); nacrtaj();
 }
 const naPlatnu = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
