@@ -5,9 +5,9 @@ const V3 = Math.sqrt(3), KY = .86, TINTA = '#1f1c16', SLOVA = '"Bahnschrift", "R
 const VISINA = { brdo: .16, rijeka: -.13 };          // koliko je polje uzdignuto, u polumjerima heksa
 const BOJE = {
   polje: ['#a5a765', '#9da05d', '#acad6c'], cesta: ['#a2a462'], most: ['#3f7486'], suma: ['#7d8a4e', '#768449'], brdo: ['#b59f66', '#ad975e'],
-  grad: ['#a89f83'], rijeka: ['#437b8e', '#3f7486'], jezevi: ['#9c9763'], aerodrom: ['#9aa062'], planina: ['#8f8d6d'],
+  grad: ['#a89f83'], rijeka: ['#437b8e', '#3f7486'], jezevi: ['#9c9763'], aerodrom: ['#9aa062'], tvornica: ['#98917a'], planina: ['#8f8d6d'],
 };
-const BOK = { rijeka: '#2a4f5c', most: '#2a4f5c', brdo: '#75603a' }, PUTNI = { cesta: 1, most: 1, grad: 1, aerodrom: 1 };
+const BOK = { rijeka: '#2a4f5c', most: '#2a4f5c', brdo: '#75603a' }, PUTNI = { cesta: 1, most: 1, grad: 1, aerodrom: 1, tvornica: 1 };
 
 /* ---------- kamera ---------- */
 /* R polumjer heksa na zaslonu, X0,Y0 sredina polja 0,0 na zaslonu */
@@ -98,6 +98,10 @@ function ukrasi(c, { t, x, y }, s) {
     lik('#a39a86', '#38332a', [-.95, -.2], [.95, -.2], [.95, .22], [-.95, .22]);
     for (let u = -.8; u < .9; u += .2) crta('#7d7564', .035, [u, -.18], [u, .2]);
     for (const v of [-.22, .24]) { crta('#38332a', .1, [-.95, v], [.95, v]); crta('#c9c0aa', .045, [-.95, v], [.95, v]); }
+  } else if (t === 'tvornica') {
+    for (const u of [.3, .56]) { lik('#8c4f3a', '#38332a', [u - .08, -.1], [u - .06, -.86], [u + .06, -.86], [u + .08, -.1]); crta('#d9d4c5', .07, [u - .05, -.7], [u + .05, -.7]); }     // dimnjaci
+    lik('#8d8a7e', '#38332a', [-.7, .2], [-.7, -.3], [-.7, -.56], [-.4, -.3], [-.4, -.56], [-.1, -.3], [-.1, -.56], [.2, -.3], [.72, -.3], [.72, .2]);                                 // hala s nazubljenim krovom
+    for (const u of [-.55, -.25, .05, .4]) lik('#e6cf7c', '#38332a', [u - .08, -.06], [u - .08, -.2], [u + .08, -.2], [u + .08, -.06]);
   } else if (t === 'aerodrom') {
     lik('#7f7d74', '#38352c', [-.86, .1], [.62, -.34], [.86, -.14], [-.6, .34]);                                    // pista
     for (const u of [-.52, -.16, .2, .54]) crta('#efe9d4', .05, [u - .07, -.01 - u * .3], [u + .09, -.06 - u * .3]);
@@ -256,6 +260,13 @@ function crtajJedinicu(l, oznacena) {
   ctx.scale(l.lijevo ? -.0112 : .0112, .0112); if (l.pogoden) ctx.filter = 'brightness(1.8)'; CRTEZI[l.vrsta](ctx, l.hod, VOJSKE[l.strana], l.strana === 'mi', l.visina); ctx.restore();
 }
 
+/* zastavica vlasnika u gornjem lijevom kutu zgrade; bijela je ničija */
+function crtajZastavu(s, tko) {
+  ctx.save(); ctx.translate(s.x - R * .52, s.y - R * .28); ctx.scale(Math.max(R, 26), Math.max(R, 26)); ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -.5); ctx.strokeStyle = TINTA; ctx.lineWidth = .07; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -.52); ctx.lineTo(.38, -.4); ctx.lineTo(0, -.26); ctx.closePath(); ctx.fillStyle = BOJA_STRANE[tko] || '#efead9'; ctx.lineWidth = .05; ctx.stroke(); ctx.fill(); ctx.restore();
+}
+
 /* ---------- cijela slika ---------- */
 /* o: vidi (polja koja vidimo, ostala su u magli), likovi, odabran, meta, doseg, mete (polja koja smije napasti; tek: tek nakon planiranog hoda),
    hici i prasci (animacije), brojke (štete u zraku), plan, moze (ima li MP-a za plan), polje (dodirnuto, bez plana) */
@@ -266,6 +277,7 @@ function crtaj(S, o) {
   const naZaslonu = s => s.x > -R && s.y > -R && s.x < W + R && s.y < H + R * 2;
   ctx.fillStyle = '#1a1f1aa8';
   o.vidi.forEach((v, i) => { if (v) return; const p = mjesto(S, i), s = sredina(S, p.x, p.y); if (naZaslonu(s)) { heks(ctx, s, R + .5); ctx.fill(); } });
+  S.tereni.forEach((t, i) => { if (!(t in PRIHOD)) return; const p = mjesto(S, i), s = sredina(S, p.x, p.y); if (naZaslonu(s)) crtajZastavu(s, o.vlasnik[i]); });
   const lagano = p => o.uZraku && teren(S, p.x, p.y) !== 'aerodrom';      // avion doseže pola karte: blaga oznaka da se magla i dalje vidi, a jaka samo za slijetanje
   for (const p of o.doseg) if (lagano(p)) { heks(ctx, sredina(S, p.x, p.y), R * .9); ctx.strokeStyle = '#ffeca866'; ctx.lineWidth = Math.max(1, R * .035); ctx.stroke(); }
   for (const p of o.doseg) if (!lagano(p)) { heks(ctx, sredina(S, p.x, p.y), R * .9); ctx.fillStyle = '#fff3b848'; ctx.fill(); ctx.strokeStyle = '#ffeca8'; ctx.lineWidth = Math.max(1.5, R * .055); ctx.stroke(); }

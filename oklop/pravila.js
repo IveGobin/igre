@@ -2,15 +2,20 @@
 /* Pravila igre, bez crtanja i unosa. Stanje S je običan objekt koji se da spremiti kao JSON.
    Heksovi su ravni na vrhu, a neparni stupci spušteni su za pola polja. */
 
-function novoStanje({ karta, jedinice = [] } = BITKA) {
-  const S = { sirina: karta[0].length, visina: karta.length, potez: 1, tereni: [], jedinice: [], trag: {} };   // trag: gdje je koja strana zadnji put vidjela protivnika
-  const dodaj = (vrsta, strana, x, y, cuva = false) => S.jedinice.push({ id: S.jedinice.length + 1, vrsta, strana, x, y, hp: VRSTE[vrsta].hp, mp: VRSTE[vrsta].mp, napao: false, hodao: false, cuva, zaliha: VRSTE[vrsta].zaliha });
+function novaJedinica(S, vrsta, strana, x, y) {
+  const v = VRSTE[vrsta], j = { id: S.iduci++, vrsta, strana, x, y, hp: v.hp, mp: v.mp, napao: false, hodao: false, cuva: false, zaliha: v.zaliha };
+  S.jedinice.push(j); return j;
+}
+function novoStanje({ karta, jedinice = [], vlasnik = {}, novac } = BITKA) {
+  const S = { sirina: karta[0].length, visina: karta.length, potez: 1, tereni: [], jedinice: [], iduci: 1, trag: {}, vlasnik: {}, novac: { mi: 0, oni: 0, ...novac } };   // trag: gdje je koja strana zadnji put vidjela protivnika
+  const dodaj = (vrsta, strana, x, y, cuva = false) => { novaJedinica(S, vrsta, strana, x, y).cuva = cuva; };
   karta.forEach((red, y) => [...red].forEach((znak, x) => {
     const j = JEDINICE_NA_KARTI[znak];
     if (j) dodaj(...j, x, y);
     S.tereni.push(j ? 'polje' : ZNAKOVI[znak]);
   }));
   for (const j of jedinice) dodaj(...j);
+  for (const strana in vlasnik) for (const [x, y] of vlasnik[strana]) S.vlasnik[indeks(S, x, y)] = strana;      // zgrade kojih nema na popisu su ničije
   return S;
 }
 
@@ -128,8 +133,11 @@ function kreni(S, j, x, y) {
     const c = VRSTE[j.vrsta].cijena[teren(S, q.x, q.y)];
     j.x = q.x; j.y = q.y; j.mp -= c; j.hodao = true; e.cijena += c; e.polja.push(q); e.snimke.push(slikaVida(S));
   }
+  const i = indeks(S, j.x, j.y);
+  if (n && zauzimljivo(S, j, i)) { S.vlasnik[i] = j.strana; e.zauzeo = i; }
   return e;
 }
+const zauzimljivo = (S, j, i) => !!VRSTE[j.vrsta].zauzima && S.tereni[i] in PRIHOD && S.vlasnik[i] !== j.strana;
 
 const mozeDalje = (S, j) => doseg(S, j).length > 0;
 
@@ -170,9 +178,33 @@ function napadni(S, a, b) {
   return { tip: 'napad', tko: a.id, meta: b.id, ...r, hpMete: b.hp, hp: a.hp, vidi, snimka: slikaVida(S) };
 }
 
-/* 'pobjeda', 'poraz' ili '' dok borba traje; gubi tko ostane bez kopnenih jedinica */
-const imaKopna = (S, strana) => S.jedinice.some(j => j.strana === strana && !avion(j));
+/* 'pobjeda', 'poraz' ili '' dok borba traje; gubi tko nema ni kopnenih jedinica ni tvornice */
+const imaKopna = (S, strana) => S.jedinice.some(j => j.strana === strana && !avion(j)) || zgrade(S, strana).some(i => S.tereni[i] === 'tvornica');
 const ishod = S => !imaKopna(S, 'oni') ? 'pobjeda' : !imaKopna(S, 'mi') ? 'poraz' : '';
+
+/* ---------- novac i kupnja ---------- */
+const zgrade = (S, strana) => Object.keys(S.vlasnik).map(Number).filter(i => S.vlasnik[i] === strana);
+const prihod = (S, strana) => zgrade(S, strana).reduce((z, i) => z + PRIHOD[S.tereni[i]], 0);
+/* prazne zgrade u kojima strana može kupiti tu vrstu */
+const slobodneZgrade = (S, strana, vrsta) => zgrade(S, strana).filter(i => PONUDA[S.tereni[i]]?.includes(vrsta) && !jedinicaNa(S, i % S.sirina, Math.floor(i / S.sirina)));
+/* Kupljena jedinica stoji u zgradi i igra tek od idućeg poteza. Nedopuštena kupnja vraća null. */
+function kupi(S, strana, vrsta, i) {
+  if (S.novac[strana] < VRSTE[vrsta].trosak || !slobodneZgrade(S, strana, vrsta).includes(i)) return null;
+  S.novac[strana] -= VRSTE[vrsta].trosak;
+  const j = Object.assign(novaJedinica(S, vrsta, strana, i % S.sirina, Math.floor(i / S.sirina)), { mp: 0, napao: true, nova: S.potez });
+  return { tip: 'kupnja', tko: j.id, snimka: slikaVida(S) };
+}
+/* kupnja neprijatelja: prvo dovoljno pješadije, PZO ako vidi avione, a dalje vrsta koje mu razmjerno najviše nedostaje */
+function nabava(S, strana) {
+  const broj = v => S.jedinice.filter(j => j.strana === strana && j.vrsta === v).length, dogadaji = [];
+  const probaj = v => { const i = slobodneZgrade(S, strana, v)[0], e = i === undefined ? null : kupi(S, strana, v, i); if (e) dogadaji.push(e); };
+  const kopno = S.jedinice.filter(j => j.strana === strana && !avion(j)).length;
+  if (kopno > 4 && broj('lovac') + broj('bombarder') < 2) probaj(broj('lovac') ? 'bombarder' : 'lovac');
+  const udio = { tenk: 1, pjesadija: 1.3, topnistvo: .6 }, V = vidljivo(S, strana);
+  probaj(broj('pjesadija') < 3 ? 'pjesadija' : !broj('protuzracna') && S.jedinice.some(j => j.strana !== strana && avion(j) && vidiJedinicu(S, strana, j, V)) ? 'protuzracna'
+    : Object.keys(udio).reduce((a, b) => broj(b) / udio[b] < broj(a) / udio[a] ? b : a));
+  return dogadaji;
+}
 
 /* ---------- neprijatelj i tijek poteza ---------- */
 const mjesto = (S, i) => ({ x: i % S.sirina, y: Math.floor(i / S.sirina) });
@@ -191,7 +223,7 @@ function najboljiNapad(S, j, polja, d = null) {
   return naj;
 }
 /* Napada ako ovaj potez može. Inače prilazi najbližem protivniku kojeg vidi, pa mjestu gdje ga je zadnji put vidio,
-   pa najbližem gradu koji ne vidi. Avion bez vidljive mete čeka, a prazan ili oštećen ide na aerodrom.
+   pa najbližoj tuđoj zgradi. Pješadija usput zauzima zgrade. Avion bez vidljive mete čeka, a prazan ili oštećen ide na aerodrom.
    Protuzračna obrana prati svoje. Tko čuva svoje mjesto, ne miče se s njega. */
 function potezNeprijatelja(S, j) {
   const P = putovi(S, j), dogadaji = [], ovdje = { x: j.x, y: j.y }, V = vidljivo(S, j.strana);
@@ -202,7 +234,7 @@ function potezNeprijatelja(S, j) {
   if (avion(j) && !j.cuva) {
     if (!leti(S, j) && (j.zaliha < v.zaliha || j.hp < v.hp * .7)) return dogadaji;
     if (j.zaliha === 0 || j.hp <= v.hp * .4) {
-      const dom = S.tereni.flatMap((x, i) => x === 'aerodrom' && !P.zauzeto.has(i) && P.d[i] < Infinity ? [i] : []).sort((a, b) => P.d[a] - P.d[b]);
+      const dom = S.tereni.flatMap((x, i) => x === 'aerodrom' && S.vlasnik[i] === j.strana && !P.zauzeto.has(i) && P.d[i] < Infinity ? [i] : []).sort((a, b) => P.d[a] - P.d[b]);
       if (dom.length) premaPolju(dom[0]);
       return dogadaji;
     }
@@ -212,8 +244,12 @@ function potezNeprijatelja(S, j) {
   const t = S.trag[j.strana];
   if (mete.length && !avion(j)) { const m = mete.reduce((a, b) => udaljenost(j, b) < udaljenost(j, a) ? b : a); S.trag[j.strana] = { x: m.x, y: m.y }; }
   else if (!avion(j) && t && V[indeks(S, t.x, t.y)]) S.trag[j.strana] = null;                         // tamo više nema nikoga
-  const naj = najboljiNapad(S, j, j.cuva || VRSTE[j.vrsta].mirno ? [ovdje] : [ovdje, ...doseg(S, j, P)], P.d);
-  if (naj) stani(naj.p);
+  /* pješadija prvo zauzme zgradu koju može doseći, tvornicu prije ostalih */
+  const plijen = j.cuva ? [] : S.tereni.flatMap((x, i) => zauzimljivo(S, j, i) && P.d[i] && P.d[i] < Infinity ? [{ i, v: P.d[i] - (x === 'tvornica' ? 3 : 0) }] : []).sort((a, b) => a.v - b.v);
+  const odmah = plijen.find(p => tuDo(p.i));
+  const naj = odmah ? null : najboljiNapad(S, j, j.cuva || VRSTE[j.vrsta].mirno ? [ovdje] : [ovdje, ...doseg(S, j, P)], P.d);
+  if (odmah) stani(mjesto(S, odmah.i));
+  else if (naj) stani(naj.p);
   else if (!j.cuva) {
     /* odredišta: mjesta s kojih bi mogao napasti; ona na kojima stoji netko njegov dolaze zadnja */
     let kamo = P.d.flatMap((d, i) => d && d < Infinity && mete.some(m => dobacuje(S, { ...j, ...mjesto(S, i) }, m)) ? [{ i, v: d + (P.zauzeto.has(i) ? 1000 : 0) }] : []);
@@ -222,10 +258,13 @@ function potezNeprijatelja(S, j) {
       const svoji = S.jedinice.filter(q => q.strana === j.strana && !avion(q) && !VRSTE[q.vrsta].stiti && !q.cuva).sort((a, b) => udaljenost(a, j) - udaljenost(b, j));
       if (svoji.length && udaljenost(svoji[0], j) > 1) kamo = susjedi(S, svoji[0].x, svoji[0].y).map(p => indeks(S, p.x, p.y)).filter(i => P.d[i] < Infinity && !P.zauzeto.has(i)).map(i => ({ i, v: P.d[i] }));
     } else if (!kamo.length && !mete.length) {
-      const q = S.trag[j.strana];
-      kamo = q ? [{ i: indeks(S, q.x, q.y), v: 0 }] : S.tereni.flatMap((x, i) => x === 'grad' && !V[i] ? [{ i, v: P.d[i] }] : []);
-      kamo = kamo.filter(k => P.d[k.i] && P.d[k.i] < Infinity);
+      const q = S.trag[j.strana], tude = S.tereni.flatMap((x, i) => S.vlasnik[i] && S.vlasnik[i] !== j.strana ? susjedi(S, i % S.sirina, Math.floor(i / S.sirina)).map(p => indeks(S, p.x, p.y)) : []);
+      if (q) kamo = [indeks(S, q.x, q.y)];
+      else if (!v.zauzima && tude.length) kamo = tude.some(i => !P.d[i]) ? [] : tude;           // ostali stanu pokraj zgrade da pješadiji ne zatvore ulaz
+      else kamo = S.tereni.flatMap((x, i) => x === 'grad' && !V[i] ? [i] : []);
+      kamo = kamo.filter(i => P.d[i] && P.d[i] < Infinity).map(i => ({ i, v: P.d[i] }));
     }
+    if (plijen.length && (!kamo.length || plijen[0].v < kamo[0].v || !mete.length)) kamo = plijen;
     kamo.sort((a, b) => a.v - b.v);
     if (kamo.length) premaPolju(kamo[0].i);
   }
@@ -234,12 +273,12 @@ function potezNeprijatelja(S, j) {
   return dogadaji;
 }
 
-/* početak poteza jedne strane; avionu na aerodromu puni zalihu i popravlja štetu. Vraća id-ove opskrbljenih. */
+/* početak poteza jedne strane: prihod, novi MP, a avionu na svom aerodromu puni zalihu i popravlja štetu. Vraća id-ove opskrbljenih. */
 function obnovi(S, strana) {
-  const opskrbljeni = [];
+  const opskrbljeni = []; S.novac[strana] += prihod(S, strana);
   for (const j of S.jedinice) if (j.strana === strana) {
     const v = VRSTE[j.vrsta]; j.mp = v.mp; j.napao = j.hodao = false;
-    if (avion(j) && !leti(S, j) && (j.zaliha < v.zaliha || j.hp < v.hp)) { j.zaliha = v.zaliha; j.hp = Math.min(v.hp, j.hp + POPRAVAK); opskrbljeni.push(j.id); }
+    if (avion(j) && !leti(S, j) && S.vlasnik[indeks(S, j.x, j.y)] === strana && (j.zaliha < v.zaliha || j.hp < v.hp)) { j.zaliha = v.zaliha; j.hp = Math.min(v.hp, j.hp + POPRAVAK); opskrbljeni.push(j.id); }
   }
   return opskrbljeni;
 }
@@ -249,6 +288,7 @@ function krajPoteza(S) {
   const dogadaji = [];
   obnovi(S, 'oni');
   for (const j of S.jedinice.filter(q => q.strana === 'oni')) if (j.hp > 0 && !ishod(S)) dogadaji.push(...potezNeprijatelja(S, j));
+  if (!ishod(S)) dogadaji.push(...nabava(S, 'oni'));
   S.potez++;
   const tko = obnovi(S, 'mi'); if (tko.length) dogadaji.push({ tip: 'opskrba', tko });
   return dogadaji;

@@ -154,7 +154,7 @@ test('procjena izdaleka ne odaje protuzračnu obranu u magli, a na mjestu napada
 test('zaliha se troši napadom, a puni na aerodromu uz popravak', () => {
   const [S, b, x] = proba('B', 'X', '.', '.', '.', '.', '.', '.'); x.cuva = true;
   napadni(S, b, x); jednako(b.zaliha, 1); obnovi(S, 'mi'); jednako(b.zaliha, 1, 'u zraku se ne puni');
-  b.zaliha = 0; b.hp = 3; jednako(mozeNapasti(S, b, x), false, 'bez zalihe'); b.y = 7; S.tereni[7] = 'aerodrom';
+  b.zaliha = 0; b.hp = 3; jednako(mozeNapasti(S, b, x), false, 'bez zalihe'); b.y = 7; S.tereni[7] = 'aerodrom'; S.vlasnik[7] = 'mi';
   jednako(krajPoteza(S), [{ tip: 'opskrba', tko: [b.id] }]); jednako([b.zaliha, b.hp], [2, 8]);
 });
 test('prizemljen ili prazan avion ne napada i ne uzvraća', () => {
@@ -165,9 +165,42 @@ test('gubi tko ostane bez kopnenih jedinica', () => {
   jednako([ishod(naKartu('PK')), ishod(naKartu('LX')), ishod(naKartu('PX'))], ['pobjeda', 'poraz', '']);
 });
 test('neprijateljski bombarder napada iz daljine, a prazan ide na aerodrom', () => {
-  const S = naKartu('T', '.', '.', '.', 'M', '.', '.', '.'), m = S.jedinice[1]; S.jedinice.push({ ...m, id: 9, vrsta: 'pjesadija', hp: 20, x: 0, y: 7, cuva: true, zaliha: undefined }); S.tereni[6] = 'aerodrom';
+  const S = naKartu('T', '.', '.', '.', 'M', '.', '.', '.'), m = S.jedinice[1]; S.jedinice.push({ ...m, id: 9, vrsta: 'pjesadija', hp: 20, x: 0, y: 7, cuva: true, zaliha: undefined }); S.tereni[6] = 'aerodrom'; S.vlasnik[6] = 'oni';
   jednako(potezNeprijatelja(S, m).map(e => e.tip), ['hod', 'napad']); m.zaliha = 0; obnovi(S, 'oni'); jednako(potezNeprijatelja(S, m).map(e => e.tip), ['hod']); jednako(m.y, 6);
   obnovi(S, 'oni'); jednako(m.zaliha, 2);
+});
+
+/* ---------- novac, zauzimanje i kupnja ---------- */
+test('zgradu zauzima samo pješadija koja na njoj stane', () => {
+  for (const z of 'gfe') { const [S, p] = proba('P', z, '.'); jednako([kreni(S, p, 0, 1).zauzeo, S.vlasnik[1]], [1, 'mi'], z); }
+  for (const j of 'TAOL') { const [S, q] = proba(j, 'g', '.'); kreni(S, q, 0, 1); jednako(S.vlasnik, {}, j); }
+  const [S, p] = proba('P', 'g', '.'); kreni(S, p, 0, 2); jednako(S.vlasnik, {}, 'samo prolazi');
+  const [A, a] = proba('P', 'g'); A.vlasnik[1] = 'oni'; kreni(A, a, 0, 1); jednako([A.vlasnik[1], prihod(A, 'oni')], ['mi', 0], 'oteto');
+});
+test('prihod dolazi na početku poteza i ovisi o zgradama', () => {
+  const S = novoStanje({ karta: ['Pgfe', 'gg.X'], vlasnik: { mi: [[1, 0], [2, 0], [3, 0]], oni: [[0, 1]] } }); S.jedinice[1].cuva = true;
+  jednako([prihod(S, 'mi'), prihod(S, 'oni')], [20, 10]); krajPoteza(S); jednako(S.novac, { mi: 20, oni: 10 });
+});
+test('kupnja: prava zgrada, vlasnik, novac i prazno polje', () => {
+  const S = novoStanje({ karta: ['fe', '.X'], vlasnik: { mi: [[0, 0], [1, 0]] }, novac: { mi: 250 } });
+  jednako([kupi(S, 'mi', 'lovac', 0), kupi(S, 'mi', 'tenk', 1), kupi(S, 'oni', 'tenk', 0), kupi(S, 'mi', 'tenk', 2)], [null, null, null, null]); jednako(S.novac.mi, 250);
+  const e = kupi(S, 'mi', 'tenk', 0), t = S.jedinice.find(j => j.id === e.tko); jednako([S.novac.mi, t.x, t.y, mozeDalje(S, t), smijePucati(t)], [150, 0, 0, false, false]);
+  jednako(kupi(S, 'mi', 'pjesadija', 0), null, 'zauzeto'); istina(kupi(S, 'mi', 'bombarder', 1), 'avion'); jednako(kupi(S, 'mi', 'lovac', 1), null, 'nema novca');
+  obnovi(S, 'mi'); istina(mozeDalje(S, t) && smijePucati(t), 'idući potez igra');
+});
+test('kupljena jedinica nikad ne dobije tuđi id', () => {
+  const S = novoStanje({ karta: ['fTX'], vlasnik: { mi: [[0, 0]] }, novac: { mi: 500 } }); S.jedinice[0].hp = 0; S.jedinice = S.jedinice.filter(j => j.hp);
+  kupi(S, 'mi', 'tenk', 0); jednako(S.jedinice.map(j => j.id), [2, 3]);
+});
+test('avion se ne opskrbljuje na tuđem aerodromu', () => {
+  const [S, b] = proba('B', '.', '.'); S.tereni[0] = 'aerodrom'; b.zaliha = 0; S.vlasnik[0] = 'oni'; jednako([obnovi(S, 'mi').length, b.zaliha], [0, 0]);
+});
+test('tko ima tvornicu, još nije izgubio', () => {
+  const S = naKartu('Pf'); S.vlasnik[1] = 'oni'; jednako(ishod(S), ''); kreni(S, S.jedinice[0], 1, 0); jednako(ishod(S), 'pobjeda');
+});
+test('neprijatelj zauzima i kupuje', () => {
+  const S = novoStanje({ karta: ['fg.Y....', '........', '.......P'], vlasnik: { oni: [[0, 0]] }, novac: { oni: 30 } }); S.jedinice[1].cuva = true;
+  const e = krajPoteza(S); jednako([S.vlasnik[1], e.at(-1).tip, S.novac.oni, S.jedinice.at(-1).vrsta], ['oni', 'kupnja', 0, 'pjesadija']);
 });
 
 /* ---------- neprijatelj ---------- */
@@ -196,7 +229,9 @@ function odigrajBitku(sjeme, pametan, bitka = BITKA) {
       const kamo = doseg(S, j), p = kamo[sl(kamo.length || 1)]; if (p && sl(3)) kreni(S, j, p.x, p.y);
       const m = S.jedinice.filter(q => mozeNapasti(S, j, q)); if (m.length) napadni(S, j, m[sl(m.length)]);
     }
+    if (!ishod(S) && pametan) nabava(S, 'mi');
     if (!ishod(S)) krajPoteza(S);
+    istina(S.novac.mi >= 0 && S.novac.oni >= 0, 'novac ispod nule');
     for (const j of S.jedinice) istina(j.hp > 0 && j.hp <= VRSTE[j.vrsta].hp && j.mp >= 0 && VRSTE[j.vrsta].cijena[teren(S, j.x, j.y)], 'neispravna jedinica ' + JSON.stringify(j));
     istina(new Set(S.jedinice.map(j => indeks(S, j.x, j.y))).size === S.jedinice.length, 'dvije jedinice na istom polju');
   }

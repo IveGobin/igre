@@ -14,10 +14,20 @@ svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-l
 header { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
 h1 { flex: 1; font-size: 27px; line-height: 1; font-weight: 700; }
 #potez { font-size: 18px; }
+#novac { font-size: 18px; white-space: nowrap; color: var(--zlato); font-weight: 700; } #novac small { font-size: 15px; font-weight: 400; color: var(--soft); }
+#novac::before { content: ''; display: inline-block; width: 13px; height: 13px; margin-right: 5px; border-radius: 50%; background: var(--zlato); box-shadow: inset 0 0 0 2px #a87c1d; vertical-align: -1px; }
 #mapa { position: relative; min-height: 0; background: #151814; }
 #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 #cijela { position: absolute; right: 8px; top: 8px; padding: 0; }
 #cijela[aria-pressed=true] { color: var(--zlato); border-color: var(--zlato); }
+
+#kupnja { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px; background: #1d211cee; border-top: 1px solid var(--rub); }
+#kupnja[hidden] { display: none; }
+#kupnja button { grid-template: auto auto / auto auto; align-content: center; justify-content: center; gap: 0 8px; padding: 4px 2px 6px; font-size: 16px; line-height: 1.15; }
+#kupnja canvas { width: 62px; height: 44px; grid-column: 1 / 3; }
+#kupnja b { color: var(--zlato); }
+#kupnja button.nema { opacity: .5; } #kupnja button.nema b { color: #ff9a80; }
+#kupnja button[aria-pressed=true] { border-color: var(--zlato); box-shadow: 0 0 0 2px var(--zlato); opacity: 1; }
 
 footer { display: grid; gap: 6px; padding: 9px 12px 12px; background: var(--pan); border-top: 1px solid var(--rub); }
 #jedinica { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
@@ -28,11 +38,12 @@ footer { display: grid; gap: 6px; padding: 9px 12px 12px; background: var(--pan)
 /* stalne visine: karta ne smije skakati kad se promijeni tekst */
 #brojke { height: 2.6em; } #brojke b { color: var(--zlato); }
 #info { height: 2.6em; color: var(--soft); text-wrap: pretty; }
-#gumbi { display: grid; grid-template-columns: 2fr 3fr; gap: 8px; margin-top: 2px; }
-#gumbi button { font-size: 19px; min-height: 52px; background: var(--bg); }
+#gumbi { display: grid; grid-template-columns: 1.15fr .8fr 1.45fr; gap: 8px; margin-top: 2px; }
+#gumbi button { font-size: 18px; min-height: 52px; background: var(--bg); }
 #gumbi #kraj { background: var(--crv); border-color: #d06a4f; font-weight: 700; }
+#gumbi #kupi.ima { color: var(--zlato); border-color: var(--zlato); }
 #kraj.gotovo { border-color: var(--zlato) !important; box-shadow: 0 0 0 2px var(--zlato); }
-@media (max-width: 350px) and (orientation: portrait) { #brojke, #info { font-size: 15.5px; } }
+@media (max-width: 350px) and (orientation: portrait) { #brojke, #info { font-size: 15.5px; } #gumbi button { font-size: 16px; } #kupnja button { font-size: 14px; gap: 0 5px; } h1 { font-size: 22px; } header { gap: 9px; } }
 @media (orientation: landscape) {
   body { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(215px, 30vw, 310px); }
   #mapa { grid-area: 1 / 1 / 3 / 2; }
@@ -41,4 +52,5 @@ footer { display: grid; gap: 6px; padding: 9px 12px 12px; background: var(--pan)
   #brojke, #info { height: auto; }
   #brojke { min-height: 2.6em; }
 }
-@media (orientation: landscape) and (max-width: 1000px) { h1 { display: none; } #potez { flex: 1; } #gumbi { grid-template-columns: 1fr 1.35fr; } #gumbi button { font-size: 16px; } }
+@media (orientation: landscape) and (max-width: 1000px) { h1 { display: none; } #potez { flex: 1; } #gumbi { grid-template-columns: 1.2fr 1fr; } #gumbi button { font-size: 16px; min-height: 48px; } #gumbi #kraj { grid-column: 1 / 3; } header { flex-wrap: wrap; } }
+@media (orientation: landscape) and (max-height: 480px) { #kupnja { grid-template-columns: repeat(6, 1fr); padding: 6px; } #kupnja button { font-size: 13.5px; gap: 0 5px; } }
