@@ -1,5 +1,6 @@
 'use strict';
 /* Unos, prikaz stanja i animacije. Stanje mijenjaju samo kreni(), napadni() i krajPoteza(). */
+const IZDANJE = new URL(document.currentScript.src).searchParams.get('v');     // broj iz index.html; povećaj ga ondje pri svakoj objavi da preglednik ne pokaže staro
 const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TRAJANJE_KORAKA = 170;
@@ -291,7 +292,7 @@ function izbornik() {
   ploca(el('div', 'vrh', nazad, el('h1', '', NASLOV)),
     t ? gumb('glavni', () => pokreni(tm, JSON.parse(JSON.stringify(t.S))), el('span', '', `Nastavi: ${tm.ime} `, el('small', '', `potez ${t.S.potez}`))) : '',
     t ? el('p', 'tiho', 'Prvi potez u drugoj misiji zamijenit će spremljenu.') : '',
-    el('h2', '', 'Vježbe ', el('small', '', 'možeš ih i preskočiti')), popis('vjezba'), el('h2', '', 'Povijesne bitke'), popis('bitka'), el('h2', '', 'Slobodna igra'), popis('slobodna'));
+    el('h2', '', 'Vježbe ', el('small', '', 'možeš ih i preskočiti')), popis('vjezba'), el('h2', '', 'Povijesne bitke'), popis('bitka'), el('h2', '', 'Slobodna igra'), popis('slobodna'), IZDANJE ? el('p', 'tiho', `Verzija ${IZDANJE}`) : '');
 }
 const zadatak = m => el('p', 'cilj', el('b', '', 'Zadatak'), m.zadatak);
 const glava = (m, naslov) => el('h1', '', naslov || m.ime);
