@@ -87,7 +87,7 @@ const BITKA = {
   ],
   /* čije je što na početku; ostalo je ničije */
   vlasnik: { mi: [[0, 7], [4, 7], [0, 5], [0, 8]], oni: [[13, 7], [10, 7], [10, 2], [13, 5], [13, 8]] },
-  novac: { mi: 40, oni: 100 },
+  novac: { mi: 60, oni: 100 },
   jedinice: [
     ['tenk', 'mi', 2, 7], ['tenk', 'mi', 1, 2], ['pjesadija', 'mi', 3, 8], ['pjesadija', 'mi', 3, 6], ['pjesadija', 'mi', 2, 1], ['pjesadija', 'mi', 4, 7], ['topnistvo', 'mi', 1, 7],
     ['protuzracna', 'mi', 2, 6], ['lovac', 'mi', 1, 9], ['bombarder', 'mi', 0, 8],

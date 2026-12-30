@@ -70,6 +70,7 @@ body.bezKupnje #gumbi { grid-template-columns: 2fr 3fr; }
 #ploca button, #ploca a { touch-action: pan-y; }
 #ploca .vrh { display: flex; align-items: center; gap: 12px; }
 #ploca .vrh a { color: inherit; }
+#ploca .zvuk[aria-pressed=true] { color: var(--zlato); }
 #ploca h2 { margin: 12px 0 0; font-size: 21px; line-height: 1.2; } #ploca h2 small { font-size: 16px; font-weight: 400; color: var(--soft); }
 #ploca p { font-size: 18px; line-height: 1.42; text-wrap: pretty; }
 #ploca .tiho { color: var(--soft); font-size: 16px; }

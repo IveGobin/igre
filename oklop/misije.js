@@ -120,7 +120,7 @@ const MISIJE = [
       ['pjesadija', 'mi', 10, 1], ['pjesadija', 'mi', 10, 3], ['pjesadija', 'mi', 10, 5], ['pjesadija', 'mi', 10, 7], ['pjesadija', 'mi', 10, 9], ['sherman', 'mi', 11, 2], ['sherman', 'mi', 11, 4], ['sherman', 'mi', 11, 6], ['sherman', 'mi', 11, 8], ['sherman', 'mi', 12, 5],
       ['topnistvo', 'mi', 10, 2], ['topnistvo', 'mi', 10, 6], ['topnistvo', 'mi', 10, 8], ['bombarder', 'mi', 13, 9], ['lovac', 'mi', 12, 9],
       ['pjesadija', 'oni', 7, 1, true], ['pjesadija', 'oni', 7, 4, true], ['pjesadija', 'oni', 7, 6, true], ['pjesadija', 'oni', 7, 9, true], ['pjesadija', 'oni', 3, 2, true], ['pjesadija', 'oni', 3, 8, true],
-      ['flak88', 'oni', 5, 3, true], ['flak88', 'oni', 4, 7, true], ['panzer4', 'oni', 3, 5], ['panzer4', 'oni', 2, 4], ['panzer4', 'oni', 2, 6], ['topnistvo', 'oni', 5, 5, true], ['lovac', 'oni', 1, 5]] },
+      ['flak88', 'oni', 5, 3, true], ['flak88', 'oni', 4, 7, true], ['panzer4', 'oni', 3, 5], ['panzer4', 'oni', 2, 4], ['panzer4', 'oni', 2, 6], ['panzer4', 'oni', 1, 3], ['topnistvo', 'oni', 5, 5, true], ['lovac', 'oni', 1, 5]] },
 
   { id: 'prohorovka', skupina: 'bitka', ime: 'Prohorovka', kada: '12. srpnja 1943.', kratko: 'Velik sudar tenkova kod Kurska.',
     uvod: ['Njemačka kod Kurska pokreće svoju posljednju veliku ofenzivu na istoku. Sovjeti su je očekivali i iskopali duboke obrambene crte, ali se njemačke oklopne divizije ipak probijaju prema gradiću Prohorovka.',
@@ -147,9 +147,46 @@ const MISIJE = [
     karta: ['..s..c..s..', '.s...c...s.', 's....c....s', '..s..c..s..', '.....c..s..', 'cccccgccccc', '..s..c.....', '.s...c..s..', 's....c....s', '..s..c..s..', '.....c.s...'],
     jedinice: [
       ['pjesadija', 'mi', 5, 5], ['pjesadija', 'mi', 5, 3], ['pjesadija', 'mi', 7, 4], ['pjesadija', 'mi', 7, 6], ['pjesadija', 'mi', 5, 7], ['pjesadija', 'mi', 3, 6], ['pjesadija', 'mi', 3, 4], ['sherman', 'mi', 4, 5], ['sherman', 'mi', 6, 5], ['topnistvo', 'mi', 5, 4], ['topnistvo', 'mi', 5, 6],
-      ['panzer4', 'oni', 0, 5], ['panzer4', 'oni', 10, 5], ['pjesadija', 'oni', 5, 0], ['pjesadija', 'oni', 1, 3], ['pjesadija', 'oni', 9, 3], ['pjesadija', 'oni', 9, 7], ['pjesadija', 'oni', 1, 8], ['pjesadija', 'oni', 8, 9], ['topnistvo', 'oni', 2, 1], ['topnistvo', 'oni', 9, 9]],
+      ['panzer4', 'oni', 0, 5], ['panzer4', 'oni', 10, 5], ['pjesadija', 'oni', 5, 0], ['pjesadija', 'oni', 1, 3], ['pjesadija', 'oni', 9, 3], ['pjesadija', 'oni', 9, 7], ['pjesadija', 'oni', 1, 8], ['pjesadija', 'oni', 8, 9], ['topnistvo', 'oni', 2, 1]],
     dolasci: [{ potez: 4, jedinice: [['panzer4', 'oni', 5, 0], ['panzer4', 'oni', 0, 5], ['pjesadija', 'oni', 10, 5], ['pjesadija', 'oni', 0, 6]] },
       { potez: 5, jedinice: [['bombarder', 'mi', 5, 10], ['bombarder', 'mi', 4, 10]] }, { potez: 8, jedinice: [['sherman', 'mi', 5, 10], ['sherman', 'mi', 4, 10], ['sherman', 'mi', 6, 10]] }] },
+
+  { id: 'mostovi', skupina: 'izmisljena', ime: 'Dva mosta', kratko: 'Dva prijelaza, a snage samo za jedan pravi udar.',
+    uvod: ['Rijeka dijeli dvije vojske. Prelaze je dva mosta, a iza svakoga čeka utvrđeni grad.', 'Tenkovi i topovi mogu samo preko mostova. Pješadija može i kroz vodu, ali joj za to treba cijeli potez i u rijeci je ranjiva.'],
+    zadatak: 'Zauzmi oba grada na istočnoj obali do kraja 12. poteza.', nakon: ['Na uskom prijelazu vrijedi više topništvo na svojoj obali nego još jedan tenk u redu na mostu.'],
+    cilj: { zauzmi: [[8, 2], [8, 8]], rok: 12 }, vlasnik: { oni: [[8, 2], [8, 8]] },
+    karta: ['..s..v..s...', '.s...v...s..', 'cccccmccgccc', '..s..v......', '.b...v..b.s.', '..s..vv...s.', '.....sv..b..', '..s...v.....', 'ccccccmcgccc', '.s....v...s.', '...s..v..s..'],
+    jedinice: [
+      ['tenk', 'mi', 2, 2], ['tenk', 'mi', 2, 8], ['tenk', 'mi', 1, 5], ['pjesadija', 'mi', 3, 1], ['pjesadija', 'mi', 3, 3], ['pjesadija', 'mi', 3, 7], ['pjesadija', 'mi', 3, 9], ['topnistvo', 'mi', 1, 2], ['topnistvo', 'mi', 1, 8], ['protuzracna', 'mi', 2, 5],
+      ['pjesadija', 'oni', 8, 2, true], ['pjesadija', 'oni', 8, 8, true], ['pjesadija', 'oni', 7, 7, true], ['pjesadija', 'oni', 9, 5], ['tenk', 'oni', 10, 3], ['tenk', 'oni', 10, 8], ['topnistvo', 'oni', 9, 1, true], ['topnistvo', 'oni', 9, 9, true], ['bombarder', 'oni', 11, 5]] },
+
+  { id: 'prepad', skupina: 'izmisljena', ime: 'Prepad', kratko: 'Mala skupina, jedan aerodrom, bez pojačanja.',
+    uvod: ['Neprijateljski bombarderi svaku noć polijeću s aerodroma duboko iza crte. Do njega se probija samo mala, brza skupina.', 'Straže su raspršene i svaka čuva svoje mjesto. Ne moraš se boriti sa svima: izviđaj lovcem i biraj put.'],
+    zadatak: 'Pješadijom zauzmi aerodrom na sjeveroistoku do kraja 9. poteza.', nakon: ['Magla rata radi i za tebe. Straža koja te ne vidi, ne može te ni zaustaviti.'],
+    cilj: { zauzmi: [[10, 2]], rok: 9 }, vlasnik: { oni: [[10, 2], [4, 5], [7, 8]] },
+    karta: ['s..s....ss..', '.s...b....s.', '....cccccce.', '.ss.c..s....', '...sc.bb..s.', 'ccccg....s..', '..s.c..s....', '.ss.cccc.b..', 's....s.g....', '..s.....s...'],
+    jedinice: [
+      ['tenk', 'mi', 0, 5], ['tenk', 'mi', 1, 5], ['pjesadija', 'mi', 0, 4], ['pjesadija', 'mi', 0, 6], ['pjesadija', 'mi', 1, 6], ['lovac', 'mi', 0, 7],
+      ['pjesadija', 'oni', 4, 5, true, 14], ['pjesadija', 'oni', 9, 3, true], ['pjesadija', 'oni', 10, 2, true, 14], ['tenk', 'oni', 7, 8, true], ['tenk', 'oni', 8, 2, true, 14], ['tenk', 'oni', 6, 2, true], ['topnistvo', 'oni', 10, 1, true], ['protuzracna', 'oni', 9, 1, true], ['pjesadija', 'oni', 7, 3]] },
+
+  { id: 'klanac', skupina: 'izmisljena', ime: 'Klanac', kratko: 'Obrani prolaz od valova i kupuj pojačanja.',
+    uvod: ['Kroz planine vodi samo jedna cesta, a neprijatelj njome šalje sve jače valove. Ti držiš grad na izlazu iz klanca.', 'Iza tebe su tvornica i dva grada. Svaki potez biraš: jeftina pješadija odmah ili štednja za tenk.'],
+    zadatak: 'Kad završi 12. potez, grad na izlazu iz klanca mora biti tvoj.', nakon: ['Uzak prolaz neprijatelju oduzima brojčanu prednost, jer ne mogu svi napasti odjednom.'],
+    kupnja: true, novac: { mi: 100 }, cilj: { drzi: [[5, 8]], rok: 12 }, vlasnik: { mi: [[5, 8], [1, 10], [9, 10], [5, 11]] },
+    karta: ['ppp..c..ppp', 'pp...c...pp', 'pp.s.c.s.pp', 'ppp..c..ppp', 'pppb.c.bppp', 'ppp..c..ppp', 'pp.s.c.s.pp', 'p....c....p', '.s..cgc..s.', '...cc.cc...', '.gcc.s.ccg.', '..s..f..s..'],
+    jedinice: [
+      ['pjesadija', 'mi', 3, 6], ['pjesadija', 'mi', 5, 6], ['pjesadija', 'mi', 7, 6], ['pjesadija', 'mi', 5, 8], ['topnistvo', 'mi', 4, 8], ['topnistvo', 'mi', 6, 8], ['tenk', 'mi', 5, 9],
+      ['pjesadija', 'oni', 4, 1], ['pjesadija', 'oni', 6, 1], ['pjesadija', 'oni', 4, 0], ['tenk', 'oni', 5, 0]],
+    dolasci: [{ potez: 3, jedinice: [['pjesadija', 'oni', 4, 0], ['pjesadija', 'oni', 6, 0]] }, { potez: 5, jedinice: [['tenk', 'oni', 5, 0], ['pjesadija', 'oni', 4, 0]] },
+      { potez: 7, jedinice: [['tigar', 'oni', 5, 0], ['pjesadija', 'oni', 4, 0]] }, { potez: 9, jedinice: [['tenk', 'oni', 5, 0], ['pjesadija', 'oni', 6, 0]] }] },
+
+  { id: 'utrka', skupina: 'izmisljena', ime: 'Utrka za tvornice', kratko: 'Kreneš s malo vojske i gradiš je putem.',
+    uvod: ['Obje strane kreću s tenkom i tri pješadije. Karta je puna ničijih gradova, a u sredini stoji ničija tvornica.', 'Tko brže zauzima, brže kupuje. Neprijatelj igra po istim pravilima, samo kreće s nešto više novca.'],
+    zadatak: 'Zauzmi neprijateljsku tvornicu na istočnom rubu.', nakon: ['Tvornica u sredini vrijedi više od samog prihoda: pojačanja iz nje stižu na bojište nekoliko poteza ranije.'],
+    kupnja: true, novac: { mi: 100, oni: 160 }, cilj: { zauzmi: [[12, 5]] }, vlasnik: { mi: [[0, 5], [0, 8]], oni: [[12, 5], [12, 8]] },
+    karta: ['..s...g...s..', '.g...s.s...g.', '...b.....b...', 's....s.s....s', '..s...c...s..', 'fcccccfcccccf', '..s...c...s..', 's....s.s....s', 'e..b.....b..e', '.g...s.s...g.', '..s...g...s..'],
+    jedinice: [
+      ['pjesadija', 'mi', 1, 4], ['pjesadija', 'mi', 1, 6], ['pjesadija', 'mi', 2, 5], ['tenk', 'mi', 1, 5], ['pjesadija', 'oni', 11, 4], ['pjesadija', 'oni', 11, 6], ['pjesadija', 'oni', 10, 5], ['tenk', 'oni', 11, 5]] },
 
   { id: 'slobodna', skupina: 'slobodna', ime: 'Slobodna bitka', kratko: 'Velika karta s kupnjom, tvornicama i avionima.',
     uvod: ['Dvije podjednake vojske, rijeka između njih i tri ničija grada. Tko bolje zarađuje, duže izdrži.'],

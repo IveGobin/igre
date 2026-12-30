@@ -75,7 +75,19 @@ function nacrtajPodlogu(S) {
   for (const p of polja) crtajPolje(c, p, sredina(S, p.x, p.y));
   for (const [boja, w] of [['#6f6445', .34], ['#cdbd8f', .23]]) for (const p of polja) if (PUTNI[p.t]) crtajCestu(c, S, p, boja, w);
   for (const p of polja) ukrasi(c, p, sredina(S, p.x, p.y));
+  for (const p of tragovi) crtajTrag(c, sredina(S, p.x, p.y));
   [R, X0, Y0] = cuvaj;
+}
+/* spaljeno tlo i ostaci na mjestu uništene jedinice; crtaju se u pozadinsku sliku */
+let tragovi = [];
+function crtajTrag(c, s) {
+  c.save(); c.translate(s.x, s.y + R * .3); c.scale(R, R); c.fillStyle = '#231d1466'; for (const [u, v, r] of [[0, 0, .42], [-.25, .06, .26], [.28, -.03, .24]]) { c.beginPath(); c.ellipse(u, v, r, r * .5, 0, 0, 7); c.fill(); }
+  c.fillStyle = '#3b352a'; c.strokeStyle = TINTA; c.lineWidth = .03; for (const [u, v, w, a] of [[-.16, -.02, .2, .3], [.14, .05, .16, -.5], [.02, -.12, .12, .9]]) { c.save(); c.translate(u, v); c.rotate(a); c.fillRect(-w / 2, -.05, w, .1); c.strokeRect(-w / 2, -.05, w, .1); c.restore(); }
+  c.restore();
+}
+function ostaviTrag(S, p) {
+  if (!podloga || ['rijeka', 'most', 'grad', 'tvornica'].includes(teren(S, p.x, p.y)) || tragovi.some(q => q.x === p.x && q.y === p.y)) return;
+  tragovi.push({ x: p.x, y: p.y }); const cuvaj = [R, X0, Y0]; R = Rp; X0 = -okvir.x0 * R; Y0 = -okvir.y0 * R; crtajTrag(podloga.getContext('2d'), sredina(S, p.x, p.y)); [R, X0, Y0] = cuvaj;
 }
 function crtajPolje(c, { t, x, y }, s) {
   const dub = ((VISINA[t] || 0) + .34) * R;
@@ -326,10 +338,10 @@ function crtajJedinicu(l, oznacena) {
 }
 
 /* zastavica vlasnika u gornjem lijevom kutu zgrade; bijela je ničija */
-function crtajZastavu(s, tko) {
+function crtajZastavu(s, tko, dignuta = 1) {
   ctx.save(); ctx.translate(s.x - R * .52, s.y - R * .28); ctx.scale(Math.max(R, 26), Math.max(R, 26)); ctx.lineJoin = 'round';
   ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -.5); ctx.strokeStyle = TINTA; ctx.lineWidth = .07; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(0, -.52); ctx.lineTo(.38, -.4); ctx.lineTo(0, -.26); ctx.closePath(); ctx.fillStyle = BOJA_STRANE[tko] || '#efead9'; ctx.lineWidth = .05; ctx.stroke(); ctx.fill(); ctx.restore();
+  const d = (1 - dignuta) * .3; ctx.beginPath(); ctx.moveTo(0, -.52 + d); ctx.lineTo(.38, -.4 + d); ctx.lineTo(0, -.26 + d); ctx.closePath(); ctx.fillStyle = BOJA_STRANE[tko] || '#efead9'; ctx.lineWidth = .05; ctx.stroke(); ctx.fill(); ctx.restore();
 }
 
 /* ---------- cijela slika ---------- */
@@ -337,12 +349,12 @@ function crtajZastavu(s, tko) {
    hici i prasci (animacije), brojke (štete u zraku), plan, moze (ima li MP-a za plan), polje (dodirnuto, bez plana) */
 function crtaj(S, o) {
   if (!podloga || !W) return;
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.scale(cv.width / W, cv.height / H); ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.scale(cv.width / W, cv.height / H); if (o.trzaj) ctx.translate(Math.sin(o.trzaj * 40) * R * .1 * o.trzaj, Math.cos(o.trzaj * 31) * R * .08 * o.trzaj); ctx.lineCap = ctx.lineJoin = 'round';
   ctx.imageSmoothingQuality = 'high'; ctx.drawImage(podloga, X0 + okvir.x0 * R, Y0 + okvir.y0 * R, podloga.width * R / Rp, podloga.height * R / Rp);
   const naZaslonu = s => s.x > -R && s.y > -R && s.x < W + R && s.y < H + R * 2;
   ctx.fillStyle = '#1a1f1aa8';
   o.vidi.forEach((v, i) => { if (v) return; const p = mjesto(S, i), s = sredina(S, p.x, p.y); if (naZaslonu(s)) { heks(ctx, s, R + .5); ctx.fill(); } });
-  S.tereni.forEach((t, i) => { if (!(t in PRIHOD)) return; const p = mjesto(S, i), s = sredina(S, p.x, p.y); if (naZaslonu(s)) crtajZastavu(s, o.vlasnik[i]); });
+  S.tereni.forEach((t, i) => { if (!(t in PRIHOD)) return; const p = mjesto(S, i), s = sredina(S, p.x, p.y); if (naZaslonu(s)) crtajZastavu(s, o.vlasnik[i], o.dizanje?.i === i ? o.dizanje.k : 1); });
   const lagano = p => o.uZraku && teren(S, p.x, p.y) !== 'aerodrom';      // avion doseže pola karte: blaga oznaka da se magla i dalje vidi, a jaka samo za slijetanje
   for (const p of o.doseg) if (lagano(p)) { heks(ctx, sredina(S, p.x, p.y), R * .9); ctx.strokeStyle = ton.doseg ? '#a87c1d66' : '#ffeca866'; ctx.lineWidth = Math.max(1, R * .035); ctx.stroke(); }
   for (const p of o.doseg) if (!lagano(p)) { heks(ctx, sredina(S, p.x, p.y), R * .9); ctx.fillStyle = ton.doseg?.[0] || '#fff3b848'; ctx.fill(); ctx.strokeStyle = ton.doseg?.[1] || '#ffeca8'; ctx.lineWidth = Math.max(1.5, R * .055); ctx.stroke(); }
@@ -355,6 +367,7 @@ function crtaj(S, o) {
   for (const l of redom) crtajJedinicu(l, l.id === o.odabran || l.id === o.meta);
   for (const l of redom) crtajHP(l);
   if (o.plan) crtajCijenu(S, o);
+  for (const b of o.oblaci) crtajOblak(S, b);
   for (const h of o.hici) crtajHitac(h);
   for (const p of o.prasci) crtajPrasak(p);
   for (const b of o.brojke) { ctx.globalAlpha = Math.min(1, (1 - b.k) * 2.5); natpis(b.tekst, Math.max(R, Math.min(W - R, b.l.px)), b.l.py - R * ((b.visina ?? .9) + b.k * .5), Math.max(20, R * .72), b.boja || '#ffd9cc'); ctx.globalAlpha = 1; }
@@ -375,10 +388,31 @@ function crtajCijenu(S, o) {
 }
 /* granata: izbliza ravno, izdaleka u luku; na početku bljesak iz cijevi */
 function crtajHitac({ a, b, k, luk }) {
+  if (a.vrsta === 'bombarder') {                     // tri bombe padaju na metu
+    const x0 = a.px + (b.px - a.px) * .45, y0 = Math.min(a.py, b.py) - R * .9;
+    for (let i = 0; i < 3; i++) { const u = Math.max(0, Math.min(1, k * 1.5 - i * .22)); if (!u || u === 1) continue; const x = x0 + (b.px - x0) * u + (i - 1) * R * .2, y = y0 + (b.py - y0) * u * u;
+      ctx.beginPath(); ctx.ellipse(x, y, R * .07, R * .15, (b.px - x0) / R * -.3, 0, 7); ctx.fillStyle = '#4b4a44'; ctx.fill(); ctx.strokeStyle = TINTA; ctx.lineWidth = R * .035; ctx.stroke(); }
+    return;
+  }
+  if (['pjesadija', 'lovac', 'protuzracna'].includes(a.vrsta)) {      // rafal
+    const y1 = a.py - R * (.15 + .3 * a.visina), y2 = b.py - R * (.15 + .3 * b.visina);
+    for (let i = 0; i < 5; i++) { const u = k * 1.9 - i * .22; if (u < 0 || u > 1) continue; const t = v => [a.px + (b.px - a.px) * (.2 + v * .7), y1 + (y2 - y1) * (.2 + v * .7) + (i % 3 - 1) * R * .07];
+      ctx.beginPath(); ctx.moveTo(...t(Math.max(0, u - .16))); ctx.lineTo(...t(u)); ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = Math.max(1.5, R * .05); ctx.stroke(); }
+    return;
+  }
   const ya = a.py - R * (.15 + .3 * a.visina), yb = b.py - R * (.15 + .3 * b.visina);
   const t = u => ({ x: a.px + (b.px - a.px) * u, y: ya + (yb - ya) * u - (luk ? Math.sin(u * Math.PI) * R * 1.6 : 0) }), p = t(.2 + k * .8), q = t(Math.max(.2, .06 + k * .8));
   for (const [boja, d] of [[TINTA, .16], ['#ffe9a8', .08]]) { ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(p.x, p.y); ctx.strokeStyle = boja; ctx.lineWidth = d * R; ctx.stroke(); }
   if (k < .35) { const s = t(.3); ctx.beginPath(); ctx.arc(s.x, s.y, R * .24 * (1 - k * 2), 0, 7); ctx.fillStyle = '#ffd76a'; ctx.fill(); }
+}
+/* dim nad uništenom jedinicom i prašina iza vozila; mjesto je polje na karti, pa prati pomicanje karte */
+function crtajOblak(S, { x, y, k, dim }) {
+  const s = sredina(S, x, y), n = dim ? 5 : 3;
+  for (let i = 0; i < n; i++) {
+    const f = dim ? (k * 1.4 + i / n) % 1 : k, r = R * (dim ? .1 + f * .24 : .1 + k * .16); ctx.globalAlpha = (dim ? (1 - f) * .6 * Math.min(1, (1 - k) * 3) : (1 - k) * .45);
+    ctx.beginPath(); ctx.arc(s.x + (dim ? Math.sin(f * 4 + i) * R * .1 + f * R * .25 : (i - 1) * R * .24), s.y + R * .35 - (dim ? f * R * 1.2 : k * R * .15), r, 0, 7); ctx.fillStyle = dim ? '#38342e' : '#d9c79b'; ctx.fill();
+  }
+  ctx.globalAlpha = 1;
 }
 function crtajPrasak({ l, k, velik }) {
   const r = R * (velik ? .75 : .5); ctx.globalAlpha = 1 - k;
