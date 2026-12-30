@@ -6,7 +6,7 @@ function novaJedinica(S, vrsta, strana, x, y) {
   const v = VRSTE[vrsta], j = { id: S.iduci++, vrsta, strana, x, y, hp: v.hp, mp: v.mp, napao: false, hodao: false, cuva: false, zaliha: v.zaliha };
   S.jedinice.push(j); return j;
 }
-function novoStanje({ karta, jedinice = [], vlasnik = {}, novac, cilj = {}, dolasci = [] } = BITKA) {
+function novoStanje({ karta, jedinice = [], vlasnik = {}, novac, cilj = {}, dolasci = [], izgled = '' } = BITKA) {
   const S = { sirina: karta[0].length, visina: karta.length, potez: 1, tereni: [], jedinice: [], iduci: 1, trag: {}, vlasnik: {}, novac: { mi: 0, oni: 0, ...novac } };   // trag: gdje je koja strana zadnji put vidjela protivnika
   const dodaj = (vrsta, strana, x, y, cuva = false, hp = VRSTE[vrsta].hp) => { Object.assign(novaJedinica(S, vrsta, strana, x, y), { cuva, hp }); };
   karta.forEach((red, y) => [...red].forEach((znak, x) => {
@@ -17,8 +17,8 @@ function novoStanje({ karta, jedinice = [], vlasnik = {}, novac, cilj = {}, dola
   for (const j of jedinice) dodaj(...j);
   for (const strana in vlasnik) for (const [x, y] of vlasnik[strana]) S.vlasnik[indeks(S, x, y)] = strana;      // zgrade kojih nema na popisu su ničije
   const mjesta = p => p?.map(([x, y]) => indeks(S, x, y));
-  S.cilj = { zauzmi: mjesta(cilj.zauzmi), drzi: mjesta(cilj.drzi), rok: cilj.rok || 0 };
-  S.dolasci = dolasci;
+  S.cilj = { zauzmi: mjesta(cilj.zauzmi), drzi: mjesta(cilj.drzi), unisti: cilj.unisti || 0, rok: cilj.rok || 0 };
+  S.dolasci = dolasci; S.izgled = izgled; S.unisteno = 0;           // unisteno: koliko je neprijateljskih jedinica palo
   return S;
 }
 
@@ -134,7 +134,7 @@ function kreni(S, j, x, y) {
   if (n < 0) n = p.polja.length; else { e.zasjeda = tkoJe[n].id; while (n && tkoJe[n - 1]) n--; }      // ne staje ni na polje preko kojeg samo prolazi
   for (const q of p.polja.slice(0, n)) {
     const c = VRSTE[j.vrsta].cijena[teren(S, q.x, q.y)];
-    const i = indeks(S, q.x, q.y); if (S.tereni[i] === 'zica' && VRSTE[j.vrsta].gazi) { S.tereni[i] = 'polje'; e.gazi = true; }   // žica ne zaklanja, pa zapamćeni vid i dalje vrijedi
+    const i = indeks(S, q.x, q.y); if (S.tereni[i] === VRSTE[j.vrsta].cisti) { S.tereni[i] = 'polje'; e.gazi = true; }   // zapreke ne zaklanjaju, pa zapamćeni vid i dalje vrijedi
     j.x = q.x; j.y = q.y; j.mp -= c; j.hodao = true; e.cijena += c; e.polja.push(q); e.snimke.push(slikaVida(S));
   }
   const i = indeks(S, j.x, j.y);
@@ -178,6 +178,7 @@ function napadni(S, a, b) {
   a.napao = true; a.mp = 0;                         // napad završava kretanje
   b.hp = Math.max(0, b.hp - r.steta);
   a.hp = Math.max(0, a.hp - r.kontra);
+  S.unisteno += S.jedinice.filter(j => j.hp <= 0 && j.strana === 'oni').length;
   S.jedinice = S.jedinice.filter(j => j.hp > 0);
   return { tip: 'napad', tko: a.id, meta: b.id, ...r, hpMete: b.hp, hp: a.hp, vidi, snimka: slikaVida(S) };
 }
@@ -188,7 +189,7 @@ function ishod(S) {
   const c = S.cilj, nasa = i => S.vlasnik[i] === 'mi';
   if (!imaKopna(S, 'oni')) return 'pobjeda';
   if (!imaKopna(S, 'mi')) return 'poraz';
-  if (c.zauzmi?.every(nasa)) return 'pobjeda';
+  if (c.zauzmi?.every(nasa) || c.unisti && S.unisteno >= c.unisti) return 'pobjeda';
   if (c.rok && S.potez > c.rok) return c.drzi?.every(nasa) ? 'pobjeda' : 'poraz';
   return '';
 }

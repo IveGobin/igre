@@ -15,7 +15,8 @@ header { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
 h1 { flex: 1; font-size: 27px; line-height: 1.1; font-weight: 700; }
 header h1 { font-size: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #potez { font-size: 18px; white-space: nowrap; }
-#novac { font-size: 18px; white-space: nowrap; color: var(--zlato); font-weight: 700; } #novac small { font-size: 15px; font-weight: 400; color: var(--soft); }
+#novac { font-size: 18px; white-space: nowrap; color: var(--zlato); font-weight: 700; } #brojac { font-size: 16px; white-space: nowrap; color: var(--zlato); }
+#novac small { font-size: 15px; font-weight: 400; color: var(--soft); }
 #novac::before { content: ''; display: inline-block; width: 13px; height: 13px; margin-right: 5px; border-radius: 50%; background: var(--zlato); box-shadow: inset 0 0 0 2px #a87c1d; vertical-align: -1px; }
 #mapa { position: relative; min-height: 0; background: #151814; }
 #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }

@@ -51,7 +51,7 @@ test('kroz svoje se prolazi, na njih se ne staje, a protivnik zatvara put', () =
 });
 test('karta bitke je ispravna: tenk stiže svuda osim na neprohodno', () => {
   const S = novoStanje(); istina(BITKA.karta.every(r => r.length === 14), 'redak krive širine'); jednako([S.sirina, S.visina], [14, 13]);
-  for (const t in TERENI) if (t !== 'rov' && t !== 'zica') istina(S.tereni.includes(t), 'nema terena ' + t);
+  for (const t in TERENI) if (!['rov', 'zica', 'mine', 'uporiste'].includes(t)) istina(S.tereni.includes(t), 'nema terena ' + t);
   for (const j of S.jedinice) istina(VRSTE[j.vrsta].cijena[teren(S, j.x, j.y)], 'jedinica na neprohodnom ' + j.id);
   istina(new Set(S.jedinice.map(j => indeks(S, j.x, j.y))).size === S.jedinice.length, 'dvije jedinice na istom polju');
   for (const v of ['tenk', 'pjesadija']) { const j = S.jedinice.find(q => q.vrsta === v), { d } = putovi({ ...S, jedinice: [j] }, j); S.tereni.forEach((t, i) => jednako(d[i] < Infinity, !!VRSTE[v].cijena[t], `${v} ${i % 14},${Math.floor(i / 14)}:`)); }
@@ -210,7 +210,8 @@ test('sve su misije ispravno složene', () => {
     for (const j of S.jedinice) istina(naKarti(S, j.x, j.y) && VRSTE[j.vrsta].cijena[teren(S, j.x, j.y)], `${m.id}: ${j.vrsta} na ${j.x},${j.y}`);
     istina(new Set(S.jedinice.map(j => indeks(S, j.x, j.y))).size === S.jedinice.length, m.id + ': dvije jedinice na istom polju');
     for (const i of [...Object.keys(S.vlasnik), ...S.cilj.zauzmi || [], ...S.cilj.drzi || []]) istina(S.tereni[i] in PRIHOD, `${m.id}: ${i} nije zgrada`);
-    for (const k in m.imena || {}) istina(teren(S, ...k.split(',').map(Number)) === 'grad', m.id + ': ime izvan grada ' + k);
+    for (const k in m.imena || {}) istina(teren(S, ...k.split(',').map(Number)) in PRIHOD, m.id + ': ime izvan zgrade ' + k);
+    for (const d of S.dolasci) for (const [v, , x, y] of d.jedinice) istina(VRSTE[v] && naKarti(S, x, y) && d.potez <= (S.cilj.rok || 99), `${m.id}: dolazak ${v}`);
     jednako(ishod(S), '', m.id); istina(m.uvod.length && m.zadatak, m.id + ': nema uvoda');
   }
   istina(new Set(MISIJE.map(m => m.id)).size === MISIJE.length, 'isti id');
@@ -225,6 +226,18 @@ test('žica zaustavlja pješadiju dok je tenk ne pregazi', () => {
 });
 test('rov štiti pješadiju, a A7V ne može preko njega', () => {
   jednako([stetaNa('T', 'Y', 'polje'), stetaNa('T', 'Y', 'rov')], [7, 4]); const [S, t] = proba('T', 'r', '.'); t.vrsta = 'a7v'; jednako(put(S, t, 0, 1), null); t.vrsta = 'mark4'; jednako(put(S, t, 0, 2).cijena, 3);
+});
+test('mine zaustavljaju tenk, a pješadija ih čisti cijeli potez', () => {
+  const S = naKartu('P.', 'nn', '..'), p = S.jedinice[0], t = { ...p, id: 9, vrsta: 'sherman', x: 1, y: 0, mp: 8 }; S.jedinice.push(t); jednako(put(S, t, 1, 2), null, 'tenk');
+  istina(kreni(S, p, 0, 1).gazi, 'čisti'); jednako([p.mp, S.tereni[2], S.tereni[3]], [0, 'polje', 'mine']); obnovi(S, 'mi'); kreni(S, p, 0, 2); istina(put(S, t, 0, 1), 'prolaz');
+});
+test('Flak 88 gađa avione i tenkove do 3 polja, ali samo uz čistu liniju', () => {
+  const moze = (z, t) => { const [S, b] = proba(z, t, '.', '.'); S.jedinice.push({ ...b, id: 9, strana: 'oni', vrsta: 'flak88', y: 3, hp: 12 }); return [dobacuje(S, S.jedinice[1], b), izracun(S, S.jedinice[1], b).steta]; };
+  jednako(moze('T', '.'), [true, 8]); jednako(moze('T', 's')[0], false); jednako(moze('B', 's'), [true, 8]);
+});
+test('cilj uništi broji i one koji padnu u uzvratu', () => {
+  const S = novoStanje({ karta: ['TX', '.X'], cilj: { unisti: 2, rok: 5 } }), [t, a, b] = S.jedinice; a.hp = 1; napadni(S, t, a); jednako([S.unisteno, ishod(S)], [1, '']);
+  b.hp = 1; b.x = 1; b.y = 0; jednako([!!napadni(S, b, t), S.unisteno, ishod(S)], [true, 2, 'pobjeda']);
 });
 test('ciljevi: zauzmi do roka i drži na kraju roka', () => {
   const m = (cilj, vlasnik) => novoStanje({ karta: ['Pg..X'], cilj, vlasnik });

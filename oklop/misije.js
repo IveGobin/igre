@@ -1,6 +1,6 @@
 'use strict';
-/* Vježbe, povijesne bitke i slobodna bitka. Karte se čitaju kao u podaci.js, uz r (rov) i x (žica).
-   cilj: zauzmi (sva mjesta do roka), drzi (mjesta koja moraju biti naša kad rok istekne) ili ništa (uništi vojsku);
+/* Vježbe, povijesne bitke i slobodna bitka. Karte se čitaju kao u podaci.js, uz r (rov), x (žica), n (mine) i u (uporište); izgled: pustinja ili snijeg.
+   cilj: zauzmi (sva mjesta do roka), drzi (mjesta koja moraju biti naša kad rok istekne) ili ništa (uništi vojsku); unisti: dovoljno je toliko uništenih jedinica;
    dolasci: pojačanja po potezima; imena: mjesta na karti; savjeti: prvi čiji uvjet vrijedi piše na karti */
 const imaTko = (S, strana, vrsta) => S.jedinice.some(j => j.strana === strana && j.vrsta === vrsta);
 const sviGotovi = S => !S.jedinice.some(j => j.strana === 'mi' && imaPosla(j));
@@ -92,6 +92,64 @@ const MISIJE = [
       ['pjesadija', 'mi', 3, 3], ['pjesadija', 'mi', 5, 4], ['pjesadija', 'mi', 5, 6], ['pjesadija', 'mi', 3, 8], ['mark4', 'mi', 2, 7], ['mark4', 'mi', 3, 6], ['mark4', 'mi', 1, 8], ['topnistvo', 'mi', 1, 3], ['topnistvo', 'mi', 1, 7],
       ['a7v', 'oni', 9, 3], ['a7v', 'oni', 10, 5], ['a7v', 'oni', 9, 8], ['pjesadija', 'oni', 9, 2], ['pjesadija', 'oni', 9, 4], ['pjesadija', 'oni', 10, 3], ['pjesadija', 'oni', 9, 6], ['pjesadija', 'oni', 10, 8], ['topnistvo', 'oni', 11, 4]],
     dolasci: [{ potez: 5, jedinice: [['pjesadija', 'mi', 0, 2], ['pjesadija', 'mi', 0, 3], ['pjesadija', 'mi', 0, 4]] }] },
+
+  { id: 'arras', skupina: 'bitka', ime: 'Arras', kada: '21. svibnja 1940.', kratko: 'Britanski protuudar na Rommela.',
+    uvod: ['Drugi svjetski rat. Njemački tenkovi za jedanaest dana prodrli su kroz Francusku i odsjekli savezničke vojske na sjeveru. Kod Arrasa Britanci s manje od stotinu tenkova udaraju u bok 7. oklopne divizije, kojom zapovijeda Erwin Rommel.',
+      'Britanska Matilda spora je, ali joj je oklop toliko debeo da se obični protutenkovski topovi od nje odbijaju. Rommel zato u obranu stavlja haubice i protuzračne topove od 88 mm.'],
+    zadatak: 'Vodiš Britance. Uništi 7 neprijateljskih jedinica do kraja 8. poteza. Čuvaj se topova Flak 88, oni probijaju i Matildu.',
+    nakon: ['Napad je isprva izazvao paniku, a zatim su ga topovi zaustavili. Britanci su se povukli s teškim gubicima u tenkovima.',
+      'Udar je ipak zabrinuo njemačko zapovjedništvo. Tri dana poslije njemački su tenkovi stali pred Dunkirkom, odakle se izvuklo više od 300.000 vojnika. Povjesničari se spore koliko je Arras tome pridonio.',
+      'Zanimljivost: Flak 88 napravljen je za gađanje aviona, a proslavio se kao jedan od najopasnijih protutenkovskih topova rata.'],
+    cilj: { unisti: 7, rok: 8 }, vlasnik: { mi: [[6, 1]], oni: [[4, 6], [4, 9], [8, 9]] }, imena: { '6,1': 'Arras', '4,6': 'Agny', '4,9': 'Wailly', '8,9': 'Mercatel' },
+    karta: ['...c....c..', '.s.c..g.c..', '...c....c.s', '.s.c....c..', '...cc...c..', 's...c.s.c..', '....gcccc..', '.s..c...c..', '....c...c.s', '.b..gcccg..', 'bb......c..', '.s...s..c..'],
+    jedinice: [
+      ['matilda', 'mi', 3, 1], ['matilda', 'mi', 4, 2], ['matilda', 'mi', 8, 1], ['matilda', 'mi', 9, 2], ['pjesadija', 'mi', 2, 2], ['pjesadija', 'mi', 7, 2], ['pjesadija', 'mi', 6, 1], ['topnistvo', 'mi', 3, 0], ['topnistvo', 'mi', 8, 0],
+      ['pjesadija', 'oni', 4, 6, true], ['pjesadija', 'oni', 5, 6], ['pjesadija', 'oni', 7, 6], ['pjesadija', 'oni', 2, 6], ['pjesadija', 'oni', 4, 9, true], ['pjesadija', 'oni', 8, 9, true],
+      ['panzer38', 'oni', 7, 9], ['panzer38', 'oni', 5, 10], ['panzer38', 'oni', 9, 6], ['flak88', 'oni', 6, 9, true], ['flak88', 'oni', 3, 9, true], ['topnistvo', 'oni', 6, 11, true]] },
+
+  { id: 'alamein', skupina: 'bitka', ime: 'El Alamein', kada: '23. listopada 1942.', kratko: 'Prekretnica rata u Africi.',
+    uvod: ['Egipatska pustinja. Rommelova njemačko-talijanska vojska prijeti Sueskom kanalu, ali joj nedostaje goriva. Ukopala se iza golemih minskih polja koja su vojnici zvali „vražji vrtovi“.',
+      'Britanski general Montgomery skupio je mnogo jače snage, a među njima i nove američke tenkove Sherman. Prvi kreću pješaci: moraju u minama očistiti prolaze kroz koje će proći tenkovi.'],
+    zadatak: 'Vodiš Saveznike. Pješadijom očisti prolaz kroz mine, pa zauzmi oba uporišta do kraja 11. poteza.',
+    nakon: ['Proboj je bio spor i težak. Saveznici su 2. studenoga krenuli u odlučni napad, a dva dana poslije Rommel se počeo povlačiti. Povlačenje je završilo tek u Tunisu.',
+      'Bila je to prva velika Montgomeryjeva pobjeda. Za Britance je postala znak da se rat okreće.',
+      'Zanimljivost: početni napad zvao se „Lightfoot“, lagana noga, jer su pješaci bili prelagani da aktiviraju većinu protutenkovskih mina.'],
+    izgled: 'pustinja', cilj: { zauzmi: [[3, 2], [3, 8]], rok: 11 }, vlasnik: { mi: [[13, 9]], oni: [[3, 2], [3, 8]] }, imena: { '3,2': 'Greben Kidney', '3,8': 'Tel el Aqqaqir' },
+    karta: ['..b.....nn...b', '........nn....', '...u....nn..b.', '.....b..nn....', '........nn....', 'ccccccccnncccc', '........nn....', '....b...nn.b..', '...u....nn....', '........nn...e', '.b......nn....'],
+    jedinice: [
+      ['pjesadija', 'mi', 10, 1], ['pjesadija', 'mi', 10, 3], ['pjesadija', 'mi', 10, 5], ['pjesadija', 'mi', 10, 7], ['pjesadija', 'mi', 10, 9], ['sherman', 'mi', 11, 2], ['sherman', 'mi', 11, 4], ['sherman', 'mi', 11, 6], ['sherman', 'mi', 11, 8], ['sherman', 'mi', 12, 5],
+      ['topnistvo', 'mi', 10, 2], ['topnistvo', 'mi', 10, 6], ['topnistvo', 'mi', 10, 8], ['bombarder', 'mi', 13, 9], ['lovac', 'mi', 12, 9],
+      ['pjesadija', 'oni', 7, 1, true], ['pjesadija', 'oni', 7, 4, true], ['pjesadija', 'oni', 7, 6, true], ['pjesadija', 'oni', 7, 9, true], ['pjesadija', 'oni', 3, 2, true], ['pjesadija', 'oni', 3, 8, true],
+      ['flak88', 'oni', 5, 3, true], ['flak88', 'oni', 4, 7, true], ['panzer4', 'oni', 3, 5], ['panzer4', 'oni', 2, 4], ['panzer4', 'oni', 2, 6], ['topnistvo', 'oni', 5, 5, true], ['lovac', 'oni', 1, 5]] },
+
+  { id: 'prohorovka', skupina: 'bitka', ime: 'Prohorovka', kada: '12. srpnja 1943.', kratko: 'Velik sudar tenkova kod Kurska.',
+    uvod: ['Njemačka kod Kurska pokreće svoju posljednju veliku ofenzivu na istoku. Sovjeti su je očekivali i iskopali duboke obrambene crte, ali se njemačke oklopne divizije ipak probijaju prema gradiću Prohorovka.',
+      'Sovjeti im ususret šalju 5. gardijsku tenkovsku armiju. Njezini T-34 brzi su, ali ih Tigar može uništiti izdaleka, pa pokušavaju prići što bliže.'],
+    zadatak: 'Vodiš Sovjete. Kad završi 9. potez, Prohorovka i Oktjabrski moraju biti tvoji. U 3. potezu stižu T-34.',
+    nakon: ['Sovjeti su izgubili mnogo više tenkova nego Nijemci, ali Prohorovka nije pala. Hitler je ubrzo prekinuo ofenzivu kod Kurska, a inicijativu na istoku dalje su imali Sovjeti.',
+      'Dugo se govorilo da je to najveća tenkovska bitka u povijesti. Noviji radovi temeljeni na arhivima pokazuju da su brojke bile jako preuveličane.',
+      'Zanimljivost: povjesničari se i danas ne slažu koliko je tenkova ondje uništeno, pa je dobar primjer zašto u povijesti treba uspoređivati izvore.'],
+    cilj: { drzi: [[6, 4], [10, 4]], rok: 9 }, vlasnik: { mi: [[6, 4], [10, 4]] }, imena: { '6,4': 'Oktjabrski', '10,4': 'Prohorovka' },
+    karta: ['..s....vv.s.', 'vvvvvvvv....', '....b....s..', '.......r....', '...b..ur..gc', '.......r..c.', 'ccccccccccc.', '....s..r....', '..s....r..s.', '.....b......', 's....s...s..'],
+    jedinice: [
+      ['pjesadija', 'mi', 6, 4], ['pjesadija', 'mi', 7, 3], ['pjesadija', 'mi', 7, 5], ['pjesadija', 'mi', 7, 7], ['pjesadija', 'mi', 10, 4], ['t34', 'mi', 9, 3], ['t34', 'mi', 9, 5], ['t34', 'mi', 9, 7], ['topnistvo', 'mi', 8, 4], ['topnistvo', 'mi', 9, 6], ['lovac', 'mi', 11, 3],
+      ['tigar', 'oni', 2, 6], ['panzer4', 'oni', 3, 5], ['panzer4', 'oni', 2, 5], ['panzer4', 'oni', 3, 7], ['panzer4', 'oni', 1, 6], ['pjesadija', 'oni', 3, 3], ['pjesadija', 'oni', 4, 5], ['pjesadija', 'oni', 3, 8], ['topnistvo', 'oni', 1, 4], ['topnistvo', 'oni', 1, 7], ['bombarder', 'oni', 0, 5]],
+    dolasci: [{ potez: 3, jedinice: [['t34', 'mi', 11, 5], ['t34', 'mi', 11, 6], ['t34', 'mi', 11, 7]] }] },
+
+  { id: 'bastogne', skupina: 'bitka', ime: 'Bastogne', kada: 'Prosinac 1944.', kratko: 'Opkoljeni grad u snijegu Ardena.',
+    uvod: ['Njemačka u zimu 1944. iznenada napada kroz šumovite Ardene. Gradić Bastogne raskrižje je važnih cesta, pa ga pod svaku cijenu treba držati. Brani ga američka 101. zračno-desantna divizija, potpuno okružena.',
+      'Nijemci su 22. prosinca zatražili predaju. General McAuliffe odgovorio je jednom riječju: „Nuts!“, otprilike „Glupost!“. Zbog niskih oblaka saveznički avioni zasad ne mogu pomoći.'],
+    zadatak: 'Vodiš Amerikance. Kad završi 10. potez, Bastogne mora biti tvoj. U 5. potezu nebo se razvedri i stižu avioni, a u 8. Pattonovi tenkovi.',
+    nakon: ['Oko 23. prosinca vrijeme se popravilo i avioni su počeli bacati zalihe. Prednji tenkovi generala Pattona probili su se do grada 26. prosinca.',
+      'Teške borbe oko grada trajale su i nakon toga, ali njemačka je ofenziva propala, a izgubljene tenkove i gorivo više nije mogla nadoknaditi.',
+      'Zanimljivost: Patton je cijelu svoju vojsku okrenuo prema sjeveru u samo nekoliko dana, i to po zaleđenim cestama.'],
+    izgled: 'snijeg', cilj: { drzi: [[5, 5]], rok: 10 }, vlasnik: { mi: [[5, 5]] }, imena: { '5,5': 'Bastogne' },
+    karta: ['..s..c..s..', '.s...c...s.', 's....c....s', '..s..c..s..', '.....c..s..', 'cccccgccccc', '..s..c.....', '.s...c..s..', 's....c....s', '..s..c..s..', '.....c.s...'],
+    jedinice: [
+      ['pjesadija', 'mi', 5, 5], ['pjesadija', 'mi', 5, 3], ['pjesadija', 'mi', 7, 4], ['pjesadija', 'mi', 7, 6], ['pjesadija', 'mi', 5, 7], ['pjesadija', 'mi', 3, 6], ['pjesadija', 'mi', 3, 4], ['sherman', 'mi', 4, 5], ['sherman', 'mi', 6, 5], ['topnistvo', 'mi', 5, 4], ['topnistvo', 'mi', 5, 6],
+      ['panzer4', 'oni', 0, 5], ['panzer4', 'oni', 10, 5], ['pjesadija', 'oni', 5, 0], ['pjesadija', 'oni', 1, 3], ['pjesadija', 'oni', 9, 3], ['pjesadija', 'oni', 9, 7], ['pjesadija', 'oni', 1, 8], ['pjesadija', 'oni', 8, 9], ['topnistvo', 'oni', 2, 1], ['topnistvo', 'oni', 9, 9]],
+    dolasci: [{ potez: 4, jedinice: [['panzer4', 'oni', 5, 0], ['panzer4', 'oni', 0, 5], ['pjesadija', 'oni', 10, 5], ['pjesadija', 'oni', 0, 6]] },
+      { potez: 5, jedinice: [['bombarder', 'mi', 5, 10], ['bombarder', 'mi', 4, 10]] }, { potez: 8, jedinice: [['sherman', 'mi', 5, 10], ['sherman', 'mi', 4, 10], ['sherman', 'mi', 6, 10]] }] },
 
   { id: 'slobodna', skupina: 'slobodna', ime: 'Slobodna bitka', kratko: 'Velika karta s kupnjom, tvornicama i avionima.',
     uvod: ['Dvije podjednake vojske, rijeka između njih i tri ničija grada. Tko bolje zarađuje, duže izdrži.'],
