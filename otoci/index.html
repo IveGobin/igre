@@ -22,7 +22,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #ov ul{margin:0;padding-left:20px;display:grid;gap:7px}
 @media(min-aspect-ratio:1/1){#app{--b:min(100dvh - 16px,760px,62vw);grid-template:"brd hud" auto "brd inf" auto "brd act" 1fr/minmax(0,calc(var(--b)*.965)) minmax(210px,320px);column-gap:18px;align-content:center}#act{align-content:start}#act button,#act .s{grid-column:1/-1}#inf{min-height:96px}#hud{align-items:flex-start}}
 @media(min-aspect-ratio:1/1) and (max-height:520px){button{min-height:40px}#act button,#act .s{grid-column:span 3}#act .w{grid-column:1/-1}#inf{min-height:74px;font-size:14px}}
-</style></head><body>
+</style><script src="../dodir.js"></script></head><body>
 <div id="app">
  <div id="hud"><div><b id="h1"></b><small id="h2"></small></div><div><small id="h3">Energija otoka</small><div id="pw"></div></div><button id="mn" aria-label="Izbornik">☰</button></div>
  <canvas id="c" tabindex="0" aria-label="Ploča, strelice pomiču kursor, razmak odabire"></canvas><div id="inf" role="status"></div><div id="act"></div>

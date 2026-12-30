@@ -25,7 +25,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #re2{background:var(--teal);color:var(--on);width:108px;height:108px;border-radius:50%;box-shadow:0 5px 0 #083e3b;line-height:1.05}
 @media(pointer:coarse){#pads{display:flex}#re{display:none}}
 @media(pointer:coarse) and (orientation:landscape){#app{grid-template:"hud scr fire" 1fr/minmax(190px,1fr) auto minmax(124px,1fr);align-items:center}#hud{align-self:start}#pads{display:contents}#dp{grid-area:hud;align-self:end}#re2{grid-area:fire}}
-</style></head><body>
+</style><script src="../dodir.js"></script></head><body>
 <div id="app">
  <div id="hud"><div><b id="h1">Bombe u kanalu</b><small id="h2"></small></div><button id="bp">Pauza</button><button id="re">Ispočetka</button></div>
  <div id="scr"><canvas id="c" aria-label="Kanal"></canvas><div id="ov"></div></div>
