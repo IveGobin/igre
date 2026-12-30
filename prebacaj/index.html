@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8">
 <title>Prebačaj</title>
-<meta name="claude:search" content="Topnička igra s tenkovima na poteze za računalo, na hrvatskom, nadahnuta klasikom Worms. Dvije ekipe tenkova voze se po rušivom terenu, ciljaju kutom i snagom, paze na vjetar i biraju među devet oružja, od granate do zračnog napada. Dva igrača na istom računalu, partija protiv računala i kampanja od 20 bitaka. Artillery game, scorched earth.">
+<meta name="claude:search" content="Topnička igra s tenkovima na poteze za računalo, na hrvatskom, nadahnuta klasikom Worms. Dvije ekipe tenkova voze se po rušivom terenu, ciljaju kutom i snagom, paze na vjetar i biraju među dvanaest oružja, od granate i mitraljeza do vođene rakete i zračnog napada. Po želji im se pridružuju vojnici s puškom, bombama, molotovom i dinamitom. Dva igrača na istom računalu, partija protiv računala i kampanja od 20 bitaka. Artillery game, scorched earth.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira:wght@500;600;700&display=swap">
 <style>
@@ -27,6 +27,7 @@ h1,h2,h3,p{margin:0}h1,h2{font:400 40px/1 var(--st)}button,a,input{font:inherit;
 #pl button,#pl a{min-height:48px;border-radius:11px;background:var(--pap2);padding:6px 14px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:600;line-height:1.15}#pl button:hover:not(:disabled),#pl a:hover{background:#d9c48f}
 #pl .go{background:var(--mas);color:#fff;font:400 25px/1 var(--st);min-height:64px}#pl .go:hover{background:var(--mas2)}#pl .r{display:flex;gap:8px}#pl .r>*{flex:1}
 fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:700;margin-bottom:6px}fieldset>div{display:flex;flex-wrap:wrap;gap:6px}fieldset button{flex:1 1 auto;min-height:44px!important}#pl .sel{background:var(--ink)!important;color:#fff}
+.pje{display:flex;align-items:center;gap:20px;min-height:74px}.pje label{flex:1.4;display:flex;gap:12px;align-items:center;cursor:pointer}.pje input{width:28px;height:28px;flex:none;accent-color:var(--mas)}.pje b{display:block}.pje>div{flex:1}h3{font:400 22px/1 var(--st)}
 .ime{display:grid;gap:4px;font-weight:700}.ime input{width:100%;height:46px;border-radius:11px;border:3px solid var(--b);background:#fff;padding:0 12px;font-weight:600;user-select:text}
 #pl .ter button{flex:1 1 118px;display:grid;padding:0 0 6px;overflow:hidden;gap:5px;border:3px solid transparent}.ter canvas{width:100%;height:56px;display:block}#pl .ter .sel{border-color:var(--ink)}
 .bit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#pl .bit button{display:grid;gap:3px;min-height:74px;padding:8px;border-left:8px solid var(--b);align-content:center}.bit button:disabled{opacity:.45;cursor:default}.zv{display:flex;gap:3px;justify-content:center}.zv i{width:15px;height:15px;background:#1c1a2433;clip-path:polygon(50% 0,64% 34%,100% 37%,72% 60%,81% 97%,50% 77%,19% 97%,28% 60%,0 37%,36% 34%)}.zv .on{background:#d98a00}.zv.vel{gap:10px}.zv.vel i{width:56px;height:56px}
@@ -34,6 +35,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:700;margin-bot
 .oru{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}.oru p{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;font-size:15px;line-height:1.25}.oru svg{width:34px}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:6px 4px;border-top:2px solid var(--pap2);text-align:right;font-weight:600}td:first-child{text-align:left;font-weight:500}thead th{border:0}
 #mal{display:none;position:fixed;inset:0;background:var(--mas);color:#fff;padding:28px;place-content:center;gap:16px;text-align:center;font-size:19px}#mal a{color:var(--ink);background:var(--zut);border-radius:11px;padding:12px 18px;font-weight:700;justify-self:center}
+@media(max-width:1380px){#or{gap:5px}#or button{width:49px;height:52px;padding:9px 8px 12px}}
 @media(max-width:1180px){#dolje{grid-template-columns:200px minmax(0,1fr)}#karta{display:none}#or button{width:52px;height:52px;padding:8px 9px 11px}}
 @media(max-width:900px){#ov{flex-direction:column;align-items:center;gap:20px}#nas{flex:none;text-align:center;padding:0}.bit{grid-template-columns:repeat(2,minmax(0,1fr))}#gore{gap:8px}#vj{width:90px}}
 @media(max-width:699px),(max-height:419px){#mal{display:grid}}
@@ -48,4 +50,4 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,t
 </div>
 <div id="ov"></div>
 <div id="mal"><h2>Prebačaj</h2><p>Ova igra traži veći ekran, miš i tipkovnicu. Otvori je na računalu.</p><a href="../index.html">Sve igre</a></div>
-<script src="igra.js"></script><script src="slike.js"></script><script src="ui.js"></script></body></html>
+<script src="igra.js?v=2"></script><script src="slike.js?v=2"></script><script src="ui.js?v=2"></script></body></html>

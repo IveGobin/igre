@@ -54,6 +54,22 @@ function crtajTenk(g,t,T,vozi,trz=0){const b=EK[t.e],s=t.s,f=t.sm;g.save();g.tra
  if(t.hp<t.max*.35&&!vozi){g.fillStyle='#2b2833';for(let i=0;i<3;i++){const k=(T*.0006+i/3)%1;g.globalAlpha=.45*(1-k);g.beginPath();g.arc(t.x-f*7+k*8,t.y-24*s-k*34,3+k*8,0,TAU);g.fill()}g.globalAlpha=1}
  if(t.stit>0){g.strokeStyle='#8ff3ff';g.fillStyle='#8ff3ff2e';g.lineWidth=2.5;g.beginPath();g.arc(t.x,t.y-12*s,31*s+Math.sin(T*.006),0,TAU);g.fill();g.stroke()}}
 
+/* vojnik: stopala su u (t.x,t.y), ruke i oružje prate kut ciljanja; o je oružje koje drži */
+function crtajVojnik(g,t,T,hoda,o){const b=EK[t.e],f=t.sm,el=t.el*RAD,k=hoda?Math.sin(T*.018)*5:0,ti=hoda?Math.abs(Math.cos(T*.018))*1.2:Math.sin(T*.003+t.x)*.4;g.save();g.translate(t.x,t.y);g.scale(f,1);g.lineCap='round';
+ for(const[x,c]of[[-k,b.t],[k,b.b]])for(const[w,q]of[[7.4,INK],[4.2,c]]){g.strokeStyle=q;g.lineWidth=w;g.beginPath();g.moveTo(0,-10);g.lineTo(x+(hoda?0:x<0||c==b.t?-2.6:2.6),-2);g.lineTo(x+(hoda?2:c==b.t?-.6:4.6),-1.6);g.stroke()}
+ g.translate(0,-ti);rr(g,-7.5,-20,5,9,2);ob(g,'#6b5a3a',1.4);rr(g,-4.6,-21,9.2,12,3);ob(g,b.b,1.5);g.fillStyle=b.t;g.fillRect(-4.6,-12.4,9.2,2.4);
+ g.beginPath();g.arc(.8,-25,4.6,0,TAU);ob(g,'#f2c79c',1.5);g.fillStyle=INK;g.fillRect(2.6,-26,1.6,2.2);
+ g.beginPath();if(t.e){g.moveTo(-5.6,-26);g.lineTo(-4,-31.4);g.lineTo(4.600,-31.4);g.lineTo(6.6,-26)}else g.arc(.6,-26.4,5.6,Math.PI,TAU);g.closePath();ob(g,b.t,1.5);g.fillStyle=b.s;g.fillRect(-2.6,-30,4.4,1.5);
+ g.translate(0,-16);g.rotate(-el);const id=o==null?'puska':ORUZJA[o].id;
+ if(id=='puska'){g.translate(-(t.trz||0)*3,0);rr(g,-3,-1.6,10,3.4,1);ob(g,'#8a5a2c',1.2);rr(g,6,-1.200,11,2,1);ob(g,'#3b3946',1.2)}else{g.save();g.translate(9,-3);g.rotate(el);sprava(g,id,T);g.restore()}
+ for(const[w,q]of[[5.4,INK],[2.8,b.s]]){g.strokeStyle=q;g.lineWidth=w;g.beginPath();g.moveTo(-1,0);g.lineTo(7,.8);g.stroke()}
+ g.restore();if(t.hp<t.max*.35&&!hoda){g.save();g.translate(t.x-f*1,t.y-28);g.rotate(-.12*f);g.fillStyle='#fff';g.fillRect(-5,-1.2,10,2.6);g.restore()}}
+/* ručna bomba, boca i dinamit, sredina u ishodištu */
+function sprava(g,id,T){
+ if(id=='bomba'){g.beginPath();g.ellipse(0,0,4.2,5,0,0,TAU);ob(g,'#5f7a3a',1.4);rr(g,-1.8,-7.4,3.6,3,1);ob(g,'#c9ced8',1.200);g.strokeStyle='#3c4f24';g.lineWidth=1;g.beginPath();g.moveTo(-4,0);g.lineTo(4,0);g.moveTo(0,-4.6);g.lineTo(0,4.600);g.stroke()}
+ else if(id=='molotov'){rr(g,-3,-3,6,9,2);ob(g,'#6fb58a',1.4);rr(g,-1.4,-7,2.8,4.4,1);ob(g,'#9fd8b4',1.200);const v=Math.sin(T*.03)*1.4;g.beginPath();g.ellipse(0,-10,2.6,4+v,0,0,TAU);g.fillStyle='#ff8427';g.fill();g.beginPath();g.ellipse(0,-9.2,1.300,2.2,0,0,TAU);g.fillStyle='#ffe07a';g.fill()}
+ else if(id=='dinamit'){for(const x of[-4.4,4.4,0]){rr(g,x-2.2,-6,4.4,12,1.4);ob(g,'#e5412d',1.3)}g.fillStyle=INK;g.fillRect(-6.6,-1.4,13.2,2.8);g.strokeStyle=INK;g.lineWidth=1.6;g.beginPath();g.moveTo(0,-7);g.quadraticCurveTo(1,-12,6,-12);g.stroke()}}
+
 function crtajDekor(g,d,m,T,v){g.save();g.translate(d.x,d.y);g.scale(d.s*(d.f>.5?1:-1),d.s);const nj=Math.sin(T*.0015+d.x)*.018+v*.004*(d.f>.5?1:-1);const deb=(h,w)=>{g.beginPath();g.moveTo(-w,2);g.lineTo(-w*.6,-h);g.lineTo(w*.6,-h);g.lineTo(w,2);g.closePath();ob(g,'#6b4632',1.5)};
  const zel=m.trava2,sv=m.snijeg?'#4d7a72':m.trava;
  if(d.k=='topola'||d.k=='cempres'){deb(20,3);g.rotate(nj);const w=d.k=='topola'?13:9,h=d.k=='topola'?88:76,put=u=>{g.beginPath();g.moveTo(0,-h);g.bezierCurveTo(w*u,-h*.7,w*1.3*u,-20,0,-12);g.bezierCurveTo(-w*1.3,-20,-w,-h*.7,0,-h)};put(1);ob(g,d.k=='topola'?'#4c8f30':'#3c6b46',2);put(-.1);g.fillStyle=d.k=='topola'?'#7cc142':'#5d8f58';g.fill()}
@@ -77,10 +93,16 @@ function crtajCest(g){for(const p of C){const k=p.z/p.z0;if(p.ka>0)continue;
  else if(p.txt){g.globalAlpha=Math.min(1,k*3);g.font=`400 ${p.r}px "Saira Stencil One",Impact,sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=6;g.strokeStyle=INK;g.strokeText(p.txt,p.x,p.y);g.fillStyle=p.b;g.fillText(p.txt,p.x,p.y)}
  else{g.globalAlpha=p.dim?k*.55:p.st?Math.min(1,k*1.6):Math.min(1,k*3);g.fillStyle=p.b;g.beginPath();g.arc(p.x,p.y,p.st?p.r*(p.dim?1.3-k*.5:k):p.r,0,TAU);g.fill()}}g.globalAlpha=1}
 
-function crtajPrj(g,p,T){const o=ORUZJA[p.o].id;g.save();g.translate(p.x,p.y);const a=p.kopa?Math.atan2(p.ky,p.kx):Math.atan2(p.vy,p.vx);
- if(o=='odbojna'){g.rotate(p.x*.08);g.beginPath();g.arc(0,0,7,0,TAU);ob(g,'#f2c230',1.8);g.fillStyle='#e5412d';g.fillRect(-7,-1.6,14,3.2);g.restore();const s=Math.ceil((180-p.dob)/60);g.font='400 20px "Saira Stencil One",Impact,sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle=INK;g.strokeText(s,p.x,p.y-16);g.fillStyle='#fff';g.fillText(s,p.x,p.y-16);return}
+const odbroj=(g,p,n)=>{const s=Math.ceil((n-p.dob)/60);g.font='400 20px "Saira Stencil One",Impact,sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle=INK;g.strokeText(s,p.x,p.y-18);g.fillStyle='#fff';g.fillText(s,p.x,p.y-18)};
+function crtajPrj(g,p,T){const o=ORUZJA[p.o].id;
+ if(p.met){for(const[b,w]of[[INK,4.5],['#ffe07a',2.2]]){g.strokeStyle=b;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(p.x-p.vx*.8,p.y-p.vy*.8);g.lineTo(p.x,p.y);g.stroke()}return}
+ g.save();g.translate(p.x,p.y);const a=p.kopa?Math.atan2(p.ky,p.kx):Math.atan2(p.vy,p.vx);
+ if(o=='odbojna'){g.rotate(p.x*.08);g.beginPath();g.arc(0,0,7,0,TAU);ob(g,'#f2c230',1.8);g.fillStyle='#e5412d';g.fillRect(-7,-1.6,14,3.2);g.restore();odbroj(g,p,180);return}
+ if(o=='bomba'||o=='molotov'){g.rotate(p.x*.09);sprava(g,o,T);g.restore();if(o=='bomba')odbroj(g,p,180);return}
+ if(o=='dinamit'){sprava(g,o,T);g.fillStyle=T%120<60?'#ffe07a':'#ff8427';g.beginPath();g.arc(6,-12,3.4,0,TAU);g.fill();g.restore();odbroj(g,p,240);return}
  if(o=='mina'){g.rotate(T*.01);rr(g,-8,-3.5,16,7,3);ob(g,'#5b6b3a',1.8);g.restore();return}
- g.rotate(a);const l=o=='teska'?15:o=='zracni'?13:p.dijete?6:10,w=o=='teska'?6.5:o=='zracni'?5:p.dijete?3.4:4.2,b={teska:'#4a4756',kasetna:'#9a5bd0',busilica:'#c9ced8',napalm:'#ff8427',zracni:'#5b6b3a'}[o]||'#e8d9a8';
+ g.rotate(a);const rak=o=='vodena'||o=='laser';if(rak){if(p.vod||o=='laser'){g.fillStyle='#ff8427';g.beginPath();g.ellipse(-15,0,8+Math.sin(T*.05)*2.500,3.4,0,0,TAU);g.fill();g.fillStyle='#fff2b0';g.beginPath();g.ellipse(-13,0,4,1.800,0,0,TAU);g.fill()}for(const s of[-1,1]){g.beginPath();g.moveTo(-3,s*3);g.lineTo(-11,s*9);g.lineTo(-11,s*3);g.closePath();ob(g,'#4a4756',1.5)}}
+ const l=o=='teska'?15:rak?13:o=='zracni'?13:p.dijete?6:10,w=o=='teska'?6.5:o=='zracni'?5:p.dijete?3.4:4.2,b={teska:'#4a4756',kasetna:'#9a5bd0',busilica:'#c9ced8',napalm:'#ff8427',zracni:'#5b6b3a',vodena:'#f7f3e6',laser:'#e5412d'}[o]||'#e8d9a8';
  g.beginPath();g.moveTo(-l*.8,-w);g.lineTo(l*.2,-w);g.quadraticCurveTo(l*.8,-w*.8,l,0);g.quadraticCurveTo(l*.8,w*.8,l*.2,w);g.lineTo(-l*.8,w);g.closePath();ob(g,b,1.8);g.fillStyle='#ffffff80';g.fillRect(-l*.6,-w*.6,l,w*.45);
  if(o=='busilica'){g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();const k=(T*.02)%4;for(let i=0;i<4;i++){g.moveTo(-4+i*4+k-2,-w);g.lineTo(-1+i*4+k-2,w)}g.stroke()}
  g.restore()}
@@ -99,21 +121,36 @@ function crtajSvijet(g,P,cam,w,h,T,o={}){
  g.drawImage(P.dno,0,0);g.drawImage(P.plt,0,0);
  for(const n of P.mine){rr(g,n.x-9,n.y-6,18,7,3);ob(g,'#5b6b3a',1.8);g.fillStyle=(n.pali?T%160<80:T%1400<160)?'#ff4030':'#701812';g.beginPath();g.arc(n.x,n.y-6,2.8,0,TAU);g.fill()}
  for(const s of P.sand)crtajSanduk(g,s);
- for(const t of P.tenkovi)if(t.ziv)crtajTenk(g,t,T,P.vozi&&t==P.akt,t.trz||0);
+ for(const t of P.tenkovi)if(t.ziv)t.pj?crtajVojnik(g,t,T,P.vozi&&t==P.akt,t==P.akt&&P.faza=='potez'?P.oruzje:null):crtajTenk(g,t,T,P.vozi&&t==P.akt,t.trz||0);
  for(const f of P.vatra){const k=Math.min(1,f.z/60),v=Math.sin(T*.02+f.x)*2;g.fillStyle='#e5412d';g.beginPath();g.ellipse(f.x,f.y-5,6.5*k,10*k+v,0,0,TAU);g.fill();g.fillStyle='#ffc53a';g.beginPath();g.ellipse(f.x,f.y-3,3.6*k,6*k+v*.6,0,0,TAU);g.fill()}
  for(const p of P.prj)crtajPrj(g,p,T);if(P.avion)crtajAvion(g,P.avion,T,EK[P.avion.moj.e]);
  crtajCest(g);crtajVodu(g,P,T,x0-10,x0+w/z+10,y0+h/z+10);
  if(o.bezNatpisa)return;
- for(const t of P.tenkovi)if(t.ziv){const y=t.y-(t.stit>0?52:47)*t.s,a=t==P.akt&&P.faza=='potez',sk=Math.max(1,.95/z);g.save();g.translate(t.x,y);g.scale(sk,sk);g.font='600 15px Saira,sans-serif';g.textAlign='center';g.lineJoin='round';g.lineWidth=4;g.strokeStyle=INK;const l=t.ime+'  '+Math.ceil(t.hp);g.strokeText(l,0,-9);g.fillStyle=EK[t.e].n;g.fillText(l,0,-9);
+ for(const t of P.tenkovi)if(t.ziv){const y=t.y-(t.pj?36:(t.stit>0?52:47)*t.s),a=t==P.akt&&P.faza=='potez',sk=Math.max(1,.95/z);g.save();g.translate(t.x,y);g.scale(sk,sk);g.font='600 15px Saira,sans-serif';g.textAlign='center';g.lineJoin='round';g.lineWidth=4;g.strokeStyle=INK;const l=t.ime+'  '+Math.ceil(t.hp);g.strokeText(l,0,-9);g.fillStyle=EK[t.e].n;g.fillText(l,0,-9);
   rr(g,-24,-4,48,6,3);g.fillStyle=INK;g.fill();rr(g,-23,-3,46*Math.min(1,t.hp/t.max),4,2);g.fillStyle=EK[t.e].b;g.fill();
   if(a&&P.svjez<200){const k=Math.abs(Math.sin(T*.006))*9;g.beginPath();g.moveTo(-10,-46-k);g.lineTo(10,-46-k);g.lineTo(0,-31-k);g.closePath();ob(g,'#f2c230',2)}g.restore()}
  const t=P.akt;if(P.faza=='potez'&&t&&t.ziv){
   if(P.oruzje==OI.zracni){if(P.cilj!=null){const y=Math.min(tlo(P,P.cilj,0),P.voda);g.strokeStyle='#fff';g.lineWidth=2;g.setLineDash([9,7]);g.beginPath();g.moveTo(P.cilj-P.avSm*260,-40);for(let i=0;i<=1;i+=.05){g.lineTo(P.cilj-P.avSm*260*(1-i),lin(-40,y,i*i))}g.stroke();g.setLineDash([]);for(let i=-2;i<=2;i++){const x=P.cilj+i*38,yy=Math.min(tlo(P,x,0),P.voda);g.beginPath();g.arc(x,yy,8,0,TAU);ob(g,'#f2c230',1.6)}
     g.save();g.translate(P.cilj,y-60);g.scale(P.avSm,1);g.beginPath();g.moveTo(-22,-6);g.lineTo(4,-6);g.lineTo(4,-15);g.lineTo(24,0);g.lineTo(4,15);g.lineTo(4,6);g.lineTo(-22,6);g.closePath();ob(g,'#f2c230',2);g.restore()}}
-  else if(P.oruzje!=OI.stit&&!t.zrak){const c=cijev(t);for(let i=1;i<=9;i++){g.fillStyle=INK;g.beginPath();g.arc(c.x+c.dx*i*13,c.y+c.dy*i*13,3.4,0,TAU);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(c.x+c.dx*i*13,c.y+c.dy*i*13,2,0,TAU);g.fill()}
+  else if(P.oruzje!=OI.stit&&P.oruzje!=OI.dinamit&&!t.zrak){const c=cijev(t),o=ORUZJA[P.oruzje];
+   if(o.domet){g.strokeStyle='#fff';g.globalAlpha=.55;g.lineWidth=2;g.setLineDash([4,9]);g.beginPath();g.moveTo(c.x+c.dx*150,c.y+c.dy*150);g.lineTo(c.x+c.dx*o.domet,c.y+c.dy*o.domet);g.stroke();g.setLineDash([]);g.globalAlpha=1}
+   if(o.id=='laser'&&P.meta?.ziv)crtajMetu(g,P,t,c,T);
+   for(let i=1;i<=9;i++){g.fillStyle=INK;g.beginPath();g.arc(c.x+c.dx*i*13,c.y+c.dy*i*13,3.4,0,TAU);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(c.x+c.dx*i*13,c.y+c.dy*i*13,2,0,TAU);g.fill()}
    if(P.puni)for(let i=1;i<=P.nab/5;i++){const k=i/20;g.fillStyle=`hsl(${lin(56,2,k)} 95% 55%)`;g.beginPath();g.arc(c.x+c.dx*i*6,c.y+c.dy*i*6,3+k*9,0,TAU);g.fill()}
    const x=c.x+c.dx*132,y=c.y+c.dy*132;for(const[b,l]of[[INK,5],['#f2c230',2.4]]){g.strokeStyle=b;g.lineWidth=l;g.beginPath();g.arc(x,y,9,0,TAU);g.moveTo(x-14,y);g.lineTo(x-4,y);g.moveTo(x+4,y);g.lineTo(x+14,y);g.moveTo(x,y-14);g.lineTo(x,y-4);g.moveTo(x,y+4);g.lineTo(x,y+14);g.stroke()}}}}
 
+/* laserska raketa: nišan na meti i prva polovica luka; crveno i isprekidano kad je predaleko */
+function crtajMetu(g,P,t,c,T){const q=P.meta,l=laserSnaga(P,t,q),X=q.x,Y=q.y-11*q.s,r=24*q.s+6+Math.sin(T*.008)*2,b=l.ok?'#ff3b2b':'#8d8a9c';g.lineCap='butt';
+ for(const[k,w]of[[INK,6],[b,3]]){g.strokeStyle=k;g.lineWidth=w;for(let i=0;i<4;i++){const a=T*.001+i*TAU/4;g.beginPath();g.arc(X,Y,r,a,a+1);g.stroke()}}
+ if(!l.ok)return;const v=VMAX*l.sn/100;let x=c.x,y=c.y,vx=c.dx*v,vy=c.dy*v;for(let i=1;i<400;i++){vy+=G;vx+=P.vjetar*VJ;x+=vx;y+=vy;if((x-c.x)/(X-c.x)>.5)break;if(i%4==0&&i>10){g.fillStyle='#fff';g.globalAlpha=.8;g.beginPath();g.arc(x,y,2.4,0,TAU);g.fill()}}g.globalAlpha=1}
+
 /* ikone oružja, 24x24 */
-const IK={granata:'<path d="M5 9h8q6 1 7 4-1 3-7 4H5z" fill="#e8d9a8"/>',teska:'<path d="M3 6h9q8 1 10 6-2 5-10 6H3z" fill="#8d8a9c"/><path d="M7 6v12" />',kasetna:'<circle cx="6" cy="15" r="3" fill="#b27be6"/><circle cx="12" cy="18" r="3" fill="#b27be6"/><circle cx="18" cy="15" r="3" fill="#b27be6"/><path d="M12 3v8M7 5l-2 5M17 5l2 5"/>',odbojna:'<circle cx="17" cy="8" r="4.5" fill="#f2c230"/><path d="M2 8q4 1 5 12 2-9 6-10"/>',busilica:'<path d="M3 8h8v8H3z" fill="#c9ced8"/><path d="M11 7l11 5-11 5z" fill="#8d8a9c"/><path d="M14 8.500l1 7M18 10l.5 4"/>',napalm:'<path d="M12 2q8 7 7 13a7 7 0 0 1-14 0q0-4 3-6 1 2 2 3 2-4 2-10z" fill="#ff8427"/><path d="M12 21q-4-2-2-5l2-3 2 3q2 3-2 5z" fill="#ffe07a" stroke="none"/>',mina:'<path d="M3 18q0-6 9-6t9 6z" fill="#8aa04e"/><circle cx="12" cy="9" r="3" fill="#e5412d"/>',stit:'<path d="M12 2l8 3v7q0 7-8 10-8-3-8-10V5z" fill="#6fdcec"/>',zracni:'<path d="M2 9l3 0 3 2h7q6 0 7 2-1 2-7 2l-6 0-4 5H7l2-5-5-1z" fill="#ff8a66"/><path d="M12 11L8 5h3l6 6"/>'};
+const IK={granata:'<path d="M5 9h8q6 1 7 4-1 3-7 4H5z" fill="#e8d9a8"/>',teska:'<path d="M3 6h9q8 1 10 6-2 5-10 6H3z" fill="#8d8a9c"/><path d="M7 6v12" />',kasetna:'<circle cx="6" cy="15" r="3" fill="#b27be6"/><circle cx="12" cy="18" r="3" fill="#b27be6"/><circle cx="18" cy="15" r="3" fill="#b27be6"/><path d="M12 3v8M7 5l-2 5M17 5l2 5"/>',odbojna:'<circle cx="17" cy="8" r="4.5" fill="#f2c230"/><path d="M2 8q4 1 5 12 2-9 6-10"/>',busilica:'<path d="M3 8h8v8H3z" fill="#c9ced8"/><path d="M11 7l11 5-11 5z" fill="#8d8a9c"/><path d="M14 8.500l1 7M18 10l.5 4"/>',napalm:'<path d="M12 2q8 7 7 13a7 7 0 0 1-14 0q0-4 3-6 1 2 2 3 2-4 2-10z" fill="#ff8427"/><path d="M12 21q-4-2-2-5l2-3 2 3q2 3-2 5z" fill="#ffe07a" stroke="none"/>',mina:'<path d="M3 18q0-6 9-6t9 6z" fill="#8aa04e"/><circle cx="12" cy="9" r="3" fill="#e5412d"/>',stit:'<path d="M12 2l8 3v7q0 7-8 10-8-3-8-10V5z" fill="#6fdcec"/>',zracni:'<path d="M2 9l3 0 3 2h7q6 0 7 2-1 2-7 2l-6 0-4 5H7l2-5-5-1z" fill="#ff8a66"/><path d="M12 11L8 5h3l6 6"/>',
+ vodena:'<path d="M5 19L15 9l5-4-1 6L9 21z" fill="#f7f3e6"/><path d="M5 19l-1-5 4-1M9 21l5 1 1-5" fill="#8d8a9c"/><path d="M3 9q1-6 8-6M8 1l3 2-2 3"/>',
+ laser:'<path d="M2 17l9-9 4 0 0 4-9 9z" fill="#e5412d"/><circle cx="18" cy="6" r="4.500" fill="#fff"/><path d="M18 0v4M18 8v4M12 6h4M20 6h4" stroke="#e5412d"/>',
+ mitraljez:'<path d="M2 9h11v5H2z" fill="#8d8a9c"/><path d="M13 10.500h9v2h-9z" fill="#4a4756"/><path d="M8 14l-4 7M9 14l4 7"/><path d="M4 9V6h5v3" fill="#f2c230"/>',
+ puska:'<path d="M2 13l7-3h5v3h-3l-1 3H8l-1-2-4 3z" fill="#b87a3e"/><path d="M14 10h8v2h-8z" fill="#4a4756"/>',
+ bomba:'<ellipse cx="12" cy="15" rx="6" ry="7" fill="#7d9a4c"/><path d="M10 4h4v4h-4zM14 5q5 0 5 6" fill="#c9ced8"/><path d="M6 15h12M12 8v14"/>',
+ molotov:'<path d="M9 10h6l2 4v8H7v-8z" fill="#6fb58a"/><path d="M12 1q4 4 0 8-4-4 0-8z" fill="#ff8427"/><path d="M7 16h10"/>',
+ dinamit:'<path d="M3 9h5v13H3zM16 9h5v13h-5zM9.500 9h5v13h-5z" fill="#e5412d"/><path d="M3 15h18" stroke-width="3"/><path d="M12 9q0-6 6-6"/><circle cx="19" cy="3" r="1.500" fill="#f2c230"/>'};
 const ikona=i=>`<svg viewBox="0 0 24 24" fill="none" stroke="#1c1a24" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${IK[ORUZJA[i].id]}</svg>`;

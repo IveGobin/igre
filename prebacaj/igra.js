@@ -5,18 +5,29 @@ const cl=(v,a,b)=>v<a?a:v>b?b:v,lin=(a,b,k)=>a+(b-a)*k;
 const slucaj=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(TAU*Math.random());
 
-// kol: komada po ekipi (99 = bez ograničenja); r: polumjer; d: šteta; ai: koliko računalo škrtari
+// pj: oružje vojnika; odmah: puca bez skupljanja snage; brz: dio pune brzine izbačaja; domet: za metke
+// kol: komada po ekipi (99 = bez ograničenja); r: polumjer; d: šteta; ai: koliko računalo škrtari (manje od nule za precizna oružja, jer obični hici često promaše)
 const ORUZJA=[
  {id:'granata',n:'Granata',o:'Pouzdana i bez ograničenja.',kol:99,r:42,d:45,ai:0},
  {id:'teska',n:'Teška granata',o:'Velik krater i velika šteta.',kol:2,r:72,d:70,ai:14},
  {id:'kasetna',n:'Kasetna',o:'Na vrhu leta raspadne se na pet manjih.',kol:2,r:27,d:21,ai:9},
  {id:'odbojna',n:'Odbojna',o:'Odbija se od tla i puca nakon tri sekunde.',kol:3,r:50,d:52,ai:0},
  {id:'busilica',n:'Bušilica',o:'Prokopa se kroz brdo pa eksplodira.',kol:2,r:50,d:55,ai:6},
- {id:'napalm',n:'Napalm',o:'Vatra teče nizbrdo i peče sve u udubini.',kol:2,r:18,d:8,ai:10},
- {id:'mina',n:'Mina',o:'Baci je blizu. Čeka tenk koji naiđe.',kol:2,r:46,d:48,ai:0},
- {id:'stit',n:'Štit',o:'Upije 50 štete. Ne troši potez.',kol:1,r:0,d:0,ai:0},
- {id:'zracni',n:'Zračni napad',o:'Klikni metu. Strelice gore i dolje mijenjaju smjer aviona.',kol:2,r:38,d:32,ai:16}];
+ {id:'napalm',n:'Napalm',o:'Vatra teče nizbrdo i peče sve u udubini.',kol:2,r:18,d:8,ai:10,vatre:26},
+ {id:'mina',n:'Mina',o:'Baci je blizu. Čeka tenk koji naiđe.',kol:2,r:46,d:48,ai:0,brz:.5},
+ {id:'stit',n:'Štit',o:'Upije 50 štete. Ne troši potez.',kol:1,r:0,d:0,ai:0,odmah:1},
+ {id:'zracni',n:'Zračni napad',o:'Klikni metu. Strelice gore i dolje mijenjaju smjer aviona.',kol:2,r:38,d:32,ai:16,odmah:1},
+ {id:'vodena',n:'Vođena raketa',o:'Nakon ispaljivanja skreće prema mišu ili kamo pokazuju strelice.',kol:1,r:42,d:45,ai:-6,odmah:1},
+ {id:'laser',n:'Laserska raketa',o:'Klikni neprijatelja i odaberi kut luka. Snaga se izračuna sama.',kol:2,r:38,d:40,ai:-10,odmah:1},
+ {id:'mitraljez',n:'Mitraljez',o:'Rafal ravno naprijed. Samo za blizu.',kol:3,r:0,d:2.2,ai:-14,odmah:1,domet:420,metaka:20,raz:3,sirina:.035},
+ {id:'puska',n:'Puška',o:'Tri metka ravno naprijed, bez ograničenja.',kol:99,r:0,d:7,ai:0,odmah:1,pj:1,domet:700,metaka:3,raz:13,sirina:.01},
+ {id:'bomba',n:'Ručna bomba',o:'Odbija se od tla i puca nakon tri sekunde.',kol:4,r:38,d:40,ai:2,pj:1,brz:.62},
+ {id:'molotov',n:'Molotovljev koktel',o:'Razbije se i zapali tlo.',kol:2,r:12,d:5,ai:6,pj:1,brz:.62,vatre:15},
+ {id:'dinamit',n:'Dinamit',o:'Spustiš ga do nogu i bježiš. Puca nakon četiri sekunde.',kol:1,r:78,d:75,ai:8,pj:1,odmah:1}];
 const OI=Object.fromEntries(ORUZJA.map((o,i)=>[o.id,i]));
+// koja oružja ima tenk, a koja vojnik
+const oruzjaZa=t=>ORUZJA.map((o,i)=>i).filter(i=>!!ORUZJA[i].pj==!!t.pj);
+const VOJNICI=[['Pero','Joso'],['Ivo','Duje']],VOJ_HP=50;
 const IMENA=[['Jura','Barica','Štef','Mate'],['Luce','Ante','Fran','Kata']];
 
 /* ---------- teren ---------- */
@@ -52,15 +63,17 @@ function smjesti(P,x0,r){ // nađi ravno mjesto blizu x0, a ako ga nema, poravna
  return[x,y]}
 
 /* ---------- partija ---------- */
-// cfg: tema, seme, zrak, vjetar (najjači), potop (krug kad voda krene rasti), strane, ekipe:[{ime,ai:null|0..2,n,hp,div}]
+// cfg: tema, seme, zrak, vjetar (najjači), potop (krug kad voda krene rasti), strane, ekipe:[{ime,ai:null|0..2,n,pj,hp,div}]; pj: koliko vojnika uz tenkove
 function novaPartija(cfg){
  const P={cfg,T:new Uint8Array(W*H),S:new Uint8Array(W*H),ev:[],tenkovi:[],prj:[],vatra:[],mine:[],sand:[],avion:null,voda:H-55,vodaC:H-55,krug:0,potezi:0,vjetar:0,faza:'smiri',t:30,akt:null,nab:0,puni:false,oruzje:0,cilj:null,avSm:1,ulaz:{},pobjednik:null},r=slucaj(cfg.seme);
  teren(P,cfg.tema,r);
- P.ekipe=cfg.ekipe.map((e,i)=>({ime:e.ime,ai:e.ai,i,zal:ORUZJA.map(o=>o.id=='zracni'?cfg.zrak:o.kol),zadnji:-1,oruzje:0,steta:0,hitaca:0}));
- const uk=cfg.ekipe[0].n+cfg.ekipe[1].n,ost=[cfg.ekipe[0].n,cfg.ekipe[1].n],naz=[0,0];let na=cfg.strane?0:r()<.5?0:1;
- for(let i=0;i<uk;i++){if(!ost[na])na=1-na;const c=cfg.ekipe[na],k=naz[na]++;ost[na]--;const div=c.div&&k==0,s=div?1.45:1;
+ P.ekipe=cfg.ekipe.map((e,i)=>({ime:e.ime,ai:e.ai,i,zal:ORUZJA.map(o=>o.id=='zracni'?cfg.zrak:o.kol),zadnji:-1,oruzje:0,oruzjeV:OI.puska,steta:0,hitaca:0}));
+ // vojnici se izmiješaju među tenkove; bez njih se r() ne troši, pa bitke iz kampanje ostaju iste
+ const red=cfg.ekipe.map(c=>{const l=[...Array(c.n).fill(0),...Array(c.pj||0).fill(1)];if(c.pj)for(let i=l.length;i-->1;){const j=r()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l});
+ const ost=red.map(l=>l.length),uk=ost[0]+ost[1],naz=[0,0],nazV=[0,0];let na=cfg.strane?0:r()<.5?0:1;
+ for(let i=0;i<uk;i++){if(!ost[na])na=1-na;const c=cfg.ekipe[na],pj=red[na].shift(),k=pj?nazV[na]++:naz[na]++;ost[na]--;const div=!pj&&c.div&&k==0,s=pj?.62:div?1.45:1,hp=pj?VOJ_HP:div?c.divHp||200:c.hp||100;
   const[x,y]=smjesti(P,uk<3?(i?W-420:420)+(r()-.5)*160:190+(W-380)*(i+.5)/uk+(r()-.5)*50,r);
-  P.tenkovi.push({e:na,ime:div?c.div:(c.imena||IMENA[na])[k%4],x,y,vx:0,vy:0,zrak:false,hp:div?c.divHp||200:c.hp||100,max:div?c.divHp||200:c.hp||100,sm:x<W/2?1:-1,el:40,nag:0,gorivo:GOR,stit:0,ziv:true,umire:0,s,snaga:0});
+  P.tenkovi.push({e:na,pj,ime:pj?VOJNICI[na][k%2]:div?c.div:(c.imena||IMENA[na])[k%4],x,y,vx:0,vy:0,zrak:false,hp,max:hp,sm:x<W/2?1:-1,el:40,nag:0,gorivo:GOR,stit:0,ziv:true,umire:0,s,snaga:0});
   if(!cfg.strane)na=1-na;else if(!ost[na])na=1-na}
  for(const t of P.tenkovi){const g=podloga(P,t,t.x,t.y);if(g){t.y=g.y;t.nag=g.nag}}
  P.red=cfg.prvi??(r()<.5?0:1);P.red=1-P.red;return P}
@@ -73,7 +86,7 @@ const cijev=t=>{const a=t.el*RAD,x=t.x+Math.sin(t.nag)*17*t.s,y=t.y-Math.cos(t.n
 
 function vozi(P,t,dir){ // jedan korak vožnje; false ako ne može dalje
  t.sm=dir;if(t.gorivo<=0||t.zrak)return false;const nx=t.x+dir*1.3;if(nx<8||nx>W-8)return false;
- const n=podloga(P,t,t.x+dir*12,t.y),g=podloga(P,t,nx,t.y);if(!n||!g||t.y-n.y>18)return false;
+ const n=podloga(P,t,t.x+dir*(t.pj?6:12),t.y),g=podloga(P,t,nx,t.y);if(!n||!g||t.y-n.y>18)return false; // vojnik gleda bliže, pa se penje strmije
  t.x=nx;t.gorivo=Math.max(0,t.gorivo-1.3);if(g.y<=t.y+2.6){t.y=g.y;t.nag=g.nag}return true}
 
 function kopaj(P,x,y,r,mali){x=Math.round(x);y=Math.round(y);const T=P.T,R=mali?r:Math.ceil(r*1.22+12);
@@ -94,29 +107,47 @@ function buum(P,x,y,r,d){
 const pogodak=(P,x,y,moj,dob)=>{for(const t of P.tenkovi)if(t.ziv&&(t!=moj||dob>14)){const a=t.x-x,b=t.y-11*t.s-y,r=17*t.s;if(a*a+b*b<r*r)return t}return null};
 function normala(P,x,y){let a=0,b=0;for(let j=-7;j<=7;j+=2)for(let i=-7;i<=7;i+=2)if(cvrsto(P,x+i,y+j)){a-=i;b-=j}const l=Math.hypot(a,b)||1;return a||b?[a/l,b/l]:[0,-1]}
 
+// metak: ravno, bez vjetra i pada, dok ne potroši domet
+function korakMetak(P,p,o){for(let i=0;i<5;i++){p.x+=p.vx/5;p.y+=p.vy/5;p.put-=4;if(p.put<=0||p.y>P.voda){p.gotov=1;return}
+  const m=P.mine.find(m=>!m.pali&&Math.hypot(m.x-p.x,m.y-p.y)<9);if(m)m.pali=8;
+  const tk=pogodak(P,p.x,p.y,p.moj,0),z=!tk&&cvrsto(P,p.x,p.y);if(tk)rani(P,tk,o.d);if(z)kopaj(P,p.x,p.y,4,1);if(tk||z||m){p.gotov=1;P.ev.push({t:'udarMetka',x:p.x,y:p.y,tk});return}}}
+/* vođena raketa: igrač daje smjer tipkama (P.ulaz) ili točkom (P.navod), računalo kursom */
+const cisto=(P,x0,y0,x1,y1)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/8);for(let i=1;i<n;i++)if(cvrsto(P,lin(x0,x1,i/n),lin(y0,y1,i/n)))return false;return true};
+function kurs(P,p){const{x,y}=p.meta,s=Math.sign(x-p.x)||1;if(cisto(P,p.x,p.y,x,y))return Math.atan2(y-p.y,x-p.x);
+ let vrh=H;for(let d=0;d<=320&&(x-p.x-s*d)*s>=0;d+=32)vrh=Math.min(vrh,tlo(P,p.x+s*d,0));return Math.atan2(vrh-90-p.y,s*cl(Math.abs(x-p.x),60,260))}
+const VOD_GORIVO=280;
+function skreni(p,k){if(k!=null){const d=k-p.kut;p.kut+=cl(Math.atan2(Math.sin(d),Math.cos(d)),-.06,.06)}p.br=Math.min(6.4,p.br+.12);p.vx=Math.cos(p.kut)*p.br;p.vy=Math.sin(p.kut)*p.br;p.gor--}
+function navodi(P,p){let k=null;if(p.meta)k=kurs(P,p);else{const u=P.ulaz,x=!!u.desno-!!u.lijevo,y=!!u.dolje-!!u.gore,n=P.navod;if(x||y)k=Math.atan2(y,x);else if(n&&Math.hypot(n.x-p.x,n.y-p.y)>14)k=Math.atan2(n.y-p.y,n.x-p.x)}
+ skreni(p,k);if(p.gor<=0){p.vod=0;P.ev.push({t:'bezGoriva',x:p.x,y:p.y})}}
+/* laserska raketa: snaga s kojom luk pod zadanim kutom prolazi kroz metu; ok je false ako je predaleko */
+function laserSnaga(P,t,q){const c=cijev(t),X=q.x,Y=q.y-11*q.s,s=Math.sign(X-c.x),w=P.vjetar*VJ;if(c.dx*s<=.01)return{sn:100,ok:false};
+ const iznad=sn=>{const v=VMAX*sn/100;let x=c.x,y=c.y,vx=c.dx*v,vy=c.dy*v;for(let i=0;i<600;i++){vy+=G;vx+=w;const px=x,py=y;x+=vx;y+=vy;if((x-X)*s>=0)return lin(py,y,(X-px)/(x-px||1))<Y;if(vy>0&&y>Y+700)return false}return false};
+ if(!iznad(100))return{sn:100,ok:false};let a=2,b=100;for(let i=0;i<18;i++){const m=(a+b)/2;iznad(m)?b=m:a=m}return{sn:b,ok:true}}
+const najblizi=(P,t)=>ziviE(P,1-t.e).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x))[0];
+
 function korakPrj(P,p){
- p.dob++;const o=ORUZJA[p.o];
+ p.dob++;const o=ORUZJA[p.o];if(p.met)return korakMetak(P,p,o);
  if(p.kopa){ // bušilica u zemlji
   for(let i=0;i<5;i++){p.x+=p.kx;p.y+=p.ky;p.put--;if(pogodak(P,p.x,p.y,p.moj,p.dob)||p.put<=0||p.y>P.voda){p.gotov=1;buum(P,p.x,p.y,o.r,o.d);return}}
   kopaj(P,p.x,p.y,8,1);if(!cvrsto(P,p.x+p.kx*11,p.y+p.ky*11)&&!cvrsto(P,p.x+p.kx*14,p.y+p.ky*14)){p.kopa=0;p.vx=p.kx*6;p.vy=p.ky*6}return}
  if(p.miruje){if(!cvrsto(P,p.x,p.y+5))p.miruje=0}
- if(!p.miruje){p.vy+=G;if(p.o!=8)p.vx+=P.vjetar*VJ;const n=Math.max(1,Math.ceil(Math.hypot(p.vx,p.vy)/4));
+ if(!p.miruje){if(p.vod)navodi(P,p);else{p.vy+=G;if(p.o!=OI.zracni)p.vx+=P.vjetar*VJ}const n=Math.max(1,Math.ceil(Math.hypot(p.vx,p.vy)/4));
   for(let i=0;i<n;i++){const sx=p.x,sy=p.y;p.x+=p.vx/n;p.y+=p.vy/n;
    if(p.y>P.voda||p.x<-400||p.x>W+400){p.gotov=1;if(p.y>P.voda)P.ev.push({t:'pljus',x:p.x,y:P.voda,r:16});return}
    const tk=pogodak(P,p.x,p.y,p.moj,p.dob),z=cvrsto(P,p.x,p.y);if(!tk&&!z)continue;
-   if(o.id=='odbojna'||o.id=='mina'){
-    if(o.id=='mina'&&tk&&!z)continue;
+   if(o.id=='odbojna'||o.id=='mina'||o.id=='bomba'||o.id=='dinamit'){
+    const lezi=o.id=='mina'||o.id=='dinamit';if(lezi&&tk&&!z)continue;
     if(tk&&!z){p.gotov=1;buum(P,p.x,p.y,o.r,o.d);return}
-    const[a,b]=normala(P,p.x,p.y),q=p.vx*a+p.vy*b,od=o.id=='mina'?1.12:1.62;p.x=sx;p.y=sy;if(q<0){p.vx-=od*q*a;p.vy-=od*q*b;const f=o.id=='mina'?.45:.86;p.vx*=f;p.vy*=f;if(q<-1.2)P.ev.push({t:'odbij',x:p.x,y:p.y})}else{p.x+=a;p.y+=b}
+    const[a,b]=normala(P,p.x,p.y),q=p.vx*a+p.vy*b,od=lezi?1.12:1.62;p.x=sx;p.y=sy;if(q<0){p.vx-=od*q*a;p.vy-=od*q*b;const f=lezi?.45:o.id=='bomba'?.72:.86;p.vx*=f;p.vy*=f;if(q<-1.2)P.ev.push({t:'odbij',x:p.x,y:p.y})}else{p.x+=a;p.y+=b}
     if(Math.hypot(p.vx,p.vy)<.7&&b<-.6){p.miruje=1;p.vx=p.vy=0;if(o.id=='mina'){p.gotov=1;P.mine.push({x:p.x,y:p.y+3,vy:0,arm:90,blizu:null,pali:0,e:p.moj.e});return}}
     break}
    if(o.id=='busilica'&&!tk&&!p.kopao){const l=Math.hypot(p.vx,p.vy)||1;p.kopa=p.kopao=1;p.put=150;p.kx=p.vx/l;p.ky=p.vy/l;P.ev.push({t:'busi',x:p.x,y:p.y});return}
    p.gotov=1;
    if(o.id=='kasetna'&&!p.dijete){buum(P,p.x,p.y,40,38);return}
    buum(P,p.x,p.y,o.r,o.d);
-   if(o.id=='napalm'){P.ev.push({t:'plamen',x:p.x,y:p.y});for(let k=0;k<26;k++){const a=-Math.PI*(.12+.76*Math.random()),v=1+Math.random()*2.6;P.vatra.push({x:p.x,y:p.y-4,vx:Math.cos(a)*v+p.vx*.08,vy:Math.sin(a)*v,z:200+Math.random()*90})}}
+   if(o.vatre){P.ev.push({t:'plamen',x:p.x,y:p.y});for(let k=0;k<o.vatre;k++){const a=-Math.PI*(.12+.76*Math.random()),v=1+Math.random()*2.6;P.vatra.push({x:p.x,y:p.y-4,vx:Math.cos(a)*v+p.vx*.08,vy:Math.sin(a)*v,z:200+Math.random()*90})}}
    return}}
- if(o.id=='odbojna'&&p.dob>=180){p.gotov=1;buum(P,p.x,p.y,o.r,o.d);return}
+ if((o.id=='odbojna'||o.id=='bomba')&&p.dob>=180||o.id=='dinamit'&&p.dob>=240){p.gotov=1;buum(P,p.x,p.y,o.r,o.d);return}
  if(o.id=='mina'&&p.dob>420){p.gotov=1;P.mine.push({x:p.x,y:p.y+3,vy:0,arm:60,blizu:null,pali:0,e:p.moj.e});return}
  if(o.id=='kasetna'&&!p.dijete&&p.dob>22&&p.vy>.4){p.gotov=1;P.ev.push({t:'raspad',x:p.x,y:p.y});for(let i=-2;i<=2;i++)P.prj.push({o:p.o,x:p.x,y:p.y,vx:p.vx+i*.55,vy:p.vy-Math.abs(i)*.2,dob:15,moj:p.moj,dijete:1})}}
 
@@ -129,7 +160,7 @@ function korakVatra(P,f){f.z--;f.vy+=G;const nx=f.x+f.vx;if(cvrsto(P,nx,f.y-3)){
 function korakTenk(P,t){
  if(!t.ziv)return;
  if(t.zar>4||(t.zar&&!P.vatra.length)){rani(P,t,t.zar,'vatra');t.zar=0}
- if(t.umire&&--t.umire==0){t.ziv=false;P.ev.push({t:'smrt',tk:t});buum(P,t.x,t.y-8,36*t.s,22);return}
+ if(t.umire&&--t.umire==0){t.ziv=false;P.ev.push({t:'smrt',tk:t});if(!t.pj)buum(P,t.x,t.y-8,36*t.s,22);return}
  if(t.zrak){t.vy+=G;const nx=t.x+t.vx;if(cvrsto(P,nx,t.y-8)||cvrsto(P,nx,t.y-20))t.vx*=-.25;else t.x=nx;t.vx*=.995;
   const g=podloga(P,t,t.x,t.y);if(!g){t.y-=2;t.vy=0}
   else if(t.vy>=0&&g.y<=t.y+t.vy){const pad=t.vy*t.vy/2/G;t.y=g.y;t.nag=g.nag;t.vx=t.vy=0;t.zrak=false;if(pad>75)rani(P,t,Math.min(30,(pad-75)*.2));if(pad>12)P.ev.push({t:'pad',x:t.x,y:t.y,pad})}
@@ -138,7 +169,7 @@ function korakTenk(P,t){
  if(t.y-6>P.voda){t.ziv=false;t.hp=0;t.umire=0;t.zar=0;P.ev.push({t:'pljus',x:t.x,y:P.voda,r:40},{t:'utopljen',tk:t})}}
 
 /* ---------- potezi ---------- */
-const stoji=P=>!P.prj.length&&!P.vatra.length&&!P.avion&&P.voda<=P.vodaC+.5&&!P.mine.some(m=>m.pali||m.vy>.5)&&!P.tenkovi.some(t=>t.ziv&&(t.zrak||t.umire||t.zar));
+const stoji=P=>!P.prj.length&&!P.rafal&&!P.vatra.length&&!P.avion&&P.voda<=P.vodaC+.5&&!P.mine.some(m=>m.pali||m.vy>.5)&&!P.tenkovi.some(t=>t.ziv&&(t.zrak||t.umire||t.zar));
 function sljedeci(P){
  const z=[ziviE(P,0).length,ziviE(P,1).length];P.akt=null;
  if(!z[0]||!z[1]){P.faza='kraj';P.pobjednik=z[0]?0:z[1]?1:-1;P.ev.push({t:'kraj'});return}
@@ -146,16 +177,21 @@ function sljedeci(P){
  if(P.krug>=pot&&P.potezi%2&&!P.digo){P.digo=1;P.potezi--;P.vodaC-=P.cfg.potop?22:32;P.faza='voda';P.ev.push({t:'voda',prvi:P.krug==pot});return}P.digo=0;
  P.red=1-P.red;const e=P.ekipe[P.red],svi=P.tenkovi.filter(t=>t.e==P.red);let i=e.zadnji;do i=(i+1)%svi.length;while(!svi[i].ziv);e.zadnji=i;
  const t=P.akt=svi[i];t.gorivo=GOR;for(const q of P.tenkovi)q.opek=0;
- const vm=P.cfg.vjetar??8;P.vjetar=Math.round((Math.random()*2-1)*vm);P.faza='potez';P.t=POTEZ;P.nab=0;P.puni=false;P.um=null;P.cilj=null;P.svjez=0;P.ulaz={};P.oruzje=e.zal[e.oruzje]>0&&![OI.zracni,OI.stit].includes(e.oruzje)?e.oruzje:0;P.avSm=t.x<W/2?1:-1;
+ const vm=P.cfg.vjetar??8;P.vjetar=Math.round((Math.random()*2-1)*vm);P.faza='potez';P.t=POTEZ;P.nab=0;P.puni=false;P.um=P.meta=P.navod=P.rafal=null;P.bijeg=0;P.cilj=null;P.svjez=0;P.ulaz={};const pr=t.pj?e.oruzjeV:e.oruzje;P.oruzje=e.zal[pr]>0&&![OI.zracni,OI.stit].includes(pr)?pr:t.pj?OI.puska:0;P.avSm=t.x<W/2?1:-1;
  if(P.potezi>2&&P.sand.length<3&&Math.random()<.34){for(let k=0;k<12;k++){const x=150+Math.random()*(W-300),y=tlo(P,x,0);if(y>P.voda-25||P.tenkovi.some(q=>q.ziv&&Math.abs(q.x-x)<70))continue;const s={x,y:-30,pada:1,k:Math.random()<.5?'zdr':'mun'};P.sand.push(s);P.ev.push({t:'sand',s});break}}
  P.ev.push({t:'potez',tk:t})}
 
-function pucaj(P,sn){const t=P.akt,e=P.ekipe[t.e],o=ORUZJA[P.oruzje];if(P.faza!='potez'||e.zal[P.oruzje]<=0||t.zrak)return false;
+function pucaj(P,sn){const t=P.akt,e=P.ekipe[t.e],o=ORUZJA[P.oruzje];if(P.faza!='potez'||e.zal[P.oruzje]<=0||t.zrak||!!o.pj!=!!t.pj)return false;
  if(o.id=='stit'){if(t.stit>0)return false;t.stit=50;e.zal[P.oruzje]--;P.oruzje=0;P.nab=0;P.puni=false;P.ev.push({t:'stit',tk:t});return true}
  if(o.id=='zracni'&&P.cilj==null)return false;
- if(e.zal[P.oruzje]<99)e.zal[P.oruzje]--;e.oruzje=P.oruzje;e.hitaca++;P.nab=0;P.puni=false;P.faza='let';P.t=0;
+ if(e.zal[P.oruzje]<99)e.zal[P.oruzje]--;if(t.pj)e.oruzjeV=P.oruzje;else e.oruzje=P.oruzje;e.hitaca++;P.nab=0;P.puni=false;P.faza='let';P.t=0;
  if(o.id=='zracni'){const ty=Math.min(tlo(P,P.cilj,0),P.voda),T=Math.sqrt(2*(ty+40)/G),s=P.avSm;P.avion={x:s>0?-500:W+500,y:-40,sm:s,i:0,mj:[-2,-1,0,1,2].map(k=>P.cilj+k*38*s-s*4*T),moj:t};P.ev.push({t:'avion'});return true}
- const c=cijev(t),v=VMAX*sn/100*(o.id=='mina'?.5:1);t.snaga=sn;P.prj.push({o:P.oruzje,x:c.x,y:c.y,vx:c.dx*v,vy:c.dy*v,dob:0,moj:t});P.ev.push({t:'pucanj',x:c.x,y:c.y,dx:c.dx,dy:c.dy,tk:t});return true}
+ const c=cijev(t),ai=e.ai!=null;
+ if(o.metaka){P.rafal={o:P.oruzje,n:o.metaka,t:0,tk:t};return true}
+ if(o.id=='dinamit'){P.prj.push({o:P.oruzje,x:t.x,y:t.y-5,vx:0,vy:0,dob:0,moj:t});P.bijeg=225;t.gorivo=Math.max(t.gorivo,220);P.ulaz={};P.ev.push({t:'fitilj',tk:t});return true}
+ if(o.id=='vodena'){P.navod=null;P.ulaz={};P.prj.push({o:P.oruzje,x:c.x,y:c.y,vx:0,vy:0,kut:Math.atan2(c.dy,c.dx),br:2.5,gor:VOD_GORIVO,vod:1,dob:0,moj:t,meta:ai?P.meta:null});P.ev.push({t:'raketa',x:c.x,y:c.y,dx:c.dx,dy:c.dy,tk:t});return true}
+ if(o.id=='laser'){if(!P.meta?.ziv)P.meta=najblizi(P,t);sn=laserSnaga(P,t,P.meta).sn}
+ const v=VMAX*sn/100*(o.brz||1);if(!o.odmah)t.snaga=sn;P.prj.push({o:P.oruzje,x:c.x,y:c.y,vx:c.dx*v,vy:c.dy*v,dob:0,moj:t});P.ev.push({t:'pucanj',x:c.x,y:c.y,dx:c.dx,dy:c.dy,tk:t});return true}
 
 function korak(P){ // 1/60 sekunde
  const t=P.akt,u=P.ulaz;P.vozi=false;
@@ -166,6 +202,8 @@ function korak(P){ // 1/60 sekunde
    if(!zr&&(u.gore||u.dolje)){u.dug=(u.dug||0)+1;t.el=cl(t.el+(u.gore?1:-1)*(u.fino?.08:Math.min(1,.18+u.dug*.02)),-35,90)}else u.dug=0;
    if(P.puni){P.nab=Math.min(100,P.nab+1.05);if(P.nab>=100)pucaj(P,100)}}
   if(P.faza=='potez'&&--P.t<=0){if(P.puni&&!t.zrak)pucaj(P,Math.max(3,P.nab));else{P.faza='let';P.puni=false;P.ev.push({t:'istek'})}}}}
+ const R=P.rafal;if(R&&--R.t<=0){const o=ORUZJA[R.o],k=R.tk;if(R.n--<=0||!k.ziv||k.umire)P.rafal=null;else{R.t=o.raz;const c=cijev(k),a=Math.atan2(c.dy,c.dx)+gauss()*o.sirina;P.prj.push({o:R.o,x:c.x,y:c.y,vx:Math.cos(a)*20,vy:Math.sin(a)*20,put:o.domet,met:1,dob:0,moj:k});P.ev.push({t:'metak',x:c.x,y:c.y,dx:c.dx,dy:c.dy,tk:k})}}
+ if(P.bijeg>0&&--P.bijeg&&t?.ziv&&!t.umire){const d=P.ekipe[t.e].ai!=null?bjezi(P,t):!!u.desno-!!u.lijevo;if(d)P.vozi=vozi(P,t,d)}
  for(const p of[...P.prj])if(!p.gotov)korakPrj(P,p);P.prj=P.prj.filter(p=>!p.gotov);
  for(const f of P.vatra)korakVatra(P,f);P.vatra=P.vatra.filter(f=>f.z>0);
  for(const q of P.tenkovi)korakTenk(P,q);
@@ -177,19 +215,35 @@ function korak(P){ // 1/60 sekunde
  P.mine=P.mine.filter(m=>!m.gotov);
  P.sand=P.sand.filter(s=>{if(s.pada){s.y+=2.2;if(cvrsto(P,s.x,s.y+1))s.pada=0}else if(!cvrsto(P,s.x,s.y+2))s.y+=2;if(s.y>P.voda)return false;
   const q=P.tenkovi.find(q=>q.ziv&&!q.umire&&Math.abs(q.x-s.x)<24*q.s&&Math.abs(q.y-s.y)<30);if(!q)return true;
-  let txt;if(s.k=='zdr'){q.hp=Math.min(q.max+50,q.hp+30);txt='+30'}else{const i=[1,2,3,4,5,6][Math.random()*6|0];P.ekipe[q.e].zal[i]++;txt='+1 '+ORUZJA[i].n}P.ev.push({t:'pokupi',tk:q,txt,k:s.k});return false});
+  let txt;if(s.k=='zdr'){q.hp=Math.min(q.max+50,q.hp+30);txt='+30'}else{const l=q.pj?[OI.bomba,OI.molotov,OI.dinamit]:[1,2,3,4,5,6,OI.vodena,OI.laser,OI.mitraljez],i=l[Math.random()*l.length|0];P.ekipe[q.e].zal[i]++;txt='+1 '+ORUZJA[i].n}P.ev.push({t:'pokupi',tk:q,txt,k:s.k});return false});
  if(P.voda>P.vodaC)P.voda=Math.max(P.vodaC,P.voda-.5);
  if(P.faza=='let'||P.faza=='voda'){if(stoji(P)&&!P.sand.some(s=>s.pada)){P.faza='smiri';P.t=P.potezi?45:20}}
  else if(P.faza=='smiri'&&--P.t<=0){if(stoji(P))sljedeci(P);else P.faza='let'}}
 
 /* ---------- računalo ---------- */
-function let_(P,t,sm,el,sn){ // isti let kao u korakPrj, bez posljedica
- const o={...t,sm,el},c=cijev(o),v=VMAX*sn/100;let x=c.x,y=c.y,vx=c.dx*v,vy=c.dy*v;const w=P.vjetar*VJ;
+function let_(P,t,sm,el,sn,brz=1){ // isti let kao u korakPrj, bez posljedica
+ const o={...t,sm,el},c=cijev(o),v=VMAX*sn/100*brz;let x=c.x,y=c.y,vx=c.dx*v,vy=c.dy*v;const w=P.vjetar*VJ;
  for(let d=1;d<420;d++){vy+=G;vx+=w;const n=Math.max(1,Math.ceil(Math.hypot(vx,vy)/4));for(let i=0;i<n;i++){x+=vx/n;y+=vy/n;if(y>P.voda||x<-400||x>W+400)return null;
   if(cvrsto(P,x,y))return{x,y,vx,vy,d};
   for(const q of P.tenkovi)if(q.ziv&&(q!=t._||d>14)){const a=(q==t._?t.x:q.x)-x,b=(q==t._?t.y:q.y)-11*q.s-y,r=17*q.s;if(a*a+b*b<r*r)return{x,y,vx,vy,d,tk:q}}}}return null}
-function ocijeni(P,t,x,y,r,d){let s=0;for(const q of P.tenkovi)if(q.ziv){const m=q==t._?t:q;let k=stetaU({x:m.x,y:m.y,s:q.s},x,y,r,d);if(k<=0)continue;k=Math.min(k,q.hp+q.stit);const u=k+(k>=q.hp+q.stit?24:0);s+=q.e==t.e?-1.7*u:u}return s}
-function najbolji(P,t,brzo){ // t je zamišljeni tenk na nekom mjestu, t._ pravi
+function ocijeni(P,t,x,y,r,d,bezSebe){let s=0;for(const q of P.tenkovi)if(q.ziv&&!(bezSebe&&q==t._)){const m=q==t._?t:q;let k=stetaU({x:m.x,y:m.y,s:q.s},x,y,r,d);if(k<=0)continue;k=Math.min(k,q.hp+q.stit);const u=k+(k>=q.hp+q.stit?24:0);s+=q.e==t.e?-1.7*u:u}return s}
+// koliko bi vatra oko točke opekla, najviše m po tenku
+function ocijeniVatru(P,t,h,m){let s=0;for(const q of P.tenkovi)if(q.ziv){const k=q==t._?t:q,a=Math.abs(k.x-h.x);if(a<60&&Math.abs(k.y-h.y)<50)s+=(q.e==t.e?-1.7:1)*Math.min(q.hp,m*(1-a/75))}return s}
+// ravni hitac u q: smjer i kut, ili null ako nešto ili netko stoji na putu
+function ravno(P,t,q,domet){const bx=t.x+Math.sin(t.nag)*17*t.s,by=t.y-Math.cos(t.nag)*17*t.s,X=q.x,Y=q.y-11*q.s,sm=X>bx?1:-1,el=Math.atan2(by-Y,Math.abs(X-bx))/RAD,c=cijev({...t,sm,el}),d=Math.hypot(X-c.x,Y-c.y);
+ if(el<-35||el>90||d>domet)return null;for(let i=0;i<d;i+=6){const x=lin(c.x,X,i/d),y=lin(c.y,Y,i/d);if(cvrsto(P,x,y))return null;const k=pogodak(P,x,y,t._,0);if(k)return k==q?{sm,el,d}:null}return{sm,el,d}}
+// probni let vođene rakete do točke m; vraća mjesto udara ili null
+function probaVod(P,t,sm,el,m){const c=cijev({...t,sm,el}),p={x:c.x,y:c.y,kut:Math.atan2(c.dy,c.dx),br:2.5,gor:VOD_GORIVO,meta:m};let k=null;for(let d=1;p.gor>0;d++){if(d%4==1)k=kurs(P,p);skreni(p,k);p.x+=p.vx;p.y+=p.vy;if(p.y>P.voda)return null;if(cvrsto(P,p.x,p.y)||pogodak(P,p.x,p.y,t._,d))return p}return null}
+const bjezi=(P,t)=>{if(!P.smjerBijega||P.smjerBijega.t!=t||P.bijeg>=223){const d=dir=>{const k={...t};let n=0;while(n<150){const y=k.y;if(!vozi(P,k,dir))break;const g=podloga(P,k,k.x,k.y);if(!g||g.y>y+40||g.y>P.voda-20)break;k.y=g.y;k.nag=g.nag;n++}return n};P.smjerBijega={t,dir:d(1)>d(-1)?1:-1}}return P.smjerBijega.dir};
+/* vojnik: puška ako vidi metu, inače baca; dinamit samo iz blizine. pas: nema što gađati */
+function najboljiPj(P,t,brzo){const e=P.ekipe[t.e],nep=ziviE(P,1-t.e),dm=Math.min(...nep.map(q=>Math.hypot(q.x-t.x,q.y-t.y))),b={s:-dm*.05,pas:1};
+ const uzmi=(o,s,x)=>{if(s>b.s&&s>0){Object.assign(b,x,{o,s,pas:0})}};
+ for(const q of nep){const r=ravno(P,t,q,ORUZJA[OI.puska].domet);if(r){const d=Math.min(q.hp+q.stit,21*(1-r.d/1800))+6;uzmi(OI.puska,d+(d-6>=q.hp+q.stit?24:0),{sm:r.sm,el:r.el})}
+  if(e.zal[OI.dinamit]>0&&Math.abs(q.x-t.x)<60&&Math.abs(q.y-t.y)<45)uzmi(OI.dinamit,ocijeni(P,t,t.x,t.y-5,78,75,1)-ORUZJA[OI.dinamit].ai,{sm:t.sm,el:t.el})}
+ if(dm<760&&(e.zal[OI.bomba]>0||e.zal[OI.molotov]>0))for(const sm of[1,-1])for(let el=10;el<=80;el+=brzo?10:5)for(let sn=25;sn<=100;sn+=brzo?8:4){const h=let_(P,t,sm,el,sn,.62);if(!h)continue;
+  if(e.zal[OI.bomba]>0)uzmi(OI.bomba,ocijeni(P,t,h.x,h.y,38,40)*(h.tk?1:.55)-2,{sm,el,sn});if(e.zal[OI.molotov]>0)uzmi(OI.molotov,ocijeniVatru(P,t,h,24)-6,{sm,el,sn})}
+ return b}
+function najbolji(P,t,brzo){if(t.pj)return najboljiPj(P,t,brzo); // t je zamišljeni tenk na nekom mjestu, t._ pravi
  const e=P.ekipe[t.e],tez=e.ai,b={s:-1e9},nep=ziviE(P,1-t.e);
  const probaj=(sm,el,sn)=>{const h=let_(P,t,sm,el,sn);if(!h)return;let bl=1e9;for(const q of nep)bl=Math.min(bl,Math.hypot(q.x-h.x,q.y-11-h.y));const os=-bl*.004;
   const uzmi=(o,s)=>{if(s>b.s){b.s=s;b.o=o;b.sm=sm;b.el=el;b.sn=sn}};
@@ -197,25 +251,30 @@ function najbolji(P,t,brzo){ // t je zamišljeni tenk na nekom mjestu, t._ pravi
   for(const i of[OI.teska,OI.kasetna,OI.busilica,OI.napalm]){if(e.zal[i]<=0)continue;const o=ORUZJA[i];let s;
    if(o.id=='teska')s=ocijeni(P,t,h.x,h.y,o.r,o.d);
    else if(o.id=='kasetna'){if(h.vy<1||h.d<40)continue;s=0;for(let k=-2;k<=2;k++)s+=ocijeni(P,t,h.x+k*32,h.y,o.r,o.d)*.55}
-   else if(o.id=='napalm'){s=0;for(const q of P.tenkovi)if(q.ziv){const m=q==t._?t:q,a=Math.abs(m.x-h.x);if(a<60&&Math.abs(m.y-h.y)<50)s+=(q.e==t.e?-1.7:1)*Math.min(q.hp,38*(1-a/75))}}
+   else if(o.id=='napalm')s=ocijeniVatru(P,t,h,38);
    else{if(h.tk)continue;const l=Math.hypot(h.vx,h.vy);let x=h.x,y=h.y;for(let k=0;k<150;k++){x+=h.vx/l;y+=h.vy/l;if(pogodak(P,x,y,null,99))break}s=ocijeni(P,t,x,y,o.r,o.d)}
    uzmi(i,s-o.ai+os)}};
  for(const sm of[1,-1])for(let el=-22;el<=88;el+=brzo?5:3.5)for(let sn=22;sn<=100;sn+=brzo?5:3.5)probaj(sm,el,sn);
  if(!brzo&&b.sm){const c={...b};for(let a=-2.4;a<=2.4;a+=.6)for(let q=-2.4;q<=2.4;q+=.6)probaj(c.sm,cl(c.el+a,-35,90),cl(c.sn+q,8,100))}
  if(!brzo&&e.zal[OI.zracni]>0&&P.krug>1&&tez>.4)for(let x=80;x<W-80;x+=16){let s=0;for(let k=-2;k<=2;k++){const X=x+k*38;s+=ocijeni(P,t,X,tlo(P,X,0),38,32)*.8}s-=ORUZJA[OI.zracni].ai;if(s>b.s){b.s=s;b.o=OI.zracni;b.cilj=x;b.sm=t.sm}}
+ if(!brzo)for(const q of nep){const uzmi=(i,s,x)=>{s-=ORUZJA[i].ai;if(s>b.s)Object.assign(b,{s,o:i,sn:100,meta:null,...x})},cijena=(2-tez)*4;
+  if(e.zal[OI.mitraljez]>0){const r=ravno(P,t,q,380);if(r){const d=Math.min(q.hp+q.stit,36*(1-r.d/900));uzmi(OI.mitraljez,d+(d>=q.hp+q.stit?24:0),{sm:r.sm,el:r.el})}}
+  if(e.zal[OI.laser]>0)for(let el=5;el<=85;el+=4){const sm=q.x>t.x?1:-1,l=laserSnaga(P,{...t,sm,el},q),h=l.ok&&let_(P,t,sm,el,l.sn);if(h)uzmi(OI.laser,ocijeni(P,t,h.x,h.y,38,40)-cijena,{sm,el,meta:q})}
+  if(e.zal[OI.vodena]>0&&P.krug>1)for(const el of[35,75]){const sm=q.x>t.x?1:-1,m={x:q.x,y:q.y-11*q.s},h=probaVod(P,t,sm,el,m);if(h)uzmi(OI.vodena,ocijeni(P,t,h.x,h.y,42,45)-cijena,{sm,el,meta:m})}}
  return b}
 function smisli(P,t){const kopija=o=>({...t,_:t,...o});let n=najbolji(P,kopija({}),true);const pl={dir:0,px:0};let naj=n.s+(n.s>8?14:0);const tez=P.ekipe[t.e].ai;
  for(const dir of[1,-1]){const k=kopija({});let px=0;for(const cilj of[70,140,220]){let stao=0;while(px<cilj){const y=k.y;if(!vozi(P,k,dir)){stao=1;break}px+=1.3;const g=podloga(P,k,k.x,k.y);if(!g||g.y>k.y+30||g.y>P.voda-30||P.mine.some(m=>Math.hypot(m.x-k.x,m.y-k.y)<48)){stao=2;break}k.y=g.y;k.nag=g.nag}
    if(stao==2)break;if(px<25)break;let s=najbolji(P,k,true).s;for(const q of P.sand)if(!q.pada&&Math.abs(q.x-t.x)<px+15&&(q.x-t.x)*dir>0&&Math.abs(q.y-k.y)<120)s+=15;if(tez<.7)s-=8;if(s>naj){naj=s;pl.dir=dir;pl.px=px}if(stao)break}}
  return pl}
 function umKorak(P,t){const e=P.ekipe[t.e],tez=e.ai;let u=P.um;if(!u)u=P.um={t:0,f:0};u.t++;
- if(u.f==0){if(u.t<50||t.zrak)return;if(e.zal[OI.stit]>0&&!t.stit&&P.krug>1&&(t.hp<65||Math.random()<.12)){P.oruzje=OI.stit;pucaj(P,0)}u.pl=smisli(P,t);u.f=1;u.t=0;u.put=0;return}
+ if(u.f==0){if(u.t<50||t.zrak)return;if(!t.pj&&e.zal[OI.stit]>0&&!t.stit&&P.krug>1&&(t.hp<65||Math.random()<.12)){P.oruzje=OI.stit;pucaj(P,0)}u.pl=smisli(P,t);u.f=1;u.t=0;u.put=0;return}
  if(u.f==1){if(u.pl.dir&&u.put<u.pl.px&&!t.zrak&&vozi(P,t,u.pl.dir)&&u.t<400){u.put+=1.3;P.vozi=true;return}if(t.zrak&&u.t<500)return;if(u.t<20)return;
-  const b=najbolji(P,{...t,_:t},false);u.b=b;
+  const b=najbolji(P,{...t,_:t},false);u.b=b;if(b.pas){P.faza='let';P.t=0;return}
   if(b.sm==null){b.o=0;b.sm=t.sm;b.el=50;b.sn=60}
-  const gr=2-tez;b.el=cl((b.el??t.el)+gauss()*(.6+gr*2.1),-35,90);b.sn=cl((b.sn??50)+gauss()*(.9+gr*2.9),6,100);
+  const gr=2-tez,tocno=b.o==OI.laser||b.o==OI.vodena;P.meta=b.meta||null;if(b.o==OI.vodena)P.meta={x:b.meta.x+gauss()*gr*14,y:b.meta.y+gauss()*gr*8};
+  b.el=cl((b.el??t.el)+(tocno?0:gauss()*(ORUZJA[b.o].metaka?.4+gr*1.3:.6+gr*2.1)),-35,90);b.sn=cl((b.sn??50)+gauss()*(.9+gr*2.9),6,100);
   P.oruzje=b.o;t.sm=b.sm;if(b.o==OI.zracni){P.cilj=cl(b.cilj+gauss()*gr*22,40,W-40)}u.f=2;u.t=0;return}
- if(u.f==2){const d=u.b.el-t.el;if(P.oruzje==OI.zracni){if(u.t>70)pucaj(P,0);return}if(Math.abs(d)>.9){t.el+=Math.sign(d)*.9;return}t.el=u.b.el;if(u.t<35)return;u.f=3;P.puni=true;P.nab=0;return}
+ if(u.f==2){const d=u.b.el-t.el;if(P.oruzje==OI.zracni){if(u.t>70)pucaj(P,0);return}if(Math.abs(d)>.9){t.el+=Math.sign(d)*.9;return}t.el=u.b.el;if(u.t<35)return;if(ORUZJA[P.oruzje].odmah){pucaj(P,0);return}u.f=3;P.puni=true;P.nab=0;return}
  if(u.f==3){P.nab+=1.4;if(P.nab>=u.b.sn)pucaj(P,u.b.sn)}}
 
 /* ---------- kampanja: ime, uvod, tema, mojih, njihovih, vještina 0-2, posebno ---------- */
