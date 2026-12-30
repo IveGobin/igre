@@ -101,13 +101,14 @@ function prikazi() {
   const j = radi || ishod(S) ? null : covjek(), q = j && jedinica(meta), tek = !!(plan && j && plan.cijena <= j.mp);
   /* pregled napada: brojke iznad obojice i dio HP-a koji bi otišao */
   const r = q && mozeNapasti(S, j, q) ? izracun(S, j, q) : null, najava = [];
+  const naMeti = j ? tek ? meteOdande(j, plan) : mete(j) : [];
   for (const l of likovi) {
     const t = jedinica(l.id);
     l.gubi = r ? l.id === q.id ? r.steta : l.id === j.id ? r.kontra : 0 : 0;
-    l.odnos = j && t && t.strana !== 'mi' ? prednost(j, t) - prednost(t, j) : 0;
-    if (l.gubi) najava.push({ l, tekst: `−${l.gubi}`, k: 0, visina: .05, boja: l.id === q.id ? '#fff' : '#ffb3a3' });
+    l.odnos = naMeti.includes(t) ? prednost(j, t) - prednost(t, j) : 0;
+    if (l.gubi) najava.push({ l, tekst: `−${l.gubi}`, k: 0, visina: -.08, boja: l.id === q.id ? '#fff' : '#ffb3a3' });
   }
-  crtaj(S, { likovi, odabran, meta: radi ? 0 : meta, doseg: j ? doseg(S, j, P) : [], mete: j ? tek ? meteOdande(j, plan) : mete(j) : [], tek, vidi: vid.v, brojke: [...brojke, ...najava], strijele, polje, plan: plan && j ? { ...plan, od: lik(odabran) } : null, moze: plan && j && plan.cijena <= j.mp });
+  crtaj(S, { likovi, odabran, meta: radi ? 0 : meta, doseg: j ? doseg(S, j, P) : [], mete: naMeti, tek, vidi: vid.v, brojke: [...brojke, ...najava], strijele, polje, plan: plan && j ? { ...plan, od: lik(odabran) } : null, moze: plan && j && plan.cijena <= j.mp });
 }
 
 /* ---------- animacije ---------- */
