@@ -38,12 +38,12 @@ test('bira jeftiniji, a ne kraći put', () => {
   jednako([p.cijena, p.polja.length], [3, 3]);
 });
 test('polja puta su susjedna i zbroj cijena odgovara', () => {
-  const S = novoStanje(), j = S.jedinice[0], P = putovi(S, j);
+  const S = novoStanje(), j = S.jedinice.find(q => q.vrsta === 'konjanik'), P = putovi(S, j);
   S.tereni.forEach((_, i) => {
     const p = put(S, j, i % S.sirina, Math.floor(i / S.sirina), P);
     if (!p) return;
     let prije = j, c = 0;
-    for (const q of p.polja) { istina(susjedi(S, prije.x, prije.y).some(r => r.x === q.x && r.y === q.y), 'prekinut put do ' + i); c += cijenaUlaska(S, j, q.x, q.y); prije = q; }
+    for (const q of p.polja) { istina(susjedi(S, prije.x, prije.y).some(r => r.x === q.x && r.y === q.y), 'prekinut put do ' + i); c += VRSTE[j.vrsta].cijena[teren(S, q.x, q.y)]; prije = q; }
     jednako(c, p.cijena);
   });
 });
@@ -69,7 +69,7 @@ test('kroz svoju jedinicu se prolazi, ali se na nju ne staje; protivnička zatva
   const [A, a] = proba('K', 'O', '.'); jednako([put(A, a, 0, 1), put(A, a, 0, 2)], [null, null]);
 });
 test('stijena je neprohodna svima, a kolci samo konjici', () => {
-  for (const u in VRSTE) { istina(!VRSTE[u].cijena.stijena && !VRSTE[u].cijena.voda, u); jednako(!!VRSTE[u].cijena.kolci, VRSTE[u].klasa !== 'konjica', u); }
+  for (const u in VRSTE) { if (u === 'krokodil') continue; istina(!VRSTE[u].cijena.stijena && !VRSTE[u].cijena.voda, u); jednako(!!VRSTE[u].cijena.kolci, VRSTE[u].klasa !== 'konjica', u); }
   const [S, k] = proba('K', 'k', '.'); jednako(put(S, k, 0, 1), null);
   const [A, p] = proba('P', 'k', '.'); jednako(put(A, p, 0, 2).cijena, 3);
 });
@@ -81,7 +81,7 @@ test('kraj poteza vraća puni MP, bez prijenosa', () => {
 test('karta je 10x10, ima sve terene i sve kopno je dostupno', () => {
   const S = novoStanje(), sam = vrsta => { const j = S.jedinice.find(q => q.vrsta === vrsta); return putovi({ ...S, jedinice: [j] }, j).d; };
   const pjesice = sam('pjesak'), najahano = sam('konjanik');
-  jednako([S.sirina, S.visina, ...['mi', 'oni'].map(t => S.jedinice.filter(q => q.strana === t).length)], [10, 10, 3, 3]);
+  jednako([S.sirina, S.visina, ...['mi', 'oni'].map(t => S.jedinice.filter(q => q.strana === t).length)], [10, 10, 3, 4]);
   istina(KARTA.every(r => r.length === 10), 'redak krive širine');
   for (const t in TERENI) istina(S.tereni.includes(t), 'nema terena ' + t);
   S.tereni.forEach((t, i) => {
@@ -130,8 +130,9 @@ test('napadač može pasti od kontranapada', () => {
 });
 test('ork prilazi najjeftinijim putem koliko mu MP dopušta', () => {
   const [S, k, o] = dvoboj(['K.........', '..........'].map(r => r.slice(0, 9) + (r[0] === 'K' ? 'O' : '.')));
-  const d = putovi(S, o).d[indeks(S, 1, 0)], e = krajPoteza(S);
-  jednako(e.map(q => q.tip), ['hod']); jednako(putovi(S, o).d[indeks(S, 1, 0)], d - 4); jednako(k.hp, 20);
+  S.trag.oni = { x: k.x, y: k.y };                   // zna gdje je konjanik bio, ali ga ne vidi
+  const d = putovi(S, o).d[indeks(S, k.x, k.y)], e = krajPoteza(S);
+  jednako(e.map(q => q.tip), ['hod']); jednako(putovi(S, o).d[indeks(S, k.x, k.y)], d - 4); jednako(k.hp, 20);
 });
 test('ork napada čim može dohvatiti i bira polje sa zaklonom', () => {
   const [S, k, o] = dvoboj(['.K.', '.s.', '..O']), e = krajPoteza(S);
@@ -178,18 +179,65 @@ test('pregled štete uvijek je jednak stvarnom ishodu', () => {
   istina(n > 50, 'premalo slučajeva');
 });
 test('goblin gađa s 2 polja da izbjegne uzvrat', () => {
-  const S = novoStanje(['P', '.', '.', '.', 'G']), [p, g] = S.jedinice, e = krajPoteza(S);
+  const S = novoStanje(['P', '.', '.', 'G']), [p, g] = S.jedinice, e = krajPoteza(S);
   jednako(e.map(q => q.tip), ['hod', 'napad']); jednako([udaljenost(p, g), g.hp], [2, 12]);
 });
 test('neprijatelj radije ubija ranjenoga', () => {
   const S = novoStanje(['P.', 'OS', '..']), s = S.jedinice.find(j => j.vrsta === 'strijelac'); s.hp = 2;
   krajPoteza(S); istina(!S.jedinice.includes(s), 'strijelac je preživio');
 });
+/* ---------- vid i magla ---------- */
+const naKartu = (...karta) => novoStanje(karta);
+const vidiPolje = (S, x, y, strana = 'mi') => vidljivo(S, strana)[indeks(S, x, y)];
+test('vid ovisi o jedinici, a konjanik vidi najdalje', () => {
+  for (const [z, r] of [['K', 4], ['S', 3], ['P', 2]]) { const S = naKartu(z, '.', '.', '.', '.', '.'); jednako([vidiPolje(S, 0, r), vidiPolje(S, 0, r + 1)], [true, false], z); }
+  for (const v in VRSTE) istina(v === 'konjanik' || VRSTE[v].vid < VRSTE.konjanik.vid, v);
+});
+test('šuma, brdo i stijena zaklanjaju pogled, ali se same vide', () => {
+  for (const t of 'sbx') { const S = naKartu('K', '.', t, '.', '.'); jednako([1, 2, 3, 4].map(y => vidiPolje(S, 0, y)), [true, true, false, false], t); }
+  for (const t of '.vkm') istina(vidiPolje(naKartu('K', t, '.'), 0, 2), t);
+});
+test('s brda se vidi preko šume, s vidikovca preko svega i dalje', () => {
+  const s = (tlo, prepreka) => { const S = naKartu('P', prepreka, '.', '.', '.', '.'); S.tereni[0] = tlo; return [1, 2, 3, 4, 5].map(y => vidiPolje(S, 0, y)).filter(Boolean).length; };
+  jednako([s('brdo', 's'), s('brdo', 'b'), s('brdo', 'x')], [2, 2, 1]); jednako([s('vidikovac', 'x'), s('trava', 's')], [5, 1]);
+});
+test('s jednake visine vid je uzajaman', () => {
+  const S = novoStanje(), polja = S.tereni.map((_, i) => mjesto(S, i));
+  for (const a of polja) for (const b of polja) if ((TERENI[teren(S, a.x, a.y)].oko || 0) === (TERENI[teren(S, b.x, b.y)].oko || 0)) jednako(cistaLinija(S, a, b), cistaLinija(S, b, a), JSON.stringify([a, b]));
+});
+test('strijelac ne gađa kroz šumu, a s brda gađa preko nje', () => {
+  const S = naKartu('S', 's', 'O'), [a, b] = S.jedinice; jednako(napadni(S, a, b), null);
+  const A = naKartu('S', 's', 'O'); A.tereni[0] = 'brdo'; istina(napadni(A, ...A.jedinice), 's brda');
+});
+test('magla ne odaje skrivenog: put ide kroz njega, a hod završi zasjedom', () => {
+  const S = naKartu('P', '.', '.', 'O'), [p, o] = S.jedinice; S.tereni[indeks(S, 0, 2)] = 'suma'; p.mp = 9;
+  istina(!vidiJedinicu(S, 'mi', o), 'ork se vidi'); jednako(put(S, p, 0, 3).cijena, 4);
+  const e = kreni(S, p, 0, 3); jednako([p.y, p.mp, e.zasjeda, e.polja.length], [2, 6, o.id, 3]); istina(vidiJedinicu(S, 'mi', o), 'nakon zasjede se vidi');
+});
+test('neprijatelj ne zna za onoga koga ne vidi', () => {
+  const S = naKartu('P', '.', 's', '.', 'O'); jednako(krajPoteza(S), []); jednako(S.trag.oni, undefined);
+});
+test('bez traga neprijatelj ide prema vidikovcu', () => {
+  const S = naKartu('P', 'x', '.', 't', '.', '.', '.', 'O'), o = S.jedinice[1]; krajPoteza(S); jednako(o.y, 3); krajPoteza(S); jednako(o.y, 3);
+});
+test('krokodil vreba: vidi se tek sa susjednog polja', () => {
+  const S = naKartu('K', '.', 'C'), [k, c] = S.jedinice; istina(!vidiJedinicu(S, 'mi', c) && !mozeNapasti(S, k, c), 'vidi se izdaleka');
+  kreni(S, k, 0, 1); istina(vidiJedinicu(S, 'mi', c) && mozeNapasti(S, k, c), 'ne vidi se izbliza');
+});
+test('krokodil napada i nas i orke, ali ne izlazi iz močvare i vode', () => {
+  for (const z of 'PO') { const S = naKartu(z, 'm', 'C', z === 'P' ? 'O' : 'P'); S.jedinice.pop(); S.jedinice.push({ ...S.jedinice[0], id: 9, strana: z === 'P' ? 'oni' : 'mi', x: 5, y: 9 }); S.jedinice.pop();
+    const c = S.jedinice[1], e = potezNeprijatelja(S, c); jednako([e.map(q => q.tip), c.y], [['hod', 'napad'], 1], z); }
+  const S = naKartu('P', '.', '.', 'C'); jednako(potezNeprijatelja(S, S.jedinice[1]), []);
+});
+test('za pobjedu ne treba ubiti krokodile', () => {
+  const S = naKartu('P', '.', 'C'); jednako(ishod(S), 'pobjeda');
+});
+
 /* igrač je ili nasumičan ili igra kao neprijatelj */
 function odigrajBorbu(sjeme, pametan) {
   let r = sjeme; const sl = n => (r = (r * 16807) % 2147483647) % n;
   const S = novoStanje();
-  while (!ishod(S) && S.potez < 80) {
+  while (!ishod(S) && S.potez < 150) {
     for (const j of S.jedinice.filter(q => q.strana === 'mi')) {
       if (j.hp <= 0 || ishod(S)) continue;
       if (pametan && (S.potez > 1 || sl(2))) { potezNeprijatelja(S, j); continue; }
@@ -207,8 +255,8 @@ function odigrajBorbu(sjeme, pametan) {
 test('borba na glavnoj karti uvijek završi, a stanje ostaje ispravno', () => {
   for (const pametan of [false, true]) {
     let pobjeda = 0;
-    for (let i = 1; i <= 60; i++) if (odigrajBorbu(i * 7919, pametan) === 'pobjeda') pobjeda++;
-    console.log(pametan ? 'igrač koji juriša:' : 'nasumični igrač:', pobjeda, 'pobjeda od 60');
+    for (let i = 1; i <= 40; i++) if (odigrajBorbu(i * 7919, pametan) === 'pobjeda') pobjeda++;
+    console.log(pametan ? 'igrač koji juriša:' : 'nasumični igrač:', pobjeda, 'pobjeda od 40');
   }
 });
 

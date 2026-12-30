@@ -2,13 +2,13 @@
 /* Crtanje na platno. Karta se nacrta jednom u pozadinsku sliku, a preko nje oznake i jedinice. */
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const V3 = Math.sqrt(3), TINTA = '#231a14';
-const VISINA_TERENA = { trava: 0, suma: 0, brdo: .2, voda: -.17, stijena: 0, kolci: 0 };   // koliko je polje uzdignuto, u polumjerima heksa
+const VISINA_TERENA = { trava: 0, suma: 0, brdo: .2, voda: -.17, stijena: 0, kolci: 0, mocvara: -.08, vidikovac: 0 };   // koliko je polje uzdignuto, u polumjerima heksa
 const BOJE = {
   trava: ['#93ab55', '#8ba450', '#9ab15c'], suma: ['#66884a', '#5f8146'],
   brdo: ['#bb9f61', '#b3975a'], voda: ['#3d8299', '#3a7c93'],
-  stijena: ['#84905a'], kolci: ['#a39a5c'],
+  stijena: ['#84905a'], kolci: ['#a39a5c'], mocvara: ['#6f7a48', '#697445'], vidikovac: ['#93ab55'],
 };
-const BOK = { trava: '#6d5a38', suma: '#57492f', brdo: '#7d6238', voda: '#24576a', stijena: '#6d5a38', kolci: '#6d5a38' };
+const BOK = { trava: '#6d5a38', suma: '#57492f', brdo: '#7d6238', voda: '#24576a', stijena: '#6d5a38', kolci: '#6d5a38', mocvara: '#4a452c', vidikovac: '#6d5a38' };
 
 let W = 0, H = 0, R = 20, KY = .9, X0 = 0, Y0 = 0, podloga = null;   // R polumjer heksa, KY spljoštenost po visini
 
@@ -90,6 +90,23 @@ function ukrasi(c, { t, x, y }) {
       lik('#a9a79d', a, b, d, e, f); lik('#77756e', d, e, f, [u + r * .15, v], [u + r * .05, v - h * .5]);
       c.beginPath(); for (const p of [a, b, d, e, f]) c.lineTo(...p); c.closePath(); c.stroke();
     }
+  } else if (t === 'mocvara') {
+    for (const [u, v, a, b] of [[-.28, -.3, .36, .17], [.3, -.02, .42, .2], [-.24, .36, .4, .18]]) {
+      c.beginPath(); c.ellipse(u, v * KY, a, b, 0, 0, 7); c.fillStyle = '#3b5a50'; c.fill(); c.strokeStyle = '#4d5a34'; c.lineWidth = .045; c.stroke();
+      c.strokeStyle = '#7fa08a'; c.lineWidth = .035; c.beginPath(); c.moveTo(u - a * .5, v * KY); c.lineTo(u + a * .1, v * KY); c.stroke();
+    }
+    for (let i = 0; i < 5; i++) {                      // trska
+      const u = -.62 + i * .3 + m(i + 2) * .1, v = (i % 2 ? .3 : -.12) * KY + m(i + 9) * .12, h = .32 + m(i + 15) * .12;
+      c.strokeStyle = '#a9ad5a'; c.lineWidth = .045; c.beginPath(); c.moveTo(u, v); c.lineTo(u + .03, v - h); c.moveTo(u + .02, v); c.lineTo(u + .13, v - h * .7); c.stroke();
+      c.strokeStyle = '#5c3b22'; c.lineWidth = .085; c.beginPath(); c.moveTo(u + .03, v - h); c.lineTo(u + .035, v - h - .1); c.stroke();
+    }
+  } else if (t === 'vidikovac') {
+    const lik = (boja, ...t) => { c.beginPath(); for (const p of t) c.lineTo(...p); c.closePath(); c.fillStyle = boja; c.fill(); c.strokeStyle = '#33291f'; c.lineWidth = .055; c.stroke(); };
+    c.fillStyle = '#2a2a1455'; c.beginPath(); c.ellipse(0, .12, .5, .2, 0, 0, 7); c.fill();
+    lik('#b3ab9a', [-.34, .12], [-.27, -1], [.27, -1], [.34, .12]); lik('#8d8576', [.08, .12], [.08, -1], [.27, -1], [.34, .12]);
+    lik('#cfc7b4', [-.4, -1], [-.4, -1.32], [-.22, -1.32], [-.22, -1.2], [-.09, -1.2], [-.09, -1.32], [.09, -1.32], [.09, -1.2], [.22, -1.2], [.22, -1.32], [.4, -1.32], [.4, -1]);
+    lik('#33291f', [-.06, -.62], [-.06, -.82], [.04, -.82], [.04, -.62]);
+    c.strokeStyle = '#33291f'; c.lineWidth = .06; c.beginPath(); c.moveTo(0, -1.2); c.lineTo(0, -1.85); c.stroke(); lik('#f0c25a', [0, -1.85], [.36, -1.73], [0, -1.6]);
   } else if (t === 'kolci') {
     for (const [red, pomak] of [[-.2, 0], [.34, .16]]) for (let i = 0; i < 4; i++) {
       const u = -.62 + pomak + i * .32, v = red * KY + (i % 2) * .06;
@@ -197,7 +214,19 @@ function lukom(c, hod, b, goblin) {
 }
 const strijelac = (c, hod) => lukom(c, hod, { koza: '#e8bd94', halja: '#3f7fd0', kapa: '#2b5797', noge: '#6b5a48' });
 const goblin = (c, hod) => { c.scale(.84, .84); lukom(c, hod, { koza: '#b3bf45', halja: '#8c3a2c', kapa: '#6e2a20', noge: '#8f9a36' }, true); };
-const CRTEZI = { konjanik, ork, pjesak, strijelac, goblin }, BOJA_STRANE = { mi: '#3f7fd0', oni: '#cc4334' };
+/* krokodil do pola u vodi */
+function krokodil(c, hod) {
+  const { oblik, crta } = pero(c);
+  c.translate(0, -38 + (hod ? Math.sin(hod) * 3 : 0)); c.scale(1.12, 1.12);
+  oblik('#5f7d3e', () => { c.moveTo(-68, -4); c.quadraticCurveTo(-46, -32, -14, -36); c.quadraticCurveTo(10, -38, 22, -34); c.lineTo(24, 2); c.quadraticCurveTo(-20, 8, -68, -4); c.closePath(); });
+  for (const x of [-44, -30, -16, -2, 12]) oblik('#7f9d4d', () => { c.moveTo(x - 8, -28 - (x + 44) * .13); c.lineTo(x, -42 - (x + 44) * .12); c.lineTo(x + 8, -30 - (x + 44) * .13); c.closePath(); }, 3);
+  oblik('#c9c98a', () => { c.moveTo(14, -10); c.lineTo(62, -4); c.lineTo(58, 5); c.lineTo(16, 5); c.closePath(); });   // donja čeljust
+  oblik('#6f9146', () => { c.moveTo(12, -36); c.quadraticCurveTo(20, -52, 32, -44); c.lineTo(68, -34); c.quadraticCurveTo(74, -28, 68, -22); c.lineTo(18, -12); c.closePath(); });
+  c.fillStyle = '#fff6dc'; for (const x of [32, 42, 52, 62]) { c.beginPath(); c.moveTo(x - 4, -20 + (32 - x) * .15); c.lineTo(x, -8); c.lineTo(x + 4, -20 + (32 - x) * .15); c.fill(); }
+  oblik('#ffdf5c', () => { c.arc(27, -42, 5, 0, 7); }, 3); c.fillStyle = TINTA; c.fillRect(27, -45, 2.5, 6);
+  c.strokeStyle = '#9cc9cc'; c.lineWidth = 4; c.beginPath(); c.moveTo(-72, 7); c.quadraticCurveTo(-30, 14, 4, 8); c.quadraticCurveTo(36, 3, 70, 10); c.stroke();
+}
+const CRTEZI = { konjanik, ork, pjesak, strijelac, goblin, krokodil }, BOJA_STRANE = { mi: '#3f7fd0', oni: '#cc4334', neman: '#8f5bb5' };
 
 /* pločica s HP-om preko nogu, da ne prekrije jedinicu ispod: puni se bojom strane, a brojka je točan HP */
 function crtajHP(l) {
@@ -227,11 +256,13 @@ function crtajJedinicu(l, oznacena) {
   ctx.scale(l.lijevo ? -.011 : .011, .011); if (l.pogoden) ctx.filter = 'brightness(1.8)'; CRTEZI[l.vrsta](ctx, l.hod); ctx.restore();
 }
 
-/* o: likovi, odabran, doseg (popis polja), mete (polja koja smije napasti; tek: tek nakon planiranog hoda), strijele, meta (dodirnuti neprijatelj), brojke (štete u zraku), plan, moze (ima li MP-a za plan), polje (dodirnuto, bez plana) */
+/* o: vidi (polja koja vidimo, ostala su u magli), likovi, odabran, doseg (popis polja), mete (polja koja smije napasti; tek: tek nakon planiranog hoda), strijele, meta (dodirnuti neprijatelj), brojke (štete u zraku), plan, moze (ima li MP-a za plan), polje (dodirnuto, bez plana) */
 function crtaj(S, o) {
   if (!podloga) return;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(podloga, 0, 0);
   ctx.scale(cv.width / W, cv.height / H); ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.fillStyle = '#17252eb0';
+  o.vidi.forEach((v, i) => { if (!v) { heks(ctx, sredina(S, i % S.sirina, Math.floor(i / S.sirina)), R + .5); ctx.fill(); } });
   for (const p of o.doseg) {
     const s = sredina(S, p.x, p.y);
     heks(ctx, s, R * .9); ctx.fillStyle = '#fff0b04a'; ctx.fill(); ctx.strokeStyle = '#ffe9a0'; ctx.lineWidth = Math.max(1.5, R * .06); ctx.stroke();
@@ -239,7 +270,7 @@ function crtaj(S, o) {
   if (o.polje) { heks(ctx, sredina(S, o.polje.x, o.polje.y), R * .88); ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(2, R * .08); ctx.stroke(); }
   for (const p of o.mete) { heks(ctx, sredina(S, p.x, p.y), R * .9); ctx.fillStyle = '#d8281c66'; if (!o.tek) ctx.fill(); ctx.strokeStyle = '#ff7a62'; ctx.lineWidth = Math.max(2, R * .09); ctx.stroke(); }
   if (o.plan) crtajPut(S, o);
-  const redom = [...o.likovi].sort((a, b) => a.py - b.py);
+  const redom = o.likovi.filter(l => !l.skriven).sort((a, b) => a.py - b.py);
   for (const l of redom) crtajJedinicu(l, l.id === o.odabran || l.id === o.meta);
   for (const l of redom) crtajHP(l);
   if (o.plan) crtajCijenu(S, o);

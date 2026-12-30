@@ -25,6 +25,7 @@ footer { display: grid; gap: 8px; padding: 10px 12px 12px; background: var(--pan
 #brojke { flex-basis: 100%; min-height: 1.3em; }
 #brojke b { color: var(--zlato); }
 #ime.oni { color: #ff9a80; }
+#ime.neman { color: #d5a8f0; }
 #ime { font-size: 20px; }
 #mp { display: flex; align-items: center; gap: 5px; }
 #mp i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--zlato); }
@@ -45,4 +46,5 @@ footer { display: grid; gap: 8px; padding: 10px 12px 12px; background: var(--pan
   #info { height: auto; }
   #brojke { min-height: 2.6em; }
 }
-@media (max-width: 350px) { #info, #brojke { font-size: 16px; } #info { height: 3.9em; } }
+@media (orientation: portrait) { #brojke { font-size: min(17px, 4.45vw); white-space: nowrap; } }
+@media (max-width: 350px) { #info { font-size: 16px; } #info { height: 3.9em; } }
