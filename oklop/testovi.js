@@ -216,6 +216,14 @@ test('sve su misije ispravno složene', () => {
   }
   istina(new Set(MISIJE.map(m => m.id)).size === MISIJE.length, 'isti id');
 });
+test('kampanja ima 20 misija po redu, a tekst zadatka odgovara cilju', () => {
+  jednako(KAMPANJA.map(m => m.id), Array.from({ length: 20 }, (_, i) => `k${i + 1}`)); jednako(CINOVI.length * 5, KAMPANJA.length);
+  for (const m of KAMPANJA) {
+    const c = m.cilj || {}, rok = m.zadatak.match(/(\d+)\. potez/), broj = m.zadatak.match(/Uništi (\d+)/);
+    jednako([rok ? +rok[1] : 0, broj ? +broj[1] : 0], [c.rok || 0, c.unisti || 0], m.id); istina(m.kratko && m.nakon.length, m.id + ': nema opisa');
+    if (c.unisti) istina(m.jedinice.filter(j => j[1] === 'oni').length > c.unisti, m.id + ': premalo neprijatelja za cilj');
+  }
+});
 test('spremljeno stanje igra jednako kao i izvorno', () => {
   for (const m of MISIJE) { const S = novoStanje(m); krajPoteza(S); const T = JSON.parse(JSON.stringify(S)); for (let i = 0; i < 4; i++) { krajPoteza(S); krajPoteza(T); } jednako(T, JSON.parse(JSON.stringify(S)), m.id); }
 });
@@ -265,13 +273,24 @@ test('neprijatelj ne napada na svoju štetu, a ranjenoga dokrajči', () => {
   S.jedinice[0].hp = 1; krajPoteza(S); jednako(ishod(S), 'poraz');
 });
 
-/* igrač je ili nasumičan ili igra kao neprijatelj */
+test('uz juri neprijatelj kreće i prema onome koga ne vidi', () => {
+  const karta = ['P.......', '........', '.......X'], ide = juri => { const S = novoStanje({ karta, juri }); krajPoteza(S); return udaljenost(...S.jedinice); };
+  istina(ide([0, 0]) < ide(undefined), 'nije krenuo'); jednako(ide(undefined), udaljenost({ x: 0, y: 0 }, { x: 7, y: 2 }));
+});
+
+/* igra kao neprijatelj, ali ne čeka na mjestu kad nikoga ne vidi, nego ide prema protivniku kao što bi čovjek prema cilju */
+function potezIgraca(S, j) {
+  if (potezNeprijatelja(S, j).length || j.cuva || avion(j) || VRSTE[j.vrsta].stiti || ishod(S)) return;
+  const d = p => Math.min(...S.jedinice.filter(q => q.strana !== j.strana).map(q => Math.max(VRSTE[j.vrsta].domet[1], udaljenost(p, q)))), p = doseg(S, j).sort((a, b) => d(a) - d(b))[0];
+  if (p && d(p) < d(j)) kreni(S, j, p.x, p.y);
+}
+/* igrač je ili nasumičan ili igra po pravilima iznad */
 function odigrajBitku(sjeme, pametan, bitka = BITKA) {
   let r = sjeme; const sl = n => (r = (r * 16807) % 2147483647) % n, S = novoStanje(bitka);
   while (!ishod(S) && S.potez < 60) {
     for (const j of S.jedinice.filter(q => q.strana === 'mi')) {
       if (j.hp <= 0 || ishod(S)) continue;
-      if (pametan && (S.potez > 1 || sl(2))) { potezNeprijatelja(S, j); continue; }
+      if (pametan && (S.potez > 1 || sl(2))) { potezIgraca(S, j); continue; }
       const kamo = doseg(S, j), p = kamo[sl(kamo.length || 1)]; if (p && sl(3)) kreni(S, j, p.x, p.y);
       const m = S.jedinice.filter(q => mozeNapasti(S, j, q)); if (m.length) napadni(S, j, m[sl(m.length)]);
     }

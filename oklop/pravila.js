@@ -6,7 +6,7 @@ function novaJedinica(S, vrsta, strana, x, y) {
   const v = VRSTE[vrsta], j = { id: S.iduci++, vrsta, strana, x, y, hp: v.hp, mp: v.mp, napao: false, hodao: false, cuva: false, zaliha: v.zaliha };
   S.jedinice.push(j); return j;
 }
-function novoStanje({ karta, jedinice = [], vlasnik = {}, novac, cilj = {}, dolasci = [], izgled = '' } = BITKA) {
+function novoStanje({ karta, jedinice = [], vlasnik = {}, novac, cilj = {}, dolasci = [], izgled = '', juri } = BITKA) {
   const S = { sirina: karta[0].length, visina: karta.length, potez: 1, tereni: [], jedinice: [], iduci: 1, trag: {}, vlasnik: {}, novac: { mi: 0, oni: 0, ...novac } };   // trag: gdje je koja strana zadnji put vidjela protivnika
   const dodaj = (vrsta, strana, x, y, cuva = false, hp = VRSTE[vrsta].hp) => { Object.assign(novaJedinica(S, vrsta, strana, x, y), { cuva, hp }); };
   karta.forEach((red, y) => [...red].forEach((znak, x) => {
@@ -19,6 +19,7 @@ function novoStanje({ karta, jedinice = [], vlasnik = {}, novac, cilj = {}, dola
   const mjesta = p => p?.map(([x, y]) => indeks(S, x, y));
   S.cilj = { zauzmi: mjesta(cilj.zauzmi), drzi: mjesta(cilj.drzi), unisti: cilj.unisti || 0, rok: cilj.rok || 0 };
   S.dolasci = dolasci; S.izgled = izgled; S.unisteno = 0;           // unisteno: koliko je neprijateljskih jedinica palo
+  if (juri) S.trag.oni = { x: juri[0], y: juri[1] };                // neprijatelj zna kamo ići i prije nego što nekoga vidi
   return S;
 }
 

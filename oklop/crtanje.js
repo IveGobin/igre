@@ -301,7 +301,7 @@ function bombarder(c, hod, b, nas, visina) {
   oblik(b.tamno, () => c.roundRect(-2, -30, 40, 15, 7)); crta('#d9d4c5', 1, [41, -40], [41, -6]);                    // motor i elisa
   lik(b.svijetlo, [-76, -48], [-56, -48], [-68, -32], [-86, -32]);
 }
-const CRTEZI = { tenk, matilda, panzer38: tenk, panzer4: tenk, sherman: tenk, t34: tenk, tigar, flak88, mark4, a7v, pjesadija, topnistvo, protuzracna, lovac, bombarder }, BOJA_STRANE = { mi: '#3b78c4', oni: '#c5412f' };
+const CRTEZI = { tenk, matilda, panzer38: tenk, panzer4: tenk, sherman: tenk, t34: tenk, tigar, teski: tigar, flak88, ptop: flak88, mark4, a7v, pjesadija, topnistvo, protuzracna, lovac, bombarder }, BOJA_STRANE = { mi: '#3b78c4', oni: '#c5412f' };
 const bojaLika = l => l.gotov ? '#7d8790' : BOJA_STRANE[l.strana];
 
 function natpis(t, x, y, vel, boja) {

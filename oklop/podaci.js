@@ -59,7 +59,9 @@ Object.assign(VRSTE, {
   sherman: { ...VRSTE.tenk, ime: 'Sherman' },
   t34: { ...VRSTE.tenk, ime: 'T-34', mp: 9 },
   tigar: { ...VRSTE.tenk, ime: 'Tigar', hp: 24, napad: { meko: 9, oklop: 12 }, obrana: 6, mp: 5 },
+  teski: { ...VRSTE.tenk, ime: 'Teški tenk', hp: 24, napad: { meko: 9, oklop: 11 }, obrana: 6, mp: 5 },
   flak88: { ...VRSTE.topnistvo, ime: 'Flak 88', napad: { meko: 5, oklop: 12, zrak: 10 }, domet: [1, 3], neizravno: false, stiti: true, vid: 3, mp: 4 },
+  ptop: { ...VRSTE.topnistvo, ime: 'PT top', napad: { meko: 5, oklop: 11 }, domet: [1, 3], neizravno: false, vid: 3, mp: 4 },
 });
 for (const v of Object.values(VRSTE)) if (v.klasa !== 'zrak') v.cijena.uporiste = v.zauzima ? 1 : 2;
 
