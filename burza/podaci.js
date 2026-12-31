@@ -74,16 +74,13 @@ const SITNICE = [
 /* Likovi: zauzet su propušteni petci (najava: zna se tjedan prije), troskovi i prihodi po godini.
    Trošak je udio ovogodišnje zarade, ali barem min. */
 const LIKOVI = [
-  { id: 'mario', ime: 'Mario', s: 'Marija', opis: 'Ima psa koji ne mari za burzu.',
-    crte: ['2 petka godišnje vodi psa na šišanje ili veterinaru', 'Najviše 2 puta godišnje plaća operaciju psa ili popravak auta'],
+  { id: 'mario', ime: 'Mario', s: 'Marija',
     zauzet: [[1, 1, [['Vodiš psa na šišanje. Pas je uvrijeđen, a burza zatvorena.', 'Idući petak pas ima dogovoreno šišanje, nećeš moći trgovati.']]], [1, 1, [['Pas je pojeo čarapu. Cijeli petak ste kod veterinara.', ''], ['Pas šepa, hitno ste kod veterinara.', '']]]],
     trosak: [[0, 2, .09, 1000, ['Pas je operiran i dobro je', 'Auto se pokvario, novi mjenjač', 'Pas je pojeo daljinski, operacija', 'Auto je stao usred raskrižja, popravak']]], prihod: [] },
-  { id: 'luka', ime: 'Luka', s: 'Luku', opis: 'Vodi IT firmu, a srce mu kuca na DFDV.',
-    crte: ['2 do 3 petka godišnje zove posao', 'Jednom godišnje mora na skijanje ili svjetsko prvenstvo', 'Kad na DFDV zaradi više od $10.000, kupuje Omegu Speedmaster'],
+  { id: 'luka', ime: 'Luka', s: 'Luku',
     zauzet: [[1, 2, [['Klijentu je pao server. Cijeli petak gasiš požar.', ''], ['Zaposlenik je u petak pustio novu verziju. Ti sad vraćaš staru.', '']]], [1, 1, [['Rok za veliki projekt je danas, nema trgovanja.', 'Idući petak je rok za veliki projekt, nećeš moći trgovati.']]]],
     trosak: [[1, 1, .08, 1000, ['Skijanje u Dolomitima: skipass, smještaj i kuhano vino', 'Svjetsko prvenstvo u rukometu: ulaznice, put i dres', 'Svjetsko prvenstvo u nogometu: ulaznice, put i promukao glas', 'Svjetsko prvenstvo u pikadu: ulaznice, put i kostim banane']]], prihod: [] },
-  { id: 'ive', ime: 'Ive', s: 'Ivu', opis: 'Programira igre do jutra i trguje na tri sata sna.',
-    crte: ['2 do 3 petka godišnje prespava jer je do jutra slagao igru', 'Jednom ili dvaput godišnje plaća opremu, a jednom mu igra nešto zaradi', 'Kad u godini na NVDA zaradi više od $6.000, kupuje novu grafičku'],
+  { id: 'ive', ime: 'Ive', s: 'Ivu',
     zauzet: [[1, 2, [['Do šest ujutro tražio si jedan bug. Petak si prespavao.', ''], ['„Samo još jedna sitnica” trajala je do svitanja. Burza je već zatvorena.', '']]], [1, 1, [['Nova igra izlazi danas, nemaš vremena za burzu.', 'Idući petak objavljuješ novu igru, nećeš moći trgovati.']]]],
     trosak: [[1, 2, .08, 1000, ['Kava je pala na laptop, kupuješ novi', 'Crkao je monitor, a bez tri se ne može', 'Računi za servere i AI pretplate']]], prihod: [[1, 1, 200, 600, ['Igra je završila na naslovnici portala, zarada od oglasa', 'Netko je platio licencu za tvoju igru']]] },
 ];
