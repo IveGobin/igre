@@ -151,6 +151,7 @@ function crtajSvijet(g,P,cam,w,h,T,o={}){
    if(o.domet){g.strokeStyle='#fff';g.globalAlpha=.55;g.lineWidth=2;g.setLineDash([4,9]);g.beginPath();g.moveTo(c.x+c.dx*150,c.y+c.dy*150);g.lineTo(c.x+c.dx*o.domet,c.y+c.dy*o.domet);g.stroke();g.setLineDash([]);g.globalAlpha=1}
    if(o.id=='laser'&&P.meta?.ziv)crtajMetu(g,P,t,c,T);
    for(let i=1;i<=9;i++){g.fillStyle=INK;g.beginPath();g.arc(c.x+c.dx*i*13,c.y+c.dy*i*13,3.4,0,TAU);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(c.x+c.dx*i*13,c.y+c.dy*i*13,2,0,TAU);g.fill()}
+   if(!o.odmah&&P.ekipe[t.e].nisan&&P.ekipe[t.e].ai==null)crtajNisan(g,P,c,VMAX*(P.puni?P.nab:t.snaga||60)/100*(o.brz||1),P.ekipe[t.e].nisan);
    if(P.puni)for(let i=1;i<=P.nab/5;i++){const k=i/20;g.fillStyle=`hsl(${lin(56,2,k)} 95% 55%)`;g.beginPath();g.arc(c.x+c.dx*i*6,c.y+c.dy*i*6,3+k*9,0,TAU);g.fill()}
    const x=c.x+c.dx*132,y=c.y+c.dy*132;for(const[b,l]of[[INK,5],['#f2c230',2.4]]){g.strokeStyle=b;g.lineWidth=l;g.beginPath();g.arc(x,y,9,0,TAU);g.moveTo(x-14,y);g.lineTo(x-4,y);g.moveTo(x+4,y);g.lineTo(x+14,y);g.moveTo(x,y-14);g.lineTo(x,y-4);g.moveTo(x,y+4);g.lineTo(x,y+14);g.stroke()}}}}
 
@@ -158,6 +159,8 @@ function crtajSvijet(g,P,cam,w,h,T,o={}){
 function crtajMjesto(g,P,t,T){if(P.oruzje==OI.nasip){const n=nasipOblik(P,t);g.setLineDash([5,8]);g.strokeStyle='#fff';g.lineWidth=2;g.globalAlpha=.6;g.beginPath();g.arc(t.x,t.y,280,Math.PI,TAU);g.stroke();g.setLineDash([]);g.globalAlpha=.75;g.fillStyle=n.ok?'#ffe07a':'#ff3b2b';for(const[x,a,b]of n.st)g.fillRect(x,a,1.200,b-a);g.globalAlpha=1;return}
  const m=mjestoTele(P,t,P.tocka),x=m?.x??P.tocka.x,y=m?.y??P.tocka.y;if(m){g.globalAlpha=.6;crtajTenk(g,{...t,...m,stit:0,hp:t.max},T,false);g.globalAlpha=1}
  const r=34+Math.sin(T*.008)*3;for(const[b,w]of[[INK,6],[m?'#c79bff':'#ff3b2b',3]]){g.strokeStyle=b;g.lineWidth=w;g.beginPath();g.arc(x,y-(m?12:0),r,0,TAU);if(!m){g.moveTo(x-12,y-12);g.lineTo(x+12,y+12);g.moveTo(x+12,y-12);g.lineTo(x-12,y+12)}g.stroke()}}
+/* bolji nišan iz radionice: početak putanje sa snagom koja se upravo skuplja, a prije toga s prošlom */
+function crtajNisan(g,P,c,v,n){let x=c.x,y=c.y,vx=c.dx*v,vy=c.dy*v;for(let i=1;i<=n;i++){vy+=G;vx+=P.vjetar*VJ;x+=vx;y+=vy;if(cvrsto(P,x,y)||y>P.voda)break;if(i%2)continue;const k=1-i/n*.6;for(const[b,r]of[[INK,4.2],['#ffe07a',2.8]]){g.globalAlpha=k;g.fillStyle=b;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}}g.globalAlpha=1}
 /* laserska raketa: nišan na meti i prva polovica luka; crveno i isprekidano kad je predaleko */
 function crtajMetu(g,P,t,c,T){const q=P.meta,l=laserSnaga(P,t,q),X=q.x,Y=q.y-11*q.s,r=24*q.s+6+Math.sin(T*.008)*2,b=l.ok?'#ff3b2b':'#8d8a9c';g.lineCap='butt';
  for(const[k,w]of[[INK,6],[b,3]]){g.strokeStyle=k;g.lineWidth=w;for(let i=0;i<4;i++){const a=T*.001+i*TAU/4;g.beginPath();g.arc(X,Y,r,a,a+1);g.stroke()}}

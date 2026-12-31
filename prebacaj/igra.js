@@ -33,7 +33,7 @@ const OI=Object.fromEntries(ORUZJA.map((o,i)=>[o.id,i]));
 // koja oružja ima tenk, a koja vojnik
 const oruzjaZa=t=>ORUZJA.map((o,i)=>i).filter(i=>!!ORUZJA[i].pj==!!t.pj).sort((a,b)=>!!ORUZJA[a].pom-!!ORUZJA[b].pom||a-b);
 const VOJNICI=[['Pero','Joso'],['Ivo','Duje']],VOJ_HP=50;
-const IMENA=[['Jura','Barica','Štef','Mate'],['Luce','Ante','Fran','Kata']];
+const IMENA=[['Jura','Barica','Štef','Mate','Dora'],['Luce','Ante','Fran','Kata']];
 
 /* ---------- teren ---------- */
 const cvrsto=(P,x,y)=>{x|=0;y|=0;return x>=0&&x<W&&y>=0&&y<H?P.T[y*W+x]:0};
@@ -68,17 +68,17 @@ function smjesti(P,x0,r){ // nađi ravno mjesto blizu x0, a ako ga nema, poravna
  return[x,y]}
 
 /* ---------- partija ---------- */
-// cfg: tema, seme, zrak, vjetar (najjači), potop (krug kad voda krene rasti), strane, ekipe:[{ime,ai:null|0..2,n,pj,hp,div}]; pj: koliko vojnika uz tenkove
+// cfg: tema, seme, zrak, vjetar (najjači), potop (krug kad voda krene rasti), strane, ekipe:[{ime,ai:null|0..2,n,pj,hp,div,dop,vise,gor,nisan}]; pj: koliko vojnika uz tenkove; dop: dopuštena oružja (inače sva); vise: dodatni komadi po oružju; gor: množitelj goriva; nisan: koliko koraka putanje se vidi
 function novaPartija(cfg){
  const P={cfg,T:new Uint8Array(W*H),S:new Uint8Array(W*H),ev:[],tenkovi:[],prj:[],vatra:[],mine:[],bacve:[],sand:[],avion:null,voda:H-55,vodaC:H-55,krug:0,potezi:0,vjetar:0,faza:'smiri',t:30,akt:null,nab:0,puni:false,oruzje:0,cilj:null,avSm:1,ulaz:{},pobjednik:null},r=slucaj(cfg.seme);
  teren(P,cfg.tema,r);
- P.ekipe=cfg.ekipe.map((e,i)=>({ime:e.ime,ai:e.ai,i,zal:ORUZJA.map(o=>o.id=='zracni'?cfg.zrak:o.kol),zadnji:-1,oruzje:0,oruzjeV:OI.puska,steta:0,hitaca:0}));
+ P.ekipe=cfg.ekipe.map((e,i)=>({ime:e.ime,ai:e.ai,i,dop:e.dop||null,gor:GOR*(e.gor||1),nisan:e.nisan||0,zal:ORUZJA.map(o=>e.dop&&!e.dop.includes(o.id)?0:(o.id=='zracni'?cfg.zrak:o.kol)+(e.vise?.[o.id]||0)),zadnji:-1,oruzje:0,oruzjeV:OI.puska,steta:0,hitaca:0}));
  // vojnici se izmiješaju među tenkove; bez njih se r() ne troši, pa bitke iz kampanje ostaju iste
  const red=cfg.ekipe.map(c=>{const l=[...Array(c.n).fill(0),...Array(c.pj||0).fill(1)];if(c.pj)for(let i=l.length;i-->1;){const j=r()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l});
  const ost=red.map(l=>l.length),uk=ost[0]+ost[1],naz=[0,0],nazV=[0,0];let na=cfg.strane?0:r()<.5?0:1;
  for(let i=0;i<uk;i++){if(!ost[na])na=1-na;const c=cfg.ekipe[na],pj=red[na].shift(),k=pj?nazV[na]++:naz[na]++;ost[na]--;const div=!pj&&c.div&&k==0,s=pj?.62:div?1.45:1,hp=pj?VOJ_HP:div?c.divHp||200:c.hp||100;
   const[x,y]=smjesti(P,uk<3?(i?W-420:420)+(r()-.5)*160:190+(W-380)*(i+.5)/uk+(r()-.5)*50,r);
-  P.tenkovi.push({e:na,pj,ime:pj?VOJNICI[na][k%2]:div?c.div:(c.imena||IMENA[na])[k%4],x,y,vx:0,vy:0,zrak:false,hp,max:hp,sm:x<W/2?1:-1,el:40,nag:0,gorivo:GOR,stit:0,ziv:true,umire:0,s,snaga:0});
+  P.tenkovi.push({e:na,pj,ime:pj?VOJNICI[na][k%2]:div?c.div:(c.imena||IMENA[na])[k%(c.imena||IMENA[na]).length],x,y,vx:0,vy:0,zrak:false,hp,max:hp,sm:x<W/2?1:-1,el:40,nag:0,gorivo:P.ekipe[na].gor,stit:0,ziv:true,umire:0,s,snaga:0});
   if(!cfg.strane)na=1-na;else if(!ost[na])na=1-na}
  for(const t of P.tenkovi){const g=podloga(P,t,t.x,t.y);if(g){t.y=g.y;t.nag=g.nag}}
  postaviBacve(P);
@@ -87,7 +87,7 @@ function novaPartija(cfg){
 /* bačve s gorivom: vlastiti niz slučajnih brojeva, pa teren i raspored tenkova ostaju isti; b.pali: koliko još do praska */
 const BACVA={r:46,d:38};
 function postaviBacve(P){const r=slucaj(P.cfg.seme+77),dobro=x=>{const y=tlo(P,x,0);return x>90&&x<W-90&&y<P.voda-40&&Math.abs(tlo(P,x-9,0)-y)<9&&Math.abs(tlo(P,x+9,0)-y)<9&&P.tenkovi.every(t=>Math.abs(t.x-x)>105)&&P.bacve.every(b=>Math.abs(b.x-x)>=21)};
- for(let k=0,n=0;k<80&&n<4;k++){const x=Math.round(90+r()*(W-180)),par=r()<.5;if(!dobro(x)||P.bacve.some(b=>Math.abs(b.x-x)<170))continue;n++;for(const X of par?[x,x+22]:[x])if(dobro(X))P.bacve.push({x:X,y:tlo(P,X,0),vy:0,pali:0})}}
+ for(let k=0,n=0;k<140&&n<6;k++){const x=Math.round(90+r()*(W-180)),kol=r()<.3?3:r()<.6?2:1;if(!dobro(x)||P.bacve.some(b=>Math.abs(b.x-x)<140))continue;n++;for(let i=0,X=x;i<kol;i++,X+=22)if(dobro(X))P.bacve.push({x:X,y:tlo(P,X,0),vy:0,pali:0})}}
 const bacvaNa=(P,x,y,uz=13)=>{for(const b of P.bacve){const a=b.x-x,c=b.y-11-y;if(a*a+c*c<uz*uz)return b}return null};
 const zapali=(b,n=10)=>{if(!b.pali)b.pali=n};
 
@@ -213,7 +213,7 @@ function sljedeci(P){
  P.potezi++;P.krug=Math.ceil(P.potezi/2);const pot=P.cfg.potop||13;
  if(P.krug>=pot&&P.potezi%2&&!P.digo){P.digo=1;P.potezi--;P.vodaC-=P.cfg.potop?22:32;P.faza='voda';P.ev.push({t:'voda',prvi:P.krug==pot});return}P.digo=0;
  P.red=1-P.red;const e=P.ekipe[P.red],svi=P.tenkovi.filter(t=>t.e==P.red);let i=e.zadnji;do i=(i+1)%svi.length;while(!svi[i].ziv);e.zadnji=i;
- const t=P.akt=svi[i];t.gorivo=GOR;for(const q of P.tenkovi)q.opek=0;
+ const t=P.akt=svi[i];t.gorivo=e.gor;for(const q of P.tenkovi)q.opek=0;
  const vm=P.cfg.vjetar??8;P.vjetar=Math.round((Math.random()*2-1)*vm);P.faza='potez';P.t=POTEZ;P.nab=0;P.puni=false;P.jet=P.tocka=P.potres=null;P.oblik=0;P.um=P.meta=P.navod=P.rafal=null;P.bijeg=0;P.cilj=null;P.svjez=0;P.ulaz={};const pr=t.pj?e.oruzjeV:e.oruzje;P.oruzje=e.zal[pr]>0&&!ORUZJA[pr].pom&&pr!=OI.zracni?pr:t.pj?OI.puska:0;P.avSm=t.x<W/2?1:-1;
  if(P.potezi>2&&P.sand.length<3&&Math.random()<.34){for(let k=0;k<12;k++){const x=150+Math.random()*(W-300),y=tlo(P,x,0);if(y>P.voda-25||P.tenkovi.some(q=>q.ziv&&Math.abs(q.x-x)<70))continue;const s={x,y:-30,pada:1,k:Math.random()<.5?'zdr':'mun'};P.sand.push(s);P.ev.push({t:'sand',s});break}}
  P.ev.push({t:'potez',tk:t})}
@@ -261,7 +261,7 @@ function korak(P){ // 1/60 sekunde
  P.bacve=P.bacve.filter(b=>!b.gotov);
  P.sand=P.sand.filter(s=>{if(s.pada){s.y+=2.2;if(cvrsto(P,s.x,s.y+1))s.pada=0}else if(!cvrsto(P,s.x,s.y+2))s.y+=2;if(s.y>P.voda)return false;
   const q=P.tenkovi.find(q=>q.ziv&&!q.umire&&Math.abs(q.x-s.x)<24*q.s&&Math.abs(q.y-s.y)<30);if(!q)return true;
-  let txt;if(s.k=='zdr'){q.hp=Math.min(q.max+50,q.hp+30);txt='+30'}else{const l=q.pj?[OI.bomba,OI.molotov,OI.dinamit,OI.jet]:[1,2,3,4,5,6,OI.vodena,OI.laser,OI.mitraljez,OI.potres,OI.railgun,OI.nasip],i=l[Math.random()*l.length|0];P.ekipe[q.e].zal[i]++;txt='+1 '+ORUZJA[i].n}P.ev.push({t:'pokupi',tk:q,txt,k:s.k});return false});
+  let txt;if(s.k=='zdr'){q.hp=Math.min(q.max+50,q.hp+30);txt='+30'}else{const l=q.pj?[OI.bomba,OI.molotov,OI.dinamit,OI.jet]:[1,2,3,4,5,6,OI.vodena,OI.laser,OI.mitraljez,OI.potres,OI.railgun,OI.nasip].filter(i=>!P.ekipe[q.e].dop||P.ekipe[q.e].dop.includes(ORUZJA[i].id)),i=l[Math.random()*l.length|0];P.ekipe[q.e].zal[i]++;txt='+1 '+ORUZJA[i].n}P.ev.push({t:'pokupi',tk:q,txt,k:s.k});return false});
  if(P.voda>P.vodaC)P.voda=Math.max(P.vodaC,P.voda-.5);
  if(P.faza=='let'||P.faza=='voda'){if(stoji(P)&&!P.sand.some(s=>s.pada)){P.faza='smiri';P.t=P.potezi?45:20}}
  else if(P.faza=='smiri'&&--P.t<=0){if(stoji(P))sljedeci(P);else P.faza='let'}}
@@ -354,4 +354,17 @@ const BITKE=[
  ['Plima','More se diže od četvrtog kruga.',4,3,4,1.5,{potop:4}],
  ['Zadnji trajekt','Njihovi najbolji topnici, i svi ciljaju tebe.',4,3,4,1.75,{vjetar:11}],
  ['Krstarica','Tenk velik kao brod. Iza njega više nema nikoga.',4,4,4,1.8,{div:'Krstarica',divHp:300}]];
-const bitkaCfg=i=>{const[,,tema,n,m,ai,o={}]=BITKE[i];return{tema,seme:7100+i*97,zrak:2,vjetar:o.vjetar??6+Math.floor(i/5),potop:o.potop,strane:o.strane,prvi:0,bitka:i,ekipe:[{ime:'Crveni',ai:null,n},{ime:'Plavi',ai,n:m,div:o.div,divHp:o.divHp}]}};
+/* otključavanje: oružje stiže u bitki s tim rednim brojem (od nule); protivnik ga ima od iste bitke */
+const DOLAZI={granata:0,teska:0,stit:0,odbojna:1,kasetna:2,mina:3,busilica:4,laser:5,zracni:6,mitraljez:7,nasip:8,railgun:9,teleport:10,vodena:11,napalm:12,potres:16};
+const dostupna=i=>Object.keys(DOLAZI).filter(k=>DOLAZI[k]<=i),novoU=i=>i?Object.keys(DOLAZI).find(k=>DOLAZI[k]==i):null;
+/* radionica: c su cijene razina u zvjezdicama */
+const RADIONICA=[
+ {id:'oklop',n:'Deblji oklop',o:'Svaki tenk dobije još 10 energije.',c:[2,3,4]},
+ {id:'motor',n:'Jači motor',o:'Petina goriva više u svakom potezu.',c:[1,2,3]},
+ {id:'mun',n:'Puniji bunker',o:'Komad više teške, odbojne, kasetne, bušilice i napalma.',c:[2,3,4]},
+ {id:'nisan',n:'Bolji nišan',o:'Točkice pokazuju početak putanje, s vjetrom.',c:[3,4]},
+ {id:'stit',n:'Rezervni štit',o:'Jedan štit više po bitki.',c:[3,4]},
+ {id:'tenk',n:'Još jedan tenk',o:'U svaku bitku ide i pojačanje.',c:[10]}];
+const potroseno=rad=>RADIONICA.reduce((a,x)=>a+x.c.slice(0,rad[x.id]||0).reduce((p,q)=>p+q,0),0);
+// dokle: najdalja otključana bitka, pa se i u ranije može vratiti s novim oružjem
+const bitkaCfg=(i,rad={},dokle=i)=>{const[,,tema,n0,m,ai,o={}]=BITKE[i],R=k=>rad[k]||0,n=n0+R('tenk'),v=R('mun'),moje={dop:dostupna(Math.max(i,dokle)),hp:100+10*R('oklop'),gor:1+.2*R('motor'),nisan:[0,26,48][R('nisan')],vise:{teska:v,odbojna:v,kasetna:v,busilica:v,napalm:v,stit:R('stit')}};return{tema,seme:7100+i*97,zrak:2,vjetar:o.vjetar??6+Math.floor(i/5),potop:o.potop,strane:o.strane,prvi:0,bitka:i,ekipe:[{ime:'Crveni',ai:null,n,...moje},{ime:'Plavi',ai,n:m,dop:dostupna(i),div:o.div,divHp:o.divHp}]}};
