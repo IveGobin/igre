@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8"><title>Zadnji krug</title>
-<meta name="claude:search" content="Zadnji krug is a top-down combat racing game in Croatian, in the spirit of 1990s DOS racers. The player races armed cars on eight tracks with shortcuts, trains and jumps, uses guns, rockets and mines, plays elimination, arena, police escape and ghost laps, collects cash, buys cars and upgrades, takes side jobs and loans, and climbs a ladder of twenty drivers to a final duel. Muted petrol-blue menus, 2D tracks, selectable driving or relaxing music, volume sliders, career export and import, keyboard, touch and gamepad controls.">
+<meta name="claude:search" content="Zadnji krug is a top-down combat racing game in Croatian, in the spirit of 1990s DOS racers. The player races armed cars on eight tracks with shortcuts, trains and jumps, uses guns, rockets and mines, plays elimination, arena, police escape and ghost laps, collects cash, buys cars and upgrades, takes side jobs and loans, and climbs a ladder of twenty drivers to a final duel. Muted petrol-blue menus, 2D tracks, selectable driving or relaxing music, volume sliders, career export and import, keyboard and gamepad controls. Desktop only.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,600;1,700;1,800&family=Barlow:wght@400;600&display=swap">
 <style>
@@ -19,7 +19,7 @@ input{font:600 18px Barlow,sans-serif;width:100%;min-height:46px;padding:8px 12p
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.end{justify-content:flex-end;margin-top:20px}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #4a4852;font-weight:400}td{font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><script src="../dodir.js"></script></head><body>
+</style></head><body>
 <style>
 #ui{position:absolute;inset:0;overflow-y:auto}
 #ui.play{pointer-events:none;overflow:hidden}#ui.play>*{pointer-events:auto}
@@ -28,7 +28,6 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 10px
 .title h1{font-size:clamp(64px,13vh,112px);line-height:.84}.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}.menu button:not(.sm){grid-column:span 2}.menu .sm{padding:6px 14px;font-size:18px}
 .menu button,.tracks button{text-align:left;padding:9px 20px;line-height:1.15}.menu b,.tracks b{display:block;font-size:25px;font-style:italic;font-weight:800}.menu small,.tracks small{font:15px Barlow,sans-serif;opacity:.85}
 .menu button{background:var(--deep);transition:translate .12s}.menu button:hover,.menu button:focus-visible{background:var(--me);color:#14201f;translate:8px 0;outline:0}.menu .main{background:#fff;color:#1c1b1f}
-@media(max-width:600px){.title{min-height:0;align-self:end;clip-path:polygon(0 28px,100% 0,100% 100%,0 100%);padding:44px 24px 24px}.title h1{font-size:52px}.menu b{font-size:22px}}
 .tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:8px}.tracks b{font-size:22px}
 .vol{display:grid;grid-template-columns:70px 1fr 52px;gap:12px;align-items:center}.vol label{margin:0}.vol output{text-align:right;font-weight:600}
 textarea{width:100%;font:14px/1.4 ui-monospace,monospace;padding:10px;border:0;background:#fff;color:#1c1b1f;resize:vertical}.gap{margin-top:26px}input[type=file]{font-size:16px;background:var(--tar2);color:#fff}[hidden]{display:none!important}
@@ -36,10 +35,7 @@ input[type=range]{accent-color:var(--me);background:none;padding:0;min-height:44
 .sheet{margin:auto;width:min(560px,100%);background:var(--tar);padding:24px 26px 26px;border-top:8px solid #54808f}
 label,.lab{display:block;font-size:19px;font-weight:700;margin:16px 0 6px}.sw{width:46px;padding:0}.sw[aria-pressed=true]{box-shadow:inset 0 0 0 5px var(--tar),inset 0 0 0 8px var(--me)}
 .pz{position:absolute;top:10px;left:14px;min-height:40px;padding:4px 18px;background:rgba(35,34,39,.85)}
-#pad{display:none}
-.touch.racing #pad{display:block}#pad button{position:absolute;clip-path:none;border-radius:50%;width:74px;height:74px;padding:0;background:rgba(35,34,39,.62);border:2px solid rgba(255,255,255,.55);touch-action:none;user-select:none;-webkit-user-select:none;font-size:17px;z-index:2}#pad button.on{background:var(--me);color:#14201f}
-#pad [data-k=l]{left:14px;bottom:22px;font-size:32px}#pad [data-k=r]{left:98px;bottom:22px;font-size:32px}#pad [data-k=f]{right:14px;bottom:22px;background:rgba(196,24,42,.8)}#pad [data-k=t]{right:14px;bottom:106px}#pad [data-k=b]{right:98px;bottom:22px}#pad [data-k=m]{right:98px;bottom:106px}#pad [data-k=s1]{right:98px;bottom:190px}#pad [data-k=s2]{right:14px;bottom:190px}#pad [data-k^=s]{font-size:16px}
-@media(max-width:520px){#pad button{bottom:92px}#pad [data-k=l],#pad [data-k=r],#pad [data-k=f],#pad [data-k=b]{bottom:96px}#pad [data-k=t],#pad [data-k=m]{bottom:180px}#pad [data-k=s1],#pad [data-k=s2]{bottom:264px}}
+#mob{display:none;margin:0;color:#ffd45e;font-weight:600}@media(hover:none) and (pointer:coarse){#mob{display:block}}
 </style>
 <canvas id="c" aria-label="Staza"></canvas>
 <style>
@@ -65,6 +61,5 @@ dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10p
 .res .lad{columns:1;margin:14px 0}.res .lad li:not(.me){background:var(--tar2)}.ln{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:17px}.tot{border-top:2px solid #fff;margin-top:6px;font-weight:600}.tot b{color:var(--me)}
 </style>
 <div id="ui"></div>
-<div id="pad"><button data-k="l" aria-label="Lijevo">◀</button><button data-k="r" aria-label="Desno">▶</button><button data-k="b">Koči</button><button data-k="f">Pucaj</button><button data-k="t">Turbo</button><button data-k="m">Mina</button><button data-k="s1">1</button><button data-k="s2">2</button></div>
-<script src="data.js"></script><script src="sim.js"></script><script src="draw.js"></script><script src="audio.js"></script><script src="career.js"></script><script src="ui.js?v=2"></script>
+<script src="data.js"></script><script src="sim.js"></script><script src="draw.js?v=3"></script><script src="audio.js?v=3"></script><script src="career.js"></script><script src="ui.js?v=3"></script>
 </body></html>

@@ -117,7 +117,7 @@ function paintTrack(tr,S,seed){
  const M=mk(260,190),m=M.getContext('2d');m.scale(260/WW,190/WH);m.lineJoin='round';m.beginPath();if(tr.open)m.roundRect(ARENA.cx-ARENA.hw,ARENA.cy-ARENA.hh,ARENA.hw*2,ARENA.hh*2,ARENA.r);else{if(tr.sc)tr.sc.pts.forEach((p,i)=>m[i?'lineTo':'moveTo'](p.x,p.y));P.forEach((p,i)=>m[i?'lineTo':'moveTo'](p.x,p.y));m.closePath()}m.strokeStyle='rgba(10,10,12,.75)';m.lineWidth=200;m.stroke();m.strokeStyle='#fff';m.lineWidth=85;m.stroke();m.fillStyle='#e0202f';if(!tr.open)m.fillRect(P[0].x-50,P[0].y-90,100,180);tr.mini=M;
  return tr}
 const trackCache={};
-function getTrack(i){if(trackCache[i])return trackCache[i];for(const k in trackCache)delete trackCache[k];const small=matchMedia('(pointer:coarse)').matches;return trackCache[i]=paintTrack(buildTrack(trackDef(i)),small?1:1.3,i+1)}
+function getTrack(i){if(trackCache[i])return trackCache[i];for(const k in trackCache)delete trackCache[k];return trackCache[i]=paintTrack(buildTrack(trackDef(i)),1.6,i+1)}
 const glow=(r,a)=>{const c=mk(r*2,r*2),g=c.getContext('2d'),q=g.createRadialGradient(r,r,0,r,r,r);q.addColorStop(0,`rgba(255,255,255,${a})`);q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,r*2,r*2);return c};
 const G1=glow(64,1),CONE=(()=>{const c=mk(200,140),g=c.getContext('2d'),q=g.createRadialGradient(0,70,4,0,70,195);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.beginPath();g.moveTo(0,62);g.lineTo(200,8);g.lineTo(200,132);g.lineTo(0,78);g.fill();return c})();
 class View{
@@ -194,21 +194,21 @@ class View{
   const o=this.g;o.setTransform(this.d,0,0,this.d,0,0);o.imageSmoothingEnabled=true;o.drawImage(L,0,0,w*q,h*q)}
  weather(k,cx,cy,t){const g=this.g,w=this.w+60,h=this.h+60,N=Math.round(w*h/9000);g.lineWidth=1.2;g.strokeStyle='rgba(200,220,235,.4)';g.fillStyle=k==='snow'?'rgba(255,255,255,.9)':'rgba(255,226,170,.35)';g.beginPath();
   for(let i=0;i<N;i++){const s=.7+(i%7)/9,vx=k==='rain'?-160:k==='snow'?-60:-340,vy=k==='rain'?900:k==='snow'?90:30;let x=(i*137.5+t*vx*s-cx*this.z)%w,y=(i*71.3+t*vy*s-cy*this.z)%h;if(x<0)x+=w;if(y<0)y+=h;x-=30;y-=30;if(k==='rain'){g.moveTo(x,y);g.lineTo(x-3,y+17*s)}else{const r=k==='snow'?1+s*1.6:1.3;g.moveTo(x+r,y);g.arc(x,y,r,0,7)}}k==='rain'?g.stroke():g.fill()}
- hud(R,dt){const g=this.g,W=this.w,H=this.h,me=R.player,F=(s,w=800)=>g.font=`italic ${w} ${s}px "Barlow Condensed",sans-serif`,sm=Math.min(W,H)<480,u=sm?.74:1;
+ hud(R,dt){const g=this.g,q=clamp(Math.min(this.w/1280,this.h/720),.85,1.8),W=this.w/q,H=this.h/q,me=R.player,F=(s,w=800)=>g.font=`italic ${w} ${s}px "Barlow Condensed",sans-serif`;g.scale(q,q);
   const T=(t,x,y,c='#fff',al='left')=>{g.textAlign=al;g.textBaseline='alphabetic';g.lineWidth=4;g.lineJoin='round';g.strokeStyle='rgba(16,15,18,.85)';g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)};
-  if(me){const o=R.order(),pos=o.indexOf(me)+1,x=14,top=sm?58:66;
-   const ty=R.type,lx=ty==='bijeg'||ty==='duh'?x:x+66*u;if(lx>x){F(62*u);T(pos+'.',x,top+48*u)}
-   F(24*u);T(ty==='arena'?`Još ${fmt(Math.max(0,R.limit-R.t)).slice(0,-3)}`:ty==='elim'?`Krug ${Math.max(1,me.lap+1)}`:ty==='duh'?(me.fly?fmt(me.lapT):'Zalet do cilja'):`Krug ${clamp(me.lap+1,1,R.laps)}/${R.laps}`,lx,top+22*u);
-   F(20*u,600);T(ty==='arena'?`Uništeno: ${me.kills}`:ty==='elim'?'Zadnji ispada':ty==='duh'?(this.ghost?'Rekord '+fmt(this.ghost.t):'Još nema rekorda'):fmt(Math.max(0,me.lapT)),lx,top+46*u,'#d9dade');
-   F(17*u,700);if(ty!=='duh')o.forEach((c,i)=>{const y=top+76*u+i*24*u;g.fillStyle='rgba(20,19,23,.72)';g.fillRect(x,y-16*u,150*u,21*u);g.fillStyle=c.col;g.fillRect(x,y-16*u,6*u,21*u);g.fillStyle='#e0202f';g.fillRect(x+6*u,y+3*u,144*u*c.hp/c.max,2*u);g.fillStyle=c.hp<=0?'#8b8b92':c===me?'#6ff0e2':'#fff';g.textAlign='left';g.fillText(`${ty==='bijeg'?'':i+1+'  '}${c.name}`.slice(0,22),x+12*u,y)});
-   const mw=(sm?112:180),mh=mw*190/260,mx=W-mw-12,my=sm?56:62;g.globalAlpha=.92;g.drawImage(R.tr.mini,mx,my,mw,mh);g.globalAlpha=1;for(const c of R.cars){if(c.gone)continue;g.fillStyle=c.hp<=0?'#555':c.cop&&(performance.now()/200|0)%2?'#ff3b4b':c.col;g.strokeStyle=c===me?'#6ff0e2':'#111';g.lineWidth=2;g.beginPath();g.arc(mx+c.x/WW*mw,my+c.y/WH*mh,c===me?5.5:4.5,0,7);g.fill();g.stroke()}
-   const touch=document.body.classList.contains('touch'),bw=Math.min(touch?150:210,W*.28),bx=touch?W/2-bw/2:14,by=touch?H-70:H-84;
+  if(me){const o=R.order(),pos=o.indexOf(me)+1,x=14,top=66;
+   const ty=R.type,lx=ty==='bijeg'||ty==='duh'?x:x+66;if(lx>x){F(62);T(pos+'.',x,top+48)}
+   F(24);T(ty==='arena'?`Još ${fmt(Math.max(0,R.limit-R.t)).slice(0,-3)}`:ty==='elim'?`Krug ${Math.max(1,me.lap+1)}`:ty==='duh'?(me.fly?fmt(me.lapT):'Zalet do cilja'):`Krug ${clamp(me.lap+1,1,R.laps)}/${R.laps}`,lx,top+22);
+   F(20,600);T(ty==='arena'?`Uništeno: ${me.kills}`:ty==='elim'?'Zadnji ispada':ty==='duh'?(this.ghost?'Rekord '+fmt(this.ghost.t):'Još nema rekorda'):fmt(Math.max(0,me.lapT)),lx,top+46,'#d9dade');
+   F(17,700);if(ty!=='duh')o.forEach((c,i)=>{const y=top+76+i*24;g.fillStyle='rgba(20,19,23,.72)';g.fillRect(x,y-16,150,21);g.fillStyle=c.col;g.fillRect(x,y-16,6,21);g.fillStyle='#e0202f';g.fillRect(x+6,y+3,144*c.hp/c.max,2);g.fillStyle=c.hp<=0?'#8b8b92':c===me?'#6ff0e2':'#fff';g.textAlign='left';g.fillText(`${ty==='bijeg'?'':i+1+'  '}${c.name}`.slice(0,22),x+12,y)});
+   const mw=180,mh=mw*190/260,mx=W-mw-12,my=62;g.globalAlpha=.92;g.drawImage(R.tr.mini,mx,my,mw,mh);g.globalAlpha=1;for(const c of R.cars){if(c.gone)continue;g.fillStyle=c.hp<=0?'#555':c.cop&&(performance.now()/200|0)%2?'#ff3b4b':c.col;g.strokeStyle=c===me?'#6ff0e2':'#111';g.lineWidth=2;g.beginPath();g.arc(mx+c.x/WW*mw,my+c.y/WH*mh,c===me?5.5:4.5,0,7);g.fill();g.stroke()}
+   const bw=210,bx=14,by=H-84;
    [['Oklop',me.hp/me.max,me.hp<me.max*.3?'#ff4a42':'#fff'],['Turbo',me.turbo/100,'#19c7b9'],['Meci',me.ammo/100,'#ffb02e']].forEach(([l,v,c],i)=>{const y=by+i*24;g.fillStyle='rgba(20,19,23,.78)';g.beginPath();g.moveTo(bx+6,y-16);g.lineTo(bx+bw+6,y-16);g.lineTo(bx+bw,y+4);g.lineTo(bx,y+4);g.fill();g.fillStyle=c;g.fillRect(bx+4,y-2,(bw-6)*v,4);F(15,700);g.textAlign='left';g.fillStyle='#fff';g.fillText(l,bx+10,y-4);if(i===2){g.textAlign='right';g.fillText(`Mine ${me.mines}`,bx+bw-4,y-4)}});
-   if(!touch)me.sp.forEach((w,i)=>{const W2=WEAPONS[w.k],X=bx+i*(bw/2+2),y=by-46;g.fillStyle='rgba(20,19,23,.78)';g.fillRect(X,y,bw/2-2,24);g.fillStyle=w.n?W2.c:'#55535c';g.fillRect(X,y,24,24);F(17,800);g.textAlign='center';g.fillStyle='#17171a';g.fillText(W2.s,X+12,y+18);g.textAlign='left';g.fillStyle=w.n?'#fff':'#8b8b92';g.fillText(`${w.n}${touch?'':'  '+(i?'V':'C')}`,X+31,y+18)});
-   if(!touch){F(56);T(Math.round(Math.max(0,me.vf)*.52)+'',W-62,H-22,'#fff','right');F(20,600);T('km/h',W-14,H-22,'#d9dade','right')}
-   if(me.hp>0&&!me.done){const d=R.tr.open||me.br?0:me.vx*R.tr.pts[me.i].tx+me.vy*R.tr.pts[me.i].ty;if(d<-40){F(44*u);T('Krivi smjer!',W/2,H*.32,'#ff5a52','center')}}
-   else{F(64*u);T(me.elim?'Ispao si!':me.hp<=0?'Uništen!':ty==='bijeg'?'Pobjegao si!':R.timeUp?'Vrijeme je isteklo!':me.last?'Zadnji preživjeli!':`${pos}. mjesto`,W/2,H*.36,me.hp<=0?'#ff5a52':'#fff','center')}}
-  if(R.t<.9){const n=Math.ceil(-R.t);F(110*u);T(R.t<0?(n>3?'':n):'Kreni!',W/2,H*.4,R.t<0?'#fff':'#6ff0e2','center')}
-  this.msg=this.msg.filter(m=>(m.l-=dt)>0);this.msg.forEach((m,i)=>{g.globalAlpha=Math.min(1,m.l*2);F(28*u);T(m.t,W/2,(sm?70:96)+i*32*u,m.c,'center')});g.globalAlpha=1}
+   me.sp.forEach((w,i)=>{const W2=WEAPONS[w.k],X=bx+i*(bw/2+2),y=by-46;g.fillStyle='rgba(20,19,23,.78)';g.fillRect(X,y,bw/2-2,24);g.fillStyle=w.n?W2.c:'#55535c';g.fillRect(X,y,24,24);F(17,800);g.textAlign='center';g.fillStyle='#17171a';g.fillText(W2.s,X+12,y+18);g.textAlign='left';g.fillStyle=w.n?'#fff':'#8b8b92';g.fillText(`${w.n}  ${i?'V':'C'}`,X+31,y+18)});
+   F(56);T(Math.round(Math.max(0,me.vf)*.52)+'',W-62,H-22,'#fff','right');F(20,600);T('km/h',W-14,H-22,'#d9dade','right');
+   if(me.hp>0&&!me.done){const d=R.tr.open||me.br?0:me.vx*R.tr.pts[me.i].tx+me.vy*R.tr.pts[me.i].ty;if(d<-40){F(44);T('Krivi smjer!',W/2,H*.32,'#ff5a52','center')}}
+   else{F(64);T(me.elim?'Ispao si!':me.hp<=0?'Uništen!':ty==='bijeg'?'Pobjegao si!':R.timeUp?'Vrijeme je isteklo!':me.last?'Zadnji preživjeli!':`${pos}. mjesto`,W/2,H*.36,me.hp<=0?'#ff5a52':'#fff','center')}}
+  if(R.t<.9){const n=Math.ceil(-R.t);F(110);T(R.t<0?(n>3?'':n):'Kreni!',W/2,H*.4,R.t<0?'#fff':'#6ff0e2','center')}
+  this.msg=this.msg.filter(m=>(m.l-=dt)>0);this.msg.forEach((m,i)=>{g.globalAlpha=Math.min(1,m.l*2);F(28);T(m.t,W/2,96+i*32,m.c,'center')});g.globalAlpha=1}
 }
 const fmt=s=>`${Math.floor(s/60)}:${(s%60).toFixed(2).padStart(5,'0').replace('.',',')}`;
