@@ -119,6 +119,12 @@ function crtajAvion(g,a,T,b){g.save();g.translate(a.x,a.y+Math.sin(T*.004)*3);g.
  g.beginPath();g.moveTo(-14,3);g.lineTo(18,3);g.lineTo(6,12);g.lineTo(-24,14);g.closePath();ob(g,b.t,2);g.fillStyle='#ffffffb0';g.beginPath();g.ellipse(57,0,2.5,20*Math.abs(Math.sin(T*.05))+3,0,0,TAU);g.fill();g.restore()}
 function crtajSanduk(g,s){g.save();g.translate(s.x,s.y);if(s.pada){g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();for(const x of[-20,-7,7,20]){g.moveTo(0,-20);g.lineTo(x,-46)}g.stroke();g.beginPath();g.moveTo(-26,-44);g.bezierCurveTo(-24,-78,24,-78,26,-44);g.quadraticCurveTo(13,-51,0,-44);g.quadraticCurveTo(-13,-51,-26,-44);ob(g,'#fff4d6',2)}
  rr(g,-13,-22,26,22,3);ob(g,s.k=='zdr'?'#f6f3ea':'#c98f4a',2);if(s.k=='zdr'){g.fillStyle='#e5412d';g.fillRect(-3,-19,6,16);g.fillRect(-8,-14,16,6)}else{g.strokeStyle='#7d5226';g.lineWidth=2.5;g.beginPath();g.moveTo(-10,-19);g.lineTo(10,-3);g.moveTo(10,-19);g.lineTo(-10,-3);g.stroke()}g.restore()}
+function crtajBacvu(g,b,T){g.save();g.translate(b.x,b.y+1);if(b.pali)g.translate(Math.sin(T*.09)*1.5,0);rr(g,-9,-24,18,24,3);ob(g,b.pali&&T%120<60?'#ffc53a':'#e5412d',2);g.fillStyle='#ffffff50';g.fillRect(-6,-22,3,20);g.fillStyle=INK;g.fillRect(-9,-18,18,2);g.fillRect(-9,-7,18,2);
+ g.beginPath();g.moveTo(0,-16);g.quadraticCurveTo(5,-12,3.600,-9.500);g.quadraticCurveTo(0,-7,-3.600,-9.500);g.quadraticCurveTo(-4,-12,0,-16);g.fillStyle='#ffe07a';g.fill();g.restore()}
+/* putanja prošlog hica tenka koji je na potezu, s vjetrom koji je tada puhao */
+function crtajTrag(g,t,z){const l=t.trag,n=l.length-1,[x,y]=l[n],k=Math.max(1,.95/z),v=t.tragV;g.save();g.lineCap='round';g.lineJoin='round';g.setLineDash([2,9]);for(const[b,w,a]of[[INK,5.5,.35],['#fff',2.8,.75]]){g.strokeStyle=b;g.lineWidth=w*k;g.globalAlpha=a;g.beginPath();l.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}
+ g.setLineDash([]);g.globalAlpha=.9;g.translate(x,y);g.scale(k,k);for(const[b,w]of[[INK,6],['#fff',2.8]]){g.strokeStyle=b;g.lineWidth=w;g.beginPath();g.moveTo(-6,-6);g.lineTo(6,6);g.moveTo(6,-6);g.lineTo(-6,6);g.stroke()}
+ g.font='600 14px Saira,sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle=INK;g.fillStyle='#fff';const s=v?'vjetar '+Math.abs(v)+(v>0?' udesno':' ulijevo'):'bez vjetra';g.strokeText(s,0,26);g.fillText(s,0,26);g.restore()}
 function crtajVodu(g,P,T,x0,x1,y1){const b=TEME[P.cfg.tema].voda;for(let k=0;k<2;k++){g.fillStyle=k?b:'#ffffff';g.globalAlpha=k?.86:.55;g.beginPath();g.moveTo(x0,y1);for(let x=x0;x<=x1+10;x+=10)g.lineTo(x,P.voda+(k?4:0)+Math.sin(x*.03+T*.0018)*3+Math.sin(x*.011-T*.0011)*3);g.lineTo(x1+10,y1);g.closePath();g.fill()}g.globalAlpha=1}
 
 /* cijeli svijet: g je već u koordinatama ekrana, cam={x,y,z} je sredina pogleda */
@@ -127,6 +133,7 @@ function crtajSvijet(g,P,cam,w,h,T,o={}){
  for(const d of P.dekor)if(d.x>x0-80&&d.x<x0+w/z+80&&cvrsto(P,d.x,d.y+3))crtajDekor(g,d,m,T,P.vjetar);
  g.drawImage(P.dno,0,0);g.drawImage(P.plt,0,0);
  for(const n of P.mine){rr(g,n.x-9,n.y-6,18,7,3);ob(g,'#5b6b3a',1.8);g.fillStyle=(n.pali?T%160<80:T%1400<160)?'#ff4030':'#701812';g.beginPath();g.arc(n.x,n.y-6,2.8,0,TAU);g.fill()}
+ for(const b of P.bacve)crtajBacvu(g,b,T);
  for(const s of P.sand)crtajSanduk(g,s);
  for(const t of P.tenkovi)if(t.ziv)t.jet=t==P.akt?P.jet:null,t.pj?crtajVojnik(g,t,T,P.vozi&&t==P.akt,t==P.akt&&P.faza=='potez'?P.oruzje:null):crtajTenk(g,t,T,P.vozi&&t==P.akt,t.trz||0);
  for(const f of P.vatra){const k=Math.min(1,f.z/60),v=Math.sin(T*.02+f.x)*2;g.fillStyle='#e5412d';g.beginPath();g.ellipse(f.x,f.y-5,6.5*k,10*k+v,0,0,TAU);g.fill();g.fillStyle='#ffc53a';g.beginPath();g.ellipse(f.x,f.y-3,3.6*k,6*k+v*.6,0,0,TAU);g.fill()}
@@ -136,7 +143,7 @@ function crtajSvijet(g,P,cam,w,h,T,o={}){
  for(const t of P.tenkovi)if(t.ziv){const y=t.y-(t.pj?36:(t.stit>0?52:47)*t.s),a=t==P.akt&&P.faza=='potez',sk=Math.max(1,.95/z);g.save();g.translate(t.x,y);g.scale(sk,sk);g.font='600 15px Saira,sans-serif';g.textAlign='center';g.lineJoin='round';g.lineWidth=4;g.strokeStyle=INK;const l=t.ime+'  '+Math.ceil(t.hp);g.strokeText(l,0,-9);g.fillStyle=EK[t.e].n;g.fillText(l,0,-9);
   rr(g,-24,-4,48,6,3);g.fillStyle=INK;g.fill();rr(g,-23,-3,46*Math.min(1,t.hp/t.max),4,2);g.fillStyle=EK[t.e].b;g.fill();
   if(a&&P.svjez<200){const k=Math.abs(Math.sin(T*.006))*9;g.beginPath();g.moveTo(-10,-46-k);g.lineTo(10,-46-k);g.lineTo(0,-31-k);g.closePath();ob(g,'#f2c230',2)}g.restore()}
- const t=P.akt;if(P.faza=='potez'&&t&&t.ziv){
+ const t=P.akt;if(P.faza=='potez'&&t&&t.ziv){if(t.trag?.length>2&&!ORUZJA[P.oruzje].odmah&&P.ekipe[t.e].ai==null)crtajTrag(g,t,z);
   if(P.oruzje==OI.zracni){if(P.cilj!=null){const y=Math.min(tlo(P,P.cilj,0),P.voda);g.strokeStyle='#fff';g.lineWidth=2;g.setLineDash([9,7]);g.beginPath();g.moveTo(P.cilj-P.avSm*260,-40);for(let i=0;i<=1;i+=.05){g.lineTo(P.cilj-P.avSm*260*(1-i),lin(-40,y,i*i))}g.stroke();g.setLineDash([]);for(let i=-2;i<=2;i++){const x=P.cilj+i*38,yy=Math.min(tlo(P,x,0),P.voda);g.beginPath();g.arc(x,yy,8,0,TAU);ob(g,'#f2c230',1.6)}
     g.save();g.translate(P.cilj,y-60);g.scale(P.avSm,1);g.beginPath();g.moveTo(-22,-6);g.lineTo(4,-6);g.lineTo(4,-15);g.lineTo(24,0);g.lineTo(4,15);g.lineTo(4,6);g.lineTo(-22,6);g.closePath();ob(g,'#f2c230',2);g.restore()}}
   else if(ORUZJA[P.oruzje].tocka){if(P.tocka)crtajMjesto(g,P,t,T)}

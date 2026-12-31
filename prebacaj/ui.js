@@ -75,7 +75,7 @@ const uSvijet=(mx,my)=>{const d=devicePixelRatio;return{x:cam.x+(mx*d-cv.width/2
 const josVodi=()=>P&&nacin!='demo'&&!pauza&&P.faza=='let'&&P.akt&&P.ekipe[P.akt.e].ai==null&&(P.bijeg>0||P.prj.some(p=>p.vod));
 const covjek=()=>P&&nacin!='demo'&&!pauza&&P.faza=='potez'&&P.ekipe[P.akt.e].ai==null;
 function oruzjaHud(){if(!P.akt)return;const e=P.ekipe[P.akt.e],moj=e.ai==null;$('or').innerHTML=oruzjaZa(P.akt).map(i=>{const o=ORUZJA[i];return`<button data-o="${i}" tabindex="-1" class="${i==P.oruzje?'sel':''}${o.pom?' pom':''}" ${e.zal[i]>0&&moj&&P.faza=='potez'?'':'disabled'} aria-label="${o.n}" title="${o.n}"><small>${o.k}</small>${ikona(i)}<em>${e.zal[i]>90?'∞':e.zal[i]}</em></button>`}).join('');opisi()}
-function opisi(i=P.oruzje){const o=ORUZJA[i];$('opis').firstElementChild.innerHTML=P.ekipe[P.akt.e].ai==null?`<b>${o.n}.</b> ${o.o}`:`<b>${esc(P.ekipe[P.akt.e].ime)}</b> računa hitac`}
+function opisi(i=P.oruzje){const o=ORUZJA[i];$('opis').firstElementChild.innerHTML=P.ekipe[P.akt.e].ai==null?`<b>${o.n}.</b> ${o.o}`:`<b>${esc(P.ekipe[P.akt.e].ime)}</b> je na potezu. Drži <b>razmak</b> za ubrzanje`}
 const mj=(id,p,t)=>{const s=$(id);s.firstElementChild.style.width=p+'%';s.nextElementSibling.textContent=t};
 let stari='';
 function hudOsvj(){
@@ -84,13 +84,14 @@ function hudOsvj(){
  const v=P.vjetar;$('vjp').setAttribute('d',v?`M0-5H${v*3.4}V-9L${v*3.4+Math.sign(v)*13} 0L${v*3.4} 9V5H0Z`:'');$('vjt').textContent=v?'Vjetar '+Math.abs(v)+(v>0?' udesno':' ulijevo'):'Bez vjetra';
  const t=P.akt;if(!t)return;$('gor').previousSibling.data=P.jet?'Let':t.pj?'Hod':'Gorivo';const go=P.jet?Math.max(0,P.jet.gor)/JET:t.gorivo/GOR;mj('gor',go*100,Math.round(go*100));mj('kut',(t.el+35)/1.25,Math.round(t.el)+'°');$('tsn').style.setProperty('--sir',$('tsn').clientWidth+'px');mj('tsn',P.nab,Math.round(P.nab||t.snaga));$('tsn').lastElementChild.style.left=t.snaga?`calc(${t.snaga}% - 2px)`:'-9px';
  const q=P.faza+t.ime+P.oruzje+P.ekipe[t.e].zal.join()+t.e;if(q!=stari){stari=q;oruzjaHud()}
- const c=$('karta');if(c.offsetParent){const k=c.getContext('2d');k.fillStyle=TEME[P.cfg.tema].nebo[0];k.fillRect(0,0,460,210);k.drawImage(P.dno,0,0,460,209);k.drawImage(P.plt,0,0,460,209);k.fillStyle=TEME[P.cfg.tema].voda;k.fillRect(0,P.voda*.209,460,210);for(const t of P.tenkovi)if(t.ziv){k.beginPath();k.arc(t.x*.209,t.y*.209-5,t==P.akt?10:7,0,TAU);k.fillStyle=t==P.akt?'#fff':INK;k.fill();k.beginPath();k.arc(t.x*.209,t.y*.209-5,5.5,0,TAU);k.fillStyle=EK[t.e].b;k.fill()}
+ const c=$('karta');if(c.offsetParent){const k=c.getContext('2d');k.fillStyle=TEME[P.cfg.tema].nebo[0];k.fillRect(0,0,460,210);k.drawImage(P.dno,0,0,460,209);k.drawImage(P.plt,0,0,460,209);k.fillStyle=TEME[P.cfg.tema].voda;k.fillRect(0,P.voda*.209,460,210);k.fillStyle='#ff8427';for(const b of P.bacve)k.fillRect(b.x*.209-3,b.y*.209-8,6,8);for(const t of P.tenkovi)if(t.ziv){k.beginPath();k.arc(t.x*.209,t.y*.209-5,t==P.akt?10:7,0,TAU);k.fillStyle=t==P.akt?'#fff':INK;k.fill();k.beginPath();k.arc(t.x*.209,t.y*.209-5,5.5,0,TAU);k.fillStyle=EK[t.e].b;k.fill()}
   k.strokeStyle='#fff';k.lineWidth=3;k.strokeRect((cam.x-cv.width/2/cam.z)*.209,(cam.y-cv.height/2/cam.z)*.209,cv.width/cam.z*.209,cv.height/cam.z*.209)}}
 
 /* ---------- petlja ---------- */
-let pr=0,ak=0;
+let pr=0,ak=0,drzi=false; // drzi: razmak pritisnut dok nije ljudski potez
+const ubrzano=()=>drzi&&nacin!='demo'&&!pauza&&P.faza!='kraj'&&P.ekipe.some(e=>e.ai!=null)&&(!P.akt||P.ekipe[P.akt.e].ai!=null);
 function okvir(t){requestAnimationFrame(okvir);const d=Math.min(60,t-pr||16);pr=t;const D=devicePixelRatio,w=Math.round(innerWidth*D),h=Math.round(innerHeight*D);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
- if(!pauza){ak+=d;while(ak>=1000/60){ak-=1000/60;jedan()}}
+ if(!pauza){ak+=d;while(ak>=1000/60){ak-=1000/60;jedan();for(let i=0;i<3&&ubrzano();i++)jedan()}}
  const s=tres*D*.6;crtajSvijet(g,P,cam,cv.width,cv.height,T,{tx:s?nas(-s,s):0,ty:s?nas(-s,s):0,bezNatpisa:nacin=='demo'});if(!hud.hidden)hudOsvj()}
 function jedan(){T+=1000/60;
  if(covjek()){if(mis.novo&&!P.puni){const m=uSvijet(mis.x,mis.y),t=P.akt;if(P.oruzje==OI.zracni)P.cilj=cl(m.x,20,W-20);else if(ORUZJA[P.oruzje].tocka)P.tocka=m;else{const cx=t.x,cy=t.y-17*t.s;if(Math.abs(m.x-cx)>4)t.sm=m.x>cx?1:-1;t.el=cl(Math.atan2(cy-m.y,Math.abs(m.x-cx))/RAD,-35,90)}}
@@ -114,12 +115,12 @@ addEventListener('keydown',e=>{if(nacin=='demo'||e.target.tagName=='INPUT')retur
    if(P.oruzje==OI.zracni&&(k=='gore'||k=='dolje')){if(!e.repeat)P.avSm*=-1;return}
    if(ORUZJA[P.oruzje].tocka&&!P.jet&&(k=='gore'||k=='dolje')){if(!e.repeat)P.oblik=P.oblik?0:1;return}u[k]=true;u.tipk=true;mis.novo=false;pan=null;return}
  if(e.repeat){if(e.code=='Space'||e.code=='Tab')e.preventDefault();return}
- if(e.code=='Space'||e.code=='Enter'){e.preventDefault();okini()}
+ if(e.code=='Space'||e.code=='Enter'){e.preventDefault();drzi=e.code=='Space'&&!covjek();okini()}
  else if(/^(Digit|Numpad)\d$|^Key[RTFGHJ]$/.test(e.code)){const i=covjek()?oruzjaZa(P.akt).find(i=>ORUZJA[i].k==e.code.slice(-1)):null;if(i!=null)uzmi(i)}
  else if(e.code=='Tab'||e.code=='KeyE'||e.code=='KeyQ'){e.preventDefault();if(!covjek())return;const l=oruzjaZa(P.akt);let i=l.indexOf(P.oruzje);const s=e.code=='KeyQ'||e.shiftKey?l.length-1:1;do i=(i+s)%l.length;while(P.ekipe[P.akt.e].zal[l[i]]<=0);uzmi(l[i])}
  else if(e.code=='KeyM'){cijela=!cijela;pan=null}});
-addEventListener('keyup',e=>{P.ulaz.fino=e.shiftKey;if(e.code in TIP)P.ulaz[TIP[e.code]]=false;if(e.code=='Space'||e.code=='Enter')pusti()});
-addEventListener('blur',()=>{if(!P)return;P.ulaz={};if(nacin!='demo'&&!pauza&&P.faza!='kraj'&&ov.hidden){P.puni=P.ekipe[P.akt?.e??0].ai!=null&&P.puni;P.nab=P.puni?P.nab:0;stani()}});
+addEventListener('keyup',e=>{if(e.code=='Space')drzi=false;P.ulaz.fino=e.shiftKey;if(e.code in TIP)P.ulaz[TIP[e.code]]=false;if(e.code=='Space'||e.code=='Enter')pusti()});
+addEventListener('blur',()=>{drzi=false;if(!P)return;P.ulaz={};if(nacin!='demo'&&!pauza&&P.faza!='kraj'&&ov.hidden){P.puni=P.ekipe[P.akt?.e??0].ai!=null&&P.puni;P.nab=P.puni?P.nab:0;stani()}});
 let vuce=null;
 cv.addEventListener('pointermove',e=>{if(vuce){pan={x:vuce.cx-(e.clientX-vuce.x)*devicePixelRatio/cam.z,y:vuce.cy-(e.clientY-vuce.y)*devicePixelRatio/cam.z};return}if(Math.hypot(e.clientX-mis.x,e.clientY-mis.y)>2){misVodi=true;mis={x:e.clientX,y:e.clientY,novo:covjek()&&!P.puni}}});
 cv.addEventListener('pointerdown',e=>{if(nacin=='demo'||pauza)return;cv.focus();cv.setPointerCapture(e.pointerId);if(e.button==0){mis={x:e.clientX,y:e.clientY,novo:mis.novo};if(P.oruzje==OI.zracni&&covjek())P.cilj=cl(uSvijet(e.clientX,e.clientY).x,20,W-20);if(covjek()&&ORUZJA[P.oruzje].tocka)P.tocka=uSvijet(e.clientX,e.clientY);if(P.oruzje==OI.laser&&covjek()&&oznaci(uSvijet(e.clientX,e.clientY)))return;okini()}else vuce={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y}});
@@ -152,11 +153,11 @@ const otkljucana=i=>i==0||st.kamp[i-1]>0;
 function kampanja(){prikazi(`<div id="pl" class="sir"><h2>Kampanja</h2><p>Pobjeda nosi jednu zvjezdicu, dvije ako izgubiš najviše jedan tenk, tri ako ih sačuvaš sve.</p><div class="bit">${BITKE.map((b,i)=>`<button data-b="${i}" style="--b:${TEME[b[2]].sl[1]}" ${otkljucana(i)?'':'disabled'}><span>${i+1}. ${b[0]}</span>${zv(st.kamp[i]||0)}</button>`).join('')}</div><button data-a="glavni">Natrag</button></div>`,'sam');const b=[...ov.querySelectorAll('[data-b]:not(:disabled)')].pop();b.focus()}
 function bitka(i){const b=BITKE[i],o=b[6]||{};prikazi(`<div id="pl"><h2>${b[0]}</h2><p>${b[1]}</p><p><b>${TEME[b[2]].n}.</b> ${b[3]} tvoja tenka protiv ${b[4]}.${o.div?` ${o.div} ima ${o.divHp} energije.`:''}</p><button class="go" data-i="${i}">U borbu</button><button data-a="kamp">Natrag</button></div>`,'sam')}
 function upute(){prikazi(`<div id="pl" class="sir upu"><h2>Kako se igra</h2><p>Ekipe se izmjenjuju. U 45 sekundi dovezi se na mjesto, naciljaj i pucaj jednom. Pobjeđuje ekipa kojoj na kraju nešto ostane.</p>
- <div class="tip"><kbd>← →</kbd><span>Vožnja, dok ima goriva</span><kbd>↑ ↓</kbd><span>Kut cijevi, uz Shift sporije i preciznije. Možeš ciljati i mišem.</span><kbd>Razmak ili lijeva tipka miša</kbd><span>Drži za snagu, pusti za hitac. Bijela crta na mjeraču pokazuje prošlu snagu tog tenka.</span><kbd>Brojke i slova na traci, Q, E</kbd><span>Izbor oružja</span><kbd>Kotačić, desna tipka, M</kbd><span>Zum, pomicanje pogleda, cijela karta</span><kbd>Esc</kbd><span>Pauza</span></div>
+ <div class="tip"><kbd>← →</kbd><span>Vožnja, dok ima goriva</span><kbd>↑ ↓</kbd><span>Kut cijevi, uz Shift sporije i preciznije. Možeš ciljati i mišem.</span><kbd>Razmak ili lijeva tipka miša</kbd><span>Drži za snagu, pusti za hitac. Bijela crta na mjeraču pokazuje prošlu snagu tog tenka, a točkice na karti putanju tog hica.</span><kbd>Brojke i slova na traci, Q, E</kbd><span>Izbor oružja</span><kbd>Kotačić, desna tipka, M</kbd><span>Zum, pomicanje pogleda, cijela karta</span><kbd>Razmak dok igra računalo</kbd><span>Drži za ubrzanje</span><kbd>Esc</kbd><span>Pauza</span></div>
  ${[[0,0,'Oružja tenka'],[0,1,'Pomagala tenka'],[1,0,'Oružja vojnika'],[1,1,'Pomagalo vojnika']].map(([v,m,n])=>`<h3>${n}</h3><div class="oru">${oruzjaZa({pj:v}).filter(i=>!!ORUZJA[i].pom==!!m).map(i=>`<p>${ikona(i)}<span><b>${ORUZJA[i].n}.</b> ${ORUZJA[i].o}</span></p>`).join('')}</div>`).join('')}
  <p>Vojnik je manja meta, ima 50 energije i penje se uz strminu na kojoj tenk stane. Uključuje se kvačicom prije partije, a u kampanji ga nema.</p><p>Štit i jet-pack ne troše potez, a nasip i teleporter troše.</p>
- <p>Vjetar nosi granate, ali ne i avionske bombe. Tenk koji padne u vodu je izgubljen. Sanduci s padobranom daju energiju ili streljivo. Nakon dvanaest krugova voda počinje rasti.</p><button data-a="${nacin=='demo'?'glavni':'pauza'}" class="go">U redu</button></div>`,'sam')}
-function stani(){pauza=true;P.ulaz={};if(covjekPuni())P.puni=false;prikazi(`<div id="pl"><h2>Pauza</h2><button class="go" data-a="nastavi">Nastavi</button><button data-a="opet">Počni ispočetka</button><button data-a="upute">Kako se igra</button><button data-a="zvuk">${zvukT()}</button><button data-a="glavni">Izađi u izbornik</button></div>`,'sam')}
+ <p>Vjetar nosi granate, ali ne i avionske bombe. Tenk koji padne u vodu je izgubljen. Crvene bačve eksplodiraju od pogotka ili vatre i pale jedna drugu. Sanduci s padobranom daju energiju ili streljivo. Nakon dvanaest krugova voda počinje rasti.</p><button data-a="${nacin=='demo'?'glavni':'pauza'}" class="go">U redu</button></div>`,'sam')}
+function stani(){pauza=true;drzi=false;P.ulaz={};if(covjekPuni())P.puni=false;prikazi(`<div id="pl"><h2>Pauza</h2><button class="go" data-a="nastavi">Nastavi</button><button data-a="opet">Počni ispočetka</button><button data-a="upute">Kako se igra</button><button data-a="zvuk">${zvukT()}</button><button data-a="glavni">Izađi u izbornik</button></div>`,'sam')}
 const covjekPuni=()=>P.puni&&P.akt&&P.ekipe[P.akt.e].ai==null;
 function nastavi(){pauza=false;ov.hidden=true;ak=0;P.nab=P.puni?P.nab:0;cv.focus()}
 function krajPartije(){const p=P.pobjednik,b=P.cfg.bitka,e=P.ekipe;let nas,ex='',gl=['opet','Igraj ponovno'];
