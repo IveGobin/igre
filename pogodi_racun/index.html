@@ -108,7 +108,7 @@ $('len').onclick=e=>{const b=e.target.closest('button');if(b){S.len=+b.dataset.n
 addEventListener('click',e=>{if(e.detail&&e.target.closest?.('#keys,header'))document.activeElement?.blur()});
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||!S)return;const k={x:'*',X:'*','×':'*',':':'/','÷':'/'}[e.key]||e.key,g=game();
  if(/^[0-9+\-*\/=]$/.test(k)){e.preventDefault();put(k)}else if(k=='Backspace'||k=='Delete'){e.preventDefault();del()}
- else if(k=='Enter'){if(e.target.closest?.('#len,#del,#new'))return;e.preventDefault();enter()}
+ else if(k=='Enter'){if(e.repeat)return e.preventDefault();if(e.target.closest?.('a,#len,#del,#new'))return;e.preventDefault();enter()}
  else if(!g.over&&(k=='ArrowLeft'||k=='ArrowRight')){g.cur=Math.max(0,Math.min(S.len-1,g.cur+(k=='ArrowLeft'?-1:1)));draw()}});
 const boot=d=>{S={...blank(),...(d?.S||ls()||{})};if(!game())fresh();draw()};
 const hot=self.claude?.hot;hot?.snapshot?.(()=>S?{S}:{});boot();if(hot?.ready)hot.ready(d=>{if(d?.S)boot(d)});else if(hot?.data?.S)boot(hot.data);
