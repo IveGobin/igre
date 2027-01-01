@@ -29,7 +29,7 @@ function gradiSvijet(mi){const m=MISIJE[mi];posijaj(m.sjeme);if(!TK[0])napraviTe
    if(h>.75){const e=1.15,b=(h-.75)/e,c=floor(b),t=b-c,st=.75+e*(c+t*.3+.7*glat((t-.62)/.2));h=lerp(h,st,clamp((fbm(x*.07+9,y*.07+31,2)-.34)*6,0,1)*min(1,(h-.75)*2))}}H[i]=h}
  /* zaravnati gradilišta */
  const ravno=(x,y,r,z)=>{const h=z??max(.36,uz(H,x,y));for(let j=max(0,floor((y-r*1.6+RUB)*RG));j<min(G,(y+r*1.6+RUB)*RG);j++)for(let k=max(0,floor((x-r*1.6+RUB)*RG));k<min(G,(x+r*1.6+RUB)*RG);k++){const d=hypot(pol(k)-x,pol(j)-y)/r,t=glat((1.6-d)/.6),i=j*G+k;if(t>0&&(H[i]>0||d<1))H[i]=lerp(H[i],h,t)}};
- ravno(m.baza[0],m.baza[1],7.5,.5);for(const s of m.sela)ravno(s.x,s.y,s.r*.75);for(const p of m.posebno)ravno(p[1],p[2],2.6);
+ ravno(m.baza[0],m.baza[1],7.5,.5);for(const s of m.sela)ravno(s.x,s.y,s.r*.75);for(const p of m.posebno)ravno(p[1],p[2],2.6);for(const p of m.polozaji)ravno(p[0],p[1],p[2]*.85);
  /* ceste: visina duž puta se izgladi, pa se teren prilagodi */
  for(const c of m.ceste){const t=krivulja(c.t);let z=t.map(p=>max(.3,uz(H,p[0],p[1])));for(let n=0;n<30;n++)z=z.map((v,i)=>(z[max(0,i-1)]+v*2+z[min(z.length-1,i+1)])/4);S.ceste.push({t,z,s:c.s});let L=0;
   const ZA=new Map();for(let i=0;i<t.length-1;i++){const[a,b]=t[i],dx=t[i+1][0]-a,dy=t[i+1][1]-b,l=hypot(dx,dy)||1e-6;for(let j=floor((min(b,b+dy)-2.2+RUB)*RG);j<=(max(b,b+dy)+2.2+RUB)*RG;j++)for(let k=floor((min(a,a+dx)-2.2+RUB)*RG);k<=(max(a,a+dx)+2.2+RUB)*RG;k++){if(j<0||k<0||j>=G||k>=G)continue;const x=pol(k)-a,y=pol(j)-b,u=clamp((x*dx+y*dy)/l/l,0,1),d=hypot(x-dx*u,y-dy*u),q=j*G+k,o=ZA.get(q);if(!o||d<o[0])ZA.set(q,[d,lerp(z[i],z[i+1],u),L+l*u])}L+=l}
@@ -43,7 +43,7 @@ function gradiSvijet(mi){const m=MISIJE[mi];posijaj(m.sjeme);if(!TK[0])napraviTe
  for(let j=0;j<G;j++)for(const k of[0,G-1]){SV[j*G+k]=1.06;NZ[j*G+k]=1;SV[k*G+j]=1.06;NZ[k*G+j]=1}
  /* ugažena zemlja u selima i oko građevina */
  const gazi=(x,y,r,j0)=>{for(let j=max(0,floor((y-r+RUB)*RG));j<min(G,(y+r+RUB)*RG);j++)for(let k=max(0,floor((x-r+RUB)*RG));k<min(G,(x+r+RUB)*RG);k++){const t=glat(1-hypot(pol(k)-x,pol(j)-y)/r)*j0;DI[j*G+k]=max(DI[j*G+k],t)}};
- for(const s of m.sela)gazi(s.x,s.y,s.r,.75);for(const p of m.posebno)gazi(p[1],p[2],3,1);gazi(m.baza[0],m.baza[1],10,.7);
+ for(const s of m.sela)gazi(s.x,s.y,s.r,.75);for(const p of m.posebno)gazi(p[1],p[2],3,1);gazi(m.baza[0],m.baza[1],10,.7);for(const p of m.polozaji)gazi(p[0],p[1],p[2]*1.25,1);
  /* plohe: polja i betonska stajanka */
  S.plohe=m.polja.map(([x,y,w,d,a,v])=>({x,y,w:w/2,d:d/2,c:cos(a),s:sin(a),v}));S.plohe.push({x:m.baza[0],y:m.baza[1],w:5.2,d:4.2,c:1,s:0,v:9});
  S.pad=[m.baza[0]+2,m.baza[1]+.6];
@@ -63,7 +63,7 @@ function naseli(S){const{m}=S,q=slucaj(m.sjeme*7+1),P=S.pred;
   for(const c of S.ceste)for(let i=1;i<c.t.length-1;i++){const[x,y]=c.t[i],d=hypot(x-s.x,y-s.y);if(d>s.r)continue;const a=atan2(c.t[i+1][1]-y,c.t[i+1][0]-x);for(const e of[-1,1]){if(q()<.25)continue;const o=1.55+q()*.35+(q()<.25?1.9:0),X=x-sin(a)*o*e,Y=y+cos(a)*o*e;if(uz(S.CD,X,Y)>3&&uz(S.H,X,Y)>.15&&slob(X,Y,.95)&&!uPolju(X,Y,.8))dodaj('kuca',X,Y,round((a+(e>0?PI:0))/.13)*.13,floor(q()*14),1)}}}
  /* raslinje: šumarci po šumu, čempresi uz kuće, grmlje uz obalu */
  const blizu=(x,y)=>{for(const s of m.sela)if(hypot(x-s.x,y-s.y)<s.r)return true;return false};
- for(let y=-6;y<N+6;y+=.82)for(let x=-6;x<N+6;x+=.82){const X=x+(q()-.5)*.75,Y=y+(q()-.5)*.75,h=uz(S.H,X,Y);if(h<.16)continue;const g=fbm(X*.085+20,Y*.085+60,3),t=q(),cd=uz(S.CD,X,Y)*.4;if(cd<.62||uPolju(X,Y)||hypot(X-bx,Y-by)<7.3)continue;
+ for(let y=-6;y<N+6;y+=.82)for(let x=-6;x<N+6;x+=.82){const X=x+(q()-.5)*.75,Y=y+(q()-.5)*.75,h=uz(S.H,X,Y);if(h<.16)continue;const g=fbm(X*.085+20,Y*.085+60,3),t=q(),cd=uz(S.CD,X,Y)*.4;if(cd<.62||uPolju(X,Y)||hypot(X-bx,Y-by)<7.3||m.polozaji.some(p=>hypot(X-p[0],Y-p[1])<p[2])||m.zalihe.some(p=>hypot(X-p[1],Y-p[2])<1.3))continue;
   const nz=uz(S.NZ,X,Y),selo=blizu(X,Y),gus=selo?.09:g>.53?.72:g>.47?.25:.035;if(nz<.86){if(t<.1)dodaj('stijena',X,Y,q()*6,floor(q()*6),.4);continue}if(t>gus){if(t>.955&&!selo)dodaj(q()<.75?'grm':'stijena',X,Y,0,floor(q()*6),.25);continue}
   if(!slob2(S,X,Y))continue;const u=q();dodaj(h<.3?(u<.4?'bor':'grm'):selo?(u<.5?'cempres':'hrast'):g>.56&&u<.1?'cempres':sum(X*.06,Y*.06+50)>.5?'bor':'hrast',X,Y,0,floor(q()*6),.35)}
  P.sort((a,b)=>a.x+a.y-b.x-b.y)}
