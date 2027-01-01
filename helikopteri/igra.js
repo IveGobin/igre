@@ -17,7 +17,7 @@ const reci=(t,d=3)=>{poruka={t,d,u:0}};
 /* ---------- let ---------- */
 const UBR=13.2,OTP=1.5,VISL=2.45;
 function smijeSletjeti(x,y){let lo=9,hi=-9;for(const[a,b]of[[0,0],[.7,0],[-.7,0],[0,.5],[0,-.5]]){const h=uz(svijet.H,x+a,y+b);if(h<.04)return false;lo=min(lo,h);hi=max(hi,h)}if(hi-lo>.3)return false;for(const p of svijet.pred)if(abs(p.x-x)<3&&abs(p.y-y)<3&&hypot(p.x-x,p.y-y)<p.r*.8+.75)return false;return true}
-function slijetanje(){const h=heli;if(h.st==='tlo')h.st='diže';else if(h.st==='slijeće')h.st='let';else if(h.st==='let'){if(smijeSletjeti(h.x+h.vx*.45,h.y+h.vy*.45))h.st='slijeće';else{reci(jeVoda(h.x,h.y)?'Ispod je more. Sleti na ravno tlo ili u bazu.':'Ovdje nema mjesta za slijetanje.');znak('ne')}}}
+function slijetanje(){const h=heli;if(h.st==='tlo')h.st='diže';else if(h.st==='slijeće')h.st='let';else if(h.st==='let'){if(smijeSletjeti(h.x+h.vx*.45,h.y+h.vy*.45))h.st='slijeće';else{reci(jeVoda(h.x,h.y)?'Ispod je voda. Sleti na ravno tlo ili u bazu.':'Ovdje nema mjesta za slijetanje.');znak('ne')}}}
 function korak(dt){vrijeme+=dt;const h=heli,igra=stanje==='let';if(!h)return;if(h.st==='pada'){borbaKorak(dt);ostalo(dt,igra);zvukRotora(h.mrtav?0:.7,3,1,!igra);kamera(dt);return}
  let ix=0,iy=0;if(igra){if(tipke.has('KeyD')||tipke.has('ArrowRight'))ix++;if(tipke.has('KeyA')||tipke.has('ArrowLeft'))ix--;if(tipke.has('KeyS')||tipke.has('ArrowDown'))iy++;if(tipke.has('KeyW')||tipke.has('ArrowUp'))iy--}
  let ax=(ix+iy)*.7071,ay=(iy-ix)*.7071;const l=hypot(ax,ay);if(l>1){ax/=l;ay/=l}
@@ -70,7 +70,7 @@ function scena(){const S=svijet,h=heli;if(!S||!h)return;const tr=B&&stanje==='le
  komadi(S,x0,y0,x1,y1);X.setTransform(1,0,0,1,0,0);
  for(let j=floor(y0/KOM);j*KOM<y1;j++)for(let i=floor(x0/KOM);i*KOM<x1;i++){const k=S.kom.get(i+','+j);if(!k?.gotov)continue;const a=round(i*KOM*s),b=round(j*KOM*s);X.drawImage(k.c,ox+a,oy+b,round((i+1)*KOM*s)-a,round((j+1)*KOM*s)-b)}
  X.setTransform(s,0,0,s,ox,oy);
- if(B){tragovi();if(stanje!=='izbornik')zadaciTlo()}
+ zarLave();if(B){tragovi();if(stanje!=='izbornik')zadaciTlo()}
  /* predmeti u vidnom polju; popis je već poredan po dubini */
  const P=S.pred,g0=y0/PY-6,g1=(y1+6*PZ)/PY+4;let a=0,b=P.length;while(a<b){const m=a+b>>1;if(P[m].x+P[m].y<g0)a=m+1;else b=m}
  const V=[];for(let i=a;i<P.length;i++){const p=P[i];if(p.x+p.y>g1)break;const e=(p.x-p.y)*PX;if(e<x0-260||e>x1+200)continue;V.push(p)}
@@ -81,7 +81,7 @@ function scena(){const S=svijet,h=heli;if(!S||!h)return;const tr=B&&stanje==='le
  for(const p of V){if(p.crtaj){p.crtaj();continue}const q=slika(p);let z=p.z;if(p.plov!==undefined)z+=sin(vrijeme*1.3+p.plov)*.025;const e=ek(p.x,p.y,z);X.drawImage(q.c,e[0]-q.x,e[1]-q.y,q.w,q.h)}
  for(const c of cestice)if(c.v==='prah'){const e=ek(c.x,c.y,c.z),r=(c.r+c.t*.7)*30,t=c.t/c.d;X.fillStyle='rgba(206,194,160,'+.22*(1-t)+')';X.beginPath();X.ellipse(e[0],e[1],r,r*.6,0,0,7);X.fill()}
  X.globalAlpha=.8;plocica(OBL,3.4,vrijeme*13,vrijeme*5);X.globalAlpha=1;
- if(B){crtajCestice(false);crtajProjektile();crtajZone();crtajTeret()}if(!h.mrtav)crtajHeli(s);if(B){crtajCestice(true);if(stanje!=='izbornik')oznakeBorbe()}if(stanje!=='izbornik'&&!B)for(const o of let_.oz)if(!o.ok||o.t<1)stup(o);}
+ if(B){crtajCestice(false);crtajProjektile();crtajZone();crtajLetece();crtajTeret()}if(!h.mrtav)crtajHeli(s);if(B){crtajCestice(true)}noc();oborine();X.setTransform(s,0,0,s,ox,oy);if(B&&stanje!=='izbornik')oznakeBorbe();if(stanje!=='izbornik'&&!B)for(const o of let_.oz)if(!o.ok||o.t<1)stup(o);}
 function krugTla(o){const z=tlo(o.x,o.y),e=ek(o.x,o.y,z),t=o.ok?o.t:0,r=(1.5+t*2.5)*45+sin(vrijeme*3)*2;X.globalAlpha=1-t;X.lineWidth=4;X.strokeStyle='rgba(20,30,34,.45)';X.beginPath();X.ellipse(e[0],e[1]+2,r,r/2,0,0,7);X.stroke();X.lineWidth=3;X.strokeStyle='#ffc53d';X.beginPath();X.ellipse(e[0],e[1],r,r/2,0,0,7);X.stroke();X.globalAlpha=1}
 function stup(o){const z=tlo(o.x,o.y),e=ek(o.x,o.y,z+2.9),t=o.ok?o.t:0,y=e[1]+sin(vrijeme*2.4)*5-t*40;X.globalAlpha=1-t;X.fillStyle='#ffc53d';X.strokeStyle='#1b2529';X.lineWidth=2.5;X.beginPath();X.moveTo(e[0],y+15);X.lineTo(e[0]-12,y-4);X.lineTo(e[0]-5,y-4);X.lineTo(e[0]-5,y-18);X.lineTo(e[0]+5,y-18);X.lineTo(e[0]+5,y-4);X.lineTo(e[0]+12,y-4);X.closePath();X.stroke();X.fill();X.globalAlpha=1}
 

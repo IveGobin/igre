@@ -12,7 +12,7 @@ function naKarti(f){const m=karta_();if(svijet?.mi===m){f();return}const d=docum
 function uIzbornik(){uH_=false;noviLet(karta_());stanje='izbornik';izbor();prikazi('izbornik')}
 function izbor(){const gumb=(k,v,t,on,x='')=>`<button data-${k}="${v}" aria-pressed="${on}"${x}>${t}</button>`;
  $('tez').innerHTML=TEZINE.map((t,i)=>gumb('t',i,t.ime,zapis.tezina===i)).join('');$('nac').innerHTML=[['borba','Kampanja'],['probni','Probni let']].map(([k,t])=>gumb('n',k,t,zapis.nacin===k)).join('');
- $('tez').hidden=$('mis').hidden=!kamp();$('mis').innerHTML=MISIJE.map((m,i)=>{const z=i>(zapis.otk||0),q=zapisM(i);return gumb('m',i,`<b>${i+1}</b><span>${m.ime}</span><small>${z?'Zaključano':q?MEDALJE[q.o]:'Nije završena'}</small>`,mis_===i,z?' disabled':'')}).join('');
+ $('tez').hidden=$('mis').hidden=!kamp();$('mis').innerHTML=MISIJE.map((m,i)=>{const z=i>(zapis.otk||0),q=zapisM(i);return gumb('m',i,`<b>${i+1}</b><span>${m.ime}</span><i class="m${q?q.o:0}"></i>`,mis_===i,z?' disabled title="Zaključano"':` title="${q?MEDALJE[q.o]:'Nije završena'}"`)}).join('');
  const r=zapisM(mis_);$('opis').textContent=kamp()?'General Kordas zauzeo je Lutansko otočje i obalu. Vodi helikopter iz misije u misiju.':'Mirno otočje bez neprijatelja. Obiđi šest točaka i vrati se u bazu.';$('rek').textContent=kamp()?(r?'Najbolji rezultat: '+r.b+' bodova':''):zapis.rekord?'Najbolje vrijeme: '+sat(zapis.rekord):'';$('ih').textContent='Hangar: '+HELIKOPTERI[izabran()].ime;$('poleti').textContent=kamp()?'Brifing':'Poleti'}
 document.addEventListener('click',e=>{const d=e.target.closest?.('[data-t],[data-n],[data-m]')?.dataset;if(!d)return;if(d.t)zapis.tezina=+d.t;else if(d.m)zapis.mis=mis_=+d.m;else zapis.nacin=d.n;spremi();izbor();naKarti(uIzbornik)});
 function dalje(){zvukKreni();kamp()?naKarti(brifing):kreni()}
@@ -22,10 +22,10 @@ function brifing(){uH_=false;noviLet(mis_);stanje='izbornik';const m=svijet.m,zd
  const red=(z,c,t='')=>`<li><i style="background:${c}"></i>${t}${z.ime}</li>`;$('bz').innerHTML=zd.map(z=>red(z,C_[z.t])).join('')+(m.dodatno||[]).map(z=>red(z,'#9fb0b4','Dodatno: ')).join('');
  const k=svijet.mini,c=$('bk'),g=c.getContext('2d'),f=2.1;c.width=k.w*f;c.height=k.h*f;g.scale(f,f);g.imageSmoothingQuality='high';g.drawImage(k.c,0,0,k.w,k.h);const p=(x,y)=>[k.w/2+(x-y)*k.k,(x+y)*k.k/2],toc=(x,y,b,r=4)=>{const[a,q]=p(x,y);g.beginPath();g.arc(a,q,r,0,7);g.fillStyle=b;g.fill();g.lineWidth=1.2;g.strokeStyle='#10181c';g.stroke()};
  for(const z of zd)if(z.t==='prati'){const t=svijet.ceste[z.c].t,a=cestaBlizu(svijet.ceste[z.c],...z.od),b=cestaBlizu(svijet.ceste[z.c],...z.do);g.strokeStyle=C_.prati;g.lineWidth=2.4;g.beginPath();for(let i=min(a,b);i<=max(a,b);i++)g.lineTo(...p(...t[i]));g.stroke();toc(...z.do,C_.prati)}
- const grupa=(G,b)=>{const q=noviPolozaji(G);for(const[x,y]of q)toc(x,y,b)};for(const z of m.dodatno||[])grupa(z.g,'#9fb0b4');
+ const grupa=(G,b)=>{const q=noviPolozaji(G);for(const[x,y]of q)toc(x,y,b)};for(const z of m.dodatno||[])z.g?grupa(z.g,'#9fb0b4'):(z.ljudi||[]).forEach(([x,y])=>toc(x,y,'#9fb0b4'));
  for(const z of zd){if(z.t==='unisti')grupa(z.g,C_.unisti);if(z.t==='spasi')for(const[x,y]of z.ljudi)toc(x,y,C_.spasi);if(z.t==='brani')toc(z.x,z.y,C_.brani,5);if(z.t==='teret'){toc(...z.od,C_.teret);toc(...z.do,C_.teret)}}
  const[a,q]=p(...svijet.pad);g.fillStyle='#fff';g.strokeStyle='#10181c';g.lineWidth=3;g.font='800 13px "Saira Condensed",sans-serif';g.textAlign='center';g.textBaseline='middle';g.strokeText('H',a,q);g.fillText('H',a,q);prikazi('brifing')}
-const noviPolozaji=G=>svijet.m.neprijatelji.filter(n=>(typeof n[3]==='object'?n[3]:n[4])?.g===G).map(([,x,y])=>{if(typeof x!=='string')return[x,y];const t=svijet.ceste[+x.slice(1)].t;return t[floor(y*(t.length-1))]});
+const noviPolozaji=G=>svijet.m.neprijatelji.filter(n=>(typeof n[3]==='object'?n[3]:n[4])?.g===G).map(([,x,y])=>{if(typeof x!=='string')return[x,y];const t=(x[0]==='r'?svijet.rijeke:svijet.ceste)[+x.slice(1)].t;return t[floor(y*(t.length-1))]});
 function kreni(){zvukKreni();noviLet(karta_());if(kamp())pripremiSefa(svijet.m);stanje='let';tipke.clear();prikazi(null)}
 function iduca(){zapis.mis=mis_=min(MISIJE.length-1,mis_+1);spremi();naKarti(brifing)}
 function pauza(){if(stanje!=='let')return;stanje='pauza';tipke.clear();zvukRotora(0,0,0,true);prikazi('pauza')}
