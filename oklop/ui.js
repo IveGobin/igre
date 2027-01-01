@@ -121,7 +121,7 @@ function opis(j) {
     if (j.zaliha === 0) return 'Nema streljiva. Sleti na aerodrom i dočekaj ondje idući potez.';
     if (avion(j) && !leti(S, j)) return 'Avion prvo mora uzletjeti s aerodroma.';
     if (!snaga(S, j, q)) return j.vrsta === 'protuzracna' ? 'PZO gađa samo avione u zraku.' : 'Ova jedinica ne može gađati avion u zraku.';
-    if (!smijePucati(j)) return 'Topništvo se kretalo, pa ovaj potez ne gađa.';
+    if (!smijePucati(j)) return 'Ova jedinica se kretala, pa ovaj potez ne gađa.';
     const d = udaljenost(j, q), v = VRSTE[j.vrsta];
     return d < v.domet[0] ? 'Preblizu: topništvo gađa na 2 i 3 polja.' : d > v.domet[1] ? 'Predaleko za napad.' : 'Nešto zaklanja pogled.';
   }
@@ -432,12 +432,15 @@ $('cijela').onclick = () => {
   nakonZooma();
 };
 $('sljedeca').onclick = sljedeca;
+let zadnjiKraj = -1e9;       // dvoklik ne smije završiti dva poteza kad se neprijatelj miče samo u magli
 $('kraj').onclick = () => {
-  if (radi) return;
+  if (radi || performance.now() - zadnjiKraj < 450) return;
+  zadnjiKraj = performance.now();
   if (!ishod(S)) return odigraj(krajPoteza(S), 'oni');
   krajMisije();
 };
 addEventListener('keydown', e => {
+  if (e.repeat && (e.key === 'Enter' || e.key === ' ')) return e.preventDefault();       // držana tipka ne ponavlja gumb
   if (!$('ploca').hidden) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Escape' && !radi && !ishod(S)) odaberi(0);
