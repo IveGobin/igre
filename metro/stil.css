@@ -81,7 +81,7 @@ dialog p { margin: 0 0 10px; line-height: 1.4; text-wrap: pretty; }
 .klizaci input { width: 100%; height: 44px; margin: 0; accent-color: var(--svj); touch-action: none; }
 .klizaci output { text-align: right; color: var(--soft); }
 dialog p.s { color: var(--soft); }
-#gumbi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+#gumbi { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px -20px -20px; padding: 10px 20px 20px; position: sticky; bottom: -20px; background: #1b1c18; }
 #gumbi > * { flex: 1 1 130px; display: grid; place-items: center; text-decoration: none; }
 #gumbi .go { background: var(--svj); border-color: var(--svj); color: #241505; font-weight: 600; }
 

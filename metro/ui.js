@@ -524,6 +524,7 @@ function prozor(naslov, html, gumbi) {
     return g;
   }));
   if (!$('dlg').open) $('dlg').showModal();
+  $('dlg').scrollTop = 0;                                           // fokus na gumbu ne smije sakriti početak teksta
 }
 const UPUTE = `<p>Vodi četvero preživjelih kroz stanicu. Svatko ima ${BALANS.ab} akcijskih bodova (AB) po potezu: korak stoji ${zarez(BALANS.cijena.korak)}, dijagonala ${zarez(BALANS.cijena.dijagonala)}, vrata ${zarez(BALANS.cijena.vrata)}, brzi hitac ${BALANS.cijena.brzi}, ciljani ${BALANS.cijena.ciljani}, nož ${BALANS.cijena.noz}, punjenje ${BALANS.cijena.puni}, straža ${BALANS.cijena.brzi}, zavoj ${BALANS.cijena.zavoj}, bacanje ${BALANS.cijena.bacanje}.</p>
 <p>Zaklon štiti samo sa svoje strane: sanduk, barijera i bačva oduzimaju ${BALANS.gadjanje.zaklon.pola} % vjerojatnosti pogotka, zid i stup ${BALANS.gadjanje.zaklon.puni} %.</p>
