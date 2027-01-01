@@ -113,7 +113,7 @@ function protivnik(G,e){const p=G.p;
  if(!e.mrtav&&Math.abs(e.x-p.x)<.5&&Math.abs(e.y-(p.y-(p.cr&&p.gr?.23:.41)))<.56)udarac(G,e.k)}
 
 function korak(G,u){if(G.over)return;G.t+=DT;
- G.time-=DT;if(G.time<=0){if(G.zal.z>0){G.zal.z--;G.time=30;G.ev.push({e:'sat'},{e:'zaliha'})}else{G.time=0;udarac(G,'vrijeme');if(!G.over)G.time=30;return}}
+ G.time-=DT;if(G.time<=0){if(G.zal.z>0){G.zal.z--;G.time=30;G.ev.push({e:'sat'},{e:'zaliha'})}else{G.time=0;if(G.p.inv<=0){udarac(G,'vrijeme');if(!G.over)G.time=30;return}}}
  igrac(G,u);
  for(let i=0;i<G.dt.length;i++)if(G.dt[i]>0&&(G.dt[i]-=DT)<=0){G.dt[i]=0;if(G.g[i]==DASKA){G.g[i]=ZRAK;G.ev.push({e:'pad',x:i%W,y:i/W|0})}}
  for(const g of G.gar)if((g.t-=DT)<=0){g.t=2.8;G.sh.push({x:g.x+.5+g.d*.55,y:g.y+.36,d:g.d,v:3.6,moj:false});G.ev.push({e:'pljun',x:g.x,y:g.y})}
