@@ -131,14 +131,14 @@ function auto(c){const p=where(c),s=cur();if(!p||p.a=='f')return;if(okF(p,su(c))
  const e=E[c];e.classList.remove('no');void e.offsetWidth;e.classList.add('no');$('msg').className='bad';$('msg').textContent=`${nm(c)} trenutačno nema kamo.`}
 // povlačenje
 let D=null;
-tab.addEventListener('pointerdown',e=>{if(e.button||busy||G().over)return;const el=e.target.closest('.card');if(!el)return;const c=+el.dataset.c,p=where(c);D={c,p,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};if(p)try{el.setPointerCapture(e.pointerId)}catch{}});
-tab.addEventListener('pointermove',e=>{if(!D||!D.p)return;const dx=e.clientX-D.x,dy=e.clientY-D.y;if(!D.on){if(Math.hypot(dx,dy)<7)return;D.on=true;clearTip()}D.p.run.forEach((c,i)=>{const q=pos[c],el=E[c];clearTimeout(q.tm);el.classList.add('drag');el.style.zIndex=500+i;el.style.transform=`translate(${q.x+dx}px,${q.y+dy}px)`});D.dx=dx;D.dy=dy});
+tab.addEventListener('pointerdown',e=>{if(e.button||busy||G().over||D?.on)return;const el=e.target.closest('.card');if(!el)return;const c=+el.dataset.c,p=where(c);D={c,p,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};if(p)try{el.setPointerCapture(e.pointerId)}catch{}});
+tab.addEventListener('pointermove',e=>{if(!D||!D.p||e.pointerId!=D.id)return;const dx=e.clientX-D.x,dy=e.clientY-D.y;if(!D.on){if(Math.hypot(dx,dy)<7)return;D.on=true;clearTip()}D.p.run.forEach((c,i)=>{const q=pos[c],el=E[c];clearTimeout(q.tm);el.classList.add('drag');el.style.zIndex=500+i;el.style.transform=`translate(${q.x+dx}px,${q.y+dy}px)`});D.dx=dx;D.dy=dy});
 let skip=false;
 function drop(cancel){if(!D)return;const d=D;D=null;if(!d.on)return;skip=true;setTimeout(()=>skip=false,60);const q=pos[d.c],cx=q.x+d.dx+cw/2,cy=q.y+d.dy+ch*.35;for(const c of d.p.run){E[c].classList.remove('drag');pos[c]={x:NaN,y:NaN,z:0}}
  let best=null,bd=1e9;if(!cancel){for(let k=0;k<4;k++)if(okF(d.p,k)){const v=Math.hypot(X(3+k)+cw/2-cx,ch/2-cy);if(v<cw*1.1&&v<bd){bd=v;best={b:'f'}}}
   for(let j=0;j<7;j++)if(okT(d.p,j)){const t=cur().t[j],y=t.length?pos[topc(t)].y:ch+gap*2.5,v=Math.abs(X(j)+cw/2-cx);if(v<cw*.75&&cy>ch*.9&&cy<y+ch*1.7&&v<bd){bd=v;best={b:'t',j}}}}
  if(best)commit(s=>apply(s,{...d.p,...best},S.n));else layout()}
-tab.addEventListener('pointerup',()=>drop());tab.addEventListener('pointercancel',()=>drop(true));
+tab.addEventListener('pointerup',e=>{if(!D||e.pointerId==D.id)drop()});tab.addEventListener('pointercancel',e=>{if(!D||e.pointerId==D.id)drop(true)});
 tab.addEventListener('click',e=>{if(skip||busy||G().over)return;if(e.target.closest('#s0'))return draw();const el=e.target.closest('.card');if(!el)return;const c=+el.dataset.c,s=cur();if(s.d.indexOf(c)>=s.w)return draw();auto(c)});
 function undo(){const g=G();if(busy||g.over||!g.h.length)return;g.s=g.h.pop();g.mv++;render()}
 function hint(){const g=G(),s=g.s;if(g.over||busy)return;g.help++;let p=solve(s,S.n,60000);let m=p&&p[0],txt='';
