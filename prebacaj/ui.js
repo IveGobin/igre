@@ -90,7 +90,7 @@ const uSvijet=(mx,my)=>{const d=devicePixelRatio;return{x:cam.x+(mx*d-cv.width/2
 const josVodi=()=>P&&nacin!='demo'&&!pauza&&P.faza=='let'&&P.akt&&P.ekipe[P.akt.e].ai==null&&(P.bijeg>0||P.prj.some(p=>p.vod));
 const covjek=()=>P&&nacin!='demo'&&!pauza&&P.faza=='potez'&&P.ekipe[P.akt.e].ai==null;
 function oruzjaHud(){if(!P.akt)return;const e=P.ekipe[P.akt.e],moj=e.ai==null;$('or').innerHTML=oruzjaZa(P.akt).filter(i=>!e.dop||e.dop.includes(ORUZJA[i].id)).map(i=>{const o=ORUZJA[i];return`<button data-o="${i}" tabindex="-1" class="${i==P.oruzje?'sel':''}${o.pom?' pom':''}" ${e.zal[i]>0&&moj&&P.faza=='potez'?'':'disabled'} aria-label="${o.n}" title="${o.n}"><small>${o.k}</small>${ikona(i)}<em>${e.zal[i]>90?'∞':e.zal[i]}</em></button>`}).join('');opisi()}
-function opisi(i=P.oruzje){const o=ORUZJA[i];$('opis').firstElementChild.innerHTML=P.ekipe[P.akt.e].ai==null?`<b>${o.n}.</b> ${o.o}`:`<b>${esc(P.ekipe[P.akt.e].ime)}</b> je na potezu. Drži <b>razmak</b> za ubrzanje`}
+function opisi(i=P.oruzje){if(!P.akt)return;const o=ORUZJA[i];$('opis').firstElementChild.innerHTML=P.ekipe[P.akt.e].ai==null?`<b>${o.n}.</b> ${o.o}`:`<b>${esc(P.ekipe[P.akt.e].ime)}</b> je na potezu. Drži <b>razmak</b> za ubrzanje`}
 const mj=(id,p,t)=>{const s=$(id);s.firstElementChild.style.width=p+'%';s.nextElementSibling.textContent=t};
 const krugova=n=>n==1?'još 1 krug':n<5?`još ${n} kruga`:`još ${n} krugova`;
 function stanjeZadatka(){const v=zadatak(P),o=P.objekt,c=P.cfg.cilj;if(v=='bunker')return'Uništi bunker';if(v=='kamion')return`Kamion je prešao ${Math.round(cl((o.x-165)/(KAM_CILJ-165),0,1)*100)}% puta`;return`Čuvaj ${o.ime.toLowerCase()}, ${krugova(Math.max(1,c.krugova-Math.max(1,P.krug)+1))}`}
@@ -140,6 +140,8 @@ addEventListener('keydown',e=>{if(nacin=='demo'||e.target.tagName=='INPUT')retur
  else if(e.code=='KeyM')cijelaKarta()});
 addEventListener('keydown',e=>{if(nacin!='demo'&&!pauza&&ov.hidden&&(e.key=='+'||e.key=='-')&&!e.ctrlKey&&!e.metaKey){e.preventDefault();zumiraj(e.key=='+'?1.15:1/1.15)}});
 addEventListener('keyup',e=>{if(e.code=='Space')drzi=false;P.ulaz.fino=e.shiftKey;if(e.code in TIP)P.ulaz[TIP[e.code]]=false;if(e.code=='Space'||e.code=='Enter')pusti()});
+// držani Enter ne smije sam preskakati zaslone
+ov.addEventListener('keydown',e=>{if(e.repeat&&e.key=='Enter')e.preventDefault()});
 addEventListener('blur',()=>{drzi=false;if(!P)return;P.ulaz={};if(nacin!='demo'&&!pauza&&P.faza!='kraj'&&ov.hidden){P.puni=P.ekipe[P.akt?.e??0].ai!=null&&P.puni;P.nab=P.puni?P.nab:0;stani()}});
 let vuce=null;
 cv.addEventListener('pointermove',e=>{if(vuce){pan={x:vuce.cx-(e.clientX-vuce.x)*devicePixelRatio/cam.z,y:vuce.cy-(e.clientY-vuce.y)*devicePixelRatio/cam.z};return}if(Math.hypot(e.clientX-mis.x,e.clientY-mis.y)>2){misVodi=true;mis={x:e.clientX,y:e.clientY,novo:covjek()&&!P.puni}}});
