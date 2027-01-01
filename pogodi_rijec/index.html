@@ -79,7 +79,7 @@ $('new').onclick=next;$('hard').onclick=()=>{S.hard=!S.hard;draw(S.hard?'Teži n
 // klik mišem ne zadržava fokus, da Enter uvijek potvrđuje pokušaj
 addEventListener('click',e=>{if(e.detail&&e.target.closest?.('#keys,header'))document.activeElement?.blur()});
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey&&!/^[šđčćž]$/i.test(e.key))return;const k=e.key.toLowerCase();
- if(k.length==1&&ABC.includes(k)){e.preventDefault();put(k)}else if(k=='backspace'){e.preventDefault();del()}else if(k=='enter'){if(e.target.closest?.('#hard,#del,#new'))return;e.preventDefault();enter()}});
+ if(k.length==1&&ABC.includes(k)){e.preventDefault();put(k)}else if(k=='backspace'){e.preventDefault();del()}else if(k=='enter'){if(e.repeat)return e.preventDefault();if(e.target.closest?.('a,#hard,#del,#new'))return;e.preventDefault();enter()}});
 const boot=d=>{S={hard:false,seen:[],st:{played:0,won:0,streak:0,best:0,d:[0,0,0,0,0,0]},...(d?.S||ls()||{})};if(!S.g)fresh();draw()};
 const hot=self.claude?.hot;hot?.snapshot?.(()=>S?{S}:{});boot();if(hot?.ready)hot.ready(d=>{if(d?.S)boot(d)});else if(hot?.data?.S)boot(hot.data);
 }</script></body></html>
