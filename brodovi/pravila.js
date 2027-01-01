@@ -1,10 +1,12 @@
-const $=i=>document.getElementById(i),rnd=n=>Math.floor(Math.random()*n),KEY='brodovi-1',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let st={dif:1,rul:0,snd:true,w:[0,0,0],l:[0,0,0],c:1,cs:[],v:0};try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+/* the battle of the day is drawn with a generator seeded by the date, so it is the same for everybody */
+let RNG=Math.random;
+const $=i=>document.getElementById(i),rnd=n=>Math.floor(RNG()*n),KEY='brodovi-1',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let st={dif:1,rul:0,snd:true,w:[0,0,0],l:[0,0,0],c:1,cs:[],v:0,up:{},day:null};try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 /* the campaign has 30 levels, six in each sea; difficulty is still reckoned on the older scale of 40 */
 const LAST=30,old40=n=>1+Math.round((n-1)*39/29);
 if(st.v!==2){const c=[];let k=1;for(let n=1;n<=LAST;n++){if(st.cs[old40(n)])c[n]=st.cs[old40(n)];if(old40(n)<=st.c)k=n}while(c[k]&&k<LAST)k++;st.c=k;st.cs=c;st.v=2;delete st.pal}
-/* while the redesign is in progress every level can be played; false brings the locks back */
-const SVE=true;
+/* levels open one by one; those already won always stay open */
+const open=n=>n<=st.c||!!st.cs[n];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
 const DIF=['Mornar','Kapetan','Admiral'],RUL=[['Klasično','Svatko puca jednom, pa je na redu drugi.'],['Salva','Imaš onoliko hitaca koliko ti brodova još plovi.'],['Oružja','Jedan hitac po potezu, a tri broda nose i posebno oružje.']];
 const FLEET=[[5,'Nosač','Nosač je potopljen'],[4,'Bojni brod','Bojni brod je potopljen'],[3,'Krstarica','Krstarica je potopljena'],[3,'Podmornica','Podmornica je potopljena'],[2,'Razarač','Razarač je potopljen'],[1,'Čamac','Čamac je potopljen'],[3,'Teretnjak','Teretnjak je potopljen'],[2,'Topovi','Topovi su uništeni'],[2,'Most','Zapovjedni most je uništen'],[2,'Strojarnica','Strojarnica je uništena']];
@@ -35,7 +37,8 @@ function level(nn){const n=old40(nn),own=ORD.filter(k=>WEP[k].u<=nn),w={},e={};
  const ek=['tor','izv','red','dij','zra','cik','tes'],kinds=nn<18?4:nn<25?6:7;for(let i=0;i<Math.max(0,Math.floor((n-6)/9));i++){const k=ek[(i+nn)%kinds];e[k]=(e[k]||0)+1}
  const f=n<4?[1,2,4]:n<9?[1,2,3,4]:[0,1,2,3,4];if(n>18)f.push(4);if(n>26)f.push(2);if(n>34)f.push(4);if(MIS[nn].deep){w.dub=WEP.dub.b}
  if(MIS[nn].t==='protect')for(const k in e)delete e[k];
- return{n:nn,t:'fleet',f,...MIS[nn],rad:radarOf(nn),w,slots:nn>18?4:3,e,z:n<5?7:n<13?8:n<25?9:10,q:[0,1,(n-1)/(MIS[nn].t==='protect'?70:44)],nw:own.find(k=>WEP[k].u===nn)}}
+ const u=st.up,rad=radarOf(nn);rad.d+=.3*(u.rad||0);rad.n=Math.max(2,rad.n-(u.pun||0));for(const k in w)w[k]+=u.str||0;
+ return{n:nn,sea:(nn-1)/6|0,arm:u.okl||0,t:'fleet',f,...MIS[nn],rad,w,slots:(nn>18?4:3)+(u.pre||0),e,z:n<5?7:n<13?8:n<25?9:10,q:[0,1,(n-1)/(MIS[nn].t==='protect'?70:44)],nw:own.find(k=>WEP[k].u===nn)}}
 /* kinds to carry: last choice, but a new weapon always gets a place */
 function loadout(L){const own=Object.keys(L.w).filter(k=>k!=='dub');let q=(st.eq||[]).filter(k=>L.w[k]&&k!=='dub');if(L.nw)q=[...q.filter(k=>k!==L.nw),L.nw];for(const k of own.reverse())if(q.length<L.slots&&!q.includes(k))q.unshift(k);return q.slice(-L.slots)}
 /* radar: every sea has a weaker one. k: full sea, quad = a quarter, line = one row or column; d: seconds on screen; jam: false echoes; n: hits that charge it, fewer where it is weaker */
@@ -55,10 +58,10 @@ function randomFleet(t=[0,1,2,3,4]){again:for(;;){const a=[];for(let k=0;k<t.len
   do{if(z++>300)continue again;s={k,i,n:FLEET[i][0],x:rnd(Z),y:rnd(Z),v:rnd(2),h:0}}while(!fits(a,s));a.push(s)}return a}}
 const board=(t,w)=>({ships:randomFleet(t),mines:new Set(mines0),dec:new Set(),buoy:new Set(),shot:Array.from({length:100},(_,c)=>isle.has(c)?9:0),seen:Array(100).fill(0),w:w||{raf:2,tor:2,izv:1}});
 const at=(b,c)=>b.ships.find(s=>cells(s).includes(c)),alive=b=>b.ships.filter(s=>s.h<s.n).length;
-/* shot: 1 miss, 2 hit, 3 sunk, 9 land. Results also: 4 something is below the surface, 5 a mine went off.
+/* shot: 1 miss, 2 hit, 3 sunk, 9 land. Results also: 4 something is below the surface, 5 a mine went off, 6 the armour held.
    deep: the blow reaches under water */
 const good=r=>r.r===2||r.r===3;
-function hit(b,c,deep){if(b.shot[c])return null;if(b.mines.delete(c)){b.shot[c]=1;return{c,r:5}}if(b.dec.delete(c)){b.buoy.add(c);b.shot[c]=1;return{c,r:1,d:1}}const s=at(b,c);if(s?.deep){if(!deep){b.seen[c]=3;return{c,r:4}}s.deep=false;for(const q of cells(s))if(b.seen[q]===3)b.seen[q]=2}if(!s){b.shot[c]=1;return{c,r:1}}s.h++;b.shot[c]=2;if(s.h===s.n){for(const k of cells(s))b.shot[k]=3;return{c,r:3,s}}return{c,r:2}}
+function hit(b,c,deep){if(b.shot[c])return null;if(b.mines.delete(c)){b.shot[c]=1;return{c,r:5}}if(b.dec.delete(c)){b.buoy.add(c);b.shot[c]=1;return{c,r:1,d:1}}const s=at(b,c);if(s&&b.arm>0){b.arm--;return{c,r:6}}if(s?.deep){if(!deep){b.seen[c]=3;return{c,r:4}}s.deep=false;for(const q of cells(s))if(b.seen[q]===3)b.seen[q]=2}if(!s){b.shot[c]=1;return{c,r:1}}s.h++;b.shot[c]=2;if(s.h===s.n){for(const k of cells(s))b.shot[k]=3;return{c,r:3,s}}return{c,r:2}}
 const near=(c,full)=>{const x=c%10,y=c/10|0,o=[];for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if((full||!i||!j)&&x+i>=0&&x+i<Z&&y+j>=0&&y+j<Z)o.push(x+i+(y+j)*10);return o};
 function torPath(b,x,row){const p=[];for(let i=0;i<Z;i++){const c=row?i+x*10:x+(Z-1-i)*10;if(isle.has(c))break;p.push(c);if(!b.shot[c]&&(at(b,c)||b.mines.has(c)||b.dec.has(c)))break}return p}
 /* weapon shapes as [dx,dy] from the aim, for the first direction; the second one swaps or mirrors them */
@@ -80,5 +83,5 @@ function pick(b,dif){const fr=ALL().filter(c=>!b.shot[c]&&b.seen[c]!==1),any=fr.
 /* best weapon, square and direction against board b; used by the enemy (and by test games) */
 function bestWep(b,own,u){const k=u[rnd(u.length)],d=density(b);let best=0,v=-1,dir=0;for(const c of ALL())for(let z=0;z<(WEP[k].t==='v'?2:1);z++){const q=foot(k,c,z).reduce((a,n)=>a+d[n],0);if(q>v){v=q;best=c;dir=z}}return[k,best,dir]}
 const skill=q=>Math.random()<q[2]?q[1]:q[0];
-function aiWeapon(){if(!camp&&st.rul!==2||mine.shot.includes(2)||Math.random()>(camp?.12+camp*.006:[.12,.25,.4][st.dif]))return null;const u=Object.keys(foe.w).filter(k=>foe.w[k]&&(camp||foe.ships[WEP[k].s].h<foe.ships[WEP[k].s].n));return u.length?bestWep(mine,foe,u):null}
+function aiWeapon(){if(!camp&&st.rul!==2||mine.shot.includes(2)||Math.random()>(camp?.12+LV.n*.006:[.12,.25,.4][st.dif]))return null;const u=Object.keys(foe.w).filter(k=>foe.w[k]&&(camp||foe.ships[WEP[k].s].h<foe.ships[WEP[k].s].n));return u.length?bestWep(mine,foe,u):null}
 
