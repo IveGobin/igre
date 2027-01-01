@@ -40,8 +40,8 @@ test('banka i dug: granice i neto vrijednost', () => {
 test('kamate: 10 % na dug složeno, 2 % na štednju samo ako je uključena', () => {
   for (const stednja of [true, false]) {
     let S = novaIgra({ sjeme: 'kamate', stednja }); S.banka = 1000;
-    S = radi(S, { t: 'putuj', mjesto: 'queens' }); jednako([S.dug, S.banka, S.dan], [6050, stednja ? 1020 : 1000, 2]);
-    S.susret = null; S.kraj = null; S = radi(S, { t: 'putuj', mjesto: 'park' }); jednako([S.dug, S.banka], [6655, stednja ? 1040 : 1000]);
+    S = radi(S, { t: 'putuj', mjesto: 'slobostina' }); jednako([S.dug, S.banka, S.dan], [6050, stednja ? 1020 : 1000, 2]);
+    S.susret = S.kontrola = S.kraj = null; S = radi(S, { t: 'putuj', mjesto: 'travno' }); jednako([S.dug, S.banka], [6655, stednja ? 1040 : 1000]);
   }
 });
 test('oprema: kaput, oružje, zaštita i doktor', () => {
@@ -51,14 +51,14 @@ test('oprema: kaput, oružje, zaštita i doktor', () => {
   odbijeno(proba({ gotovina: 100 }), { t: 'kaput' }); odbijeno(proba({ kaput: KAPUTI.length - 1, gotovina: 1e9 }), { t: 'kaput' });
 });
 test('cijene: ponovljive, u rasponu, barem pet vrsta u ponudi', () => {
-  jednako(cijene('a', 7, 'queens'), cijene('a', 7, 'queens')); istina(JSON.stringify(cijene('a', 7, 'queens')) !== JSON.stringify(cijene('b', 7, 'queens')), 'drugo sjeme, isto tržište');
+  jednako(cijene('a', 7, 'slobostina'), cijene('a', 7, 'slobostina')); istina(JSON.stringify(cijene('a', 7, 'slobostina')) !== JSON.stringify(cijene('b', 7, 'slobostina')), 'drugo sjeme, isto tržište');
   let p = 0, n = 0;
   for (let i = 0; i < 40; i++) for (let d = 1; d <= 30; d++) for (const m of MJESTA) {
     const c = cijene('s' + i, d, m.id); let ima = 0;
     for (const r of ROBA) {
       const x = c[r.id]; n++; ima += x.ima; if (x.dogadjaj) p++;
       const [a, b] = x.dogadjaj === 'jeftino' ? [.21, .47] : x.dogadjaj === 'skupo' ? [1.8, 3.7] : [.85, 1.15];
-      istina(x.cijena >= Math.floor(r.min * a) && x.cijena <= Math.ceil(r.max * b), `${r.id} ${x.cijena} ${x.dogadjaj}`);
+      const f = potraznja('s' + i, d, m.id, r.id); istina(x.cijena >= Math.floor(r.min * a * f) && x.cijena <= Math.ceil(r.max * b * f), `${r.id} ${x.cijena} ${x.dogadjaj}`);
       if (x.dogadjaj) istina(x.ima, 'poremećaj bez robe'); if (d === 1) istina(!x.dogadjaj, 'poremećaj prvog dana');
     }
     istina(ima >= 5, 'premalo robe');
@@ -73,11 +73,11 @@ test('istinita glasina se obistini, a točno ih je oko 80 %', () => {
   istina(Math.abs(t / u - .8) < .04, 'točnost ' + t / u);
 });
 test('putovanje: ne u isto mjesto, ne nakon zadnjeg dana', () => {
-  odbijeno(proba(), { t: 'putuj', mjesto: 'bronx' }); odbijeno(proba(), { t: 'zavrsi' });
-  const S = proba({ dan: 30 }); odbijeno(S, { t: 'putuj', mjesto: 'queens' }); const K = radi(S, { t: 'zavrsi' }); jednako(K.kraj, 'istek'); odbijeno(K, { t: 'ulozi', n: 1 });
+  odbijeno(proba(), { t: 'putuj', mjesto: 'dubrava' }); odbijeno(proba(), { t: 'zavrsi' });
+  const S = proba({ dan: 30 }); odbijeno(S, { t: 'putuj', mjesto: 'slobostina' }); const K = radi(S, { t: 'zavrsi' }); jednako(K.kraj, 'istek'); odbijeno(K, { t: 'ulozi', n: 1 });
 });
 test('policija: bez oružja nema borbe, dok traje nema trgovine', () => {
-  const S = proba({ susret: { n: 2, zapis: [] }, gotovina: 1000 }); odbijeno(S, { t: 'susret', izbor: 'borba' }); odbijeno(S, { t: 'kupi', id: 'spid', n: 1 }); odbijeno(S, { t: 'putuj', mjesto: 'queens' });
+  const S = proba({ susret: { n: 2, zapis: [] }, gotovina: 1000 }); odbijeno(S, { t: 'susret', izbor: 'borba' }); odbijeno(S, { t: 'kupi', id: 'spid', n: 1 }); odbijeno(S, { t: 'putuj', mjesto: 'slobostina' });
   const c = cijenaMita(S); jednako(c, 580); const M = radi(S, { t: 'susret', izbor: 'mito' }); jednako([M.gotovina, M.susret], [420, null]);
   odbijeno(proba({ susret: { n: 2, zapis: [] }, gotovina: 100 }), { t: 'susret', izbor: 'mito' });
 });
@@ -98,12 +98,53 @@ test('zaštita prepolovi štetu', () => { const a = proba(), b = proba({ zastita
 test('ista partija, isti ishod; stanje preživi spremanje', () => {
   const a = automat(novaIgra({ sjeme: 'x' })), b = automat(JSON.parse(JSON.stringify(novaIgra({ sjeme: 'x' })))); jednako(a, b);
 });
-test('titule po iznosu', () => { jednako([-1, 0, 25000, 1e7].map(n => titula(n)[1]), ['Dužnik na popisu', 'Sitna riba', 'Ulični trgovac', 'Kralj New Yorka']); });
+test('titule po iznosu', () => { jednako([-1, 0, 25000, 1e7].map(n => titula(n)[1]), ['Dužnik na popisu', 'Klinac s okretišta', 'Faca s placa', 'Kralj Zagreba']); });
+test('posebni dani: špica subotom, sezona prema dobu, derbi samo nedjeljom', () => {
+  const broj = {};
+  for (let i = 0; i < 60; i++) for (let d = 1; d <= 60; d++) {
+    const l = posebniDani('p' + i, d), z = doba('p' + i) === 'zima'; for (const id of l) broj[id] = (broj[id] || 0) + 1;
+    jednako(l.includes('spica'), d % 7 === 6); if (l.includes('derbi')) jednako(d % 7, 0);
+    istina(!l.includes(z ? 'festival' : 'advent') && !l.includes(z ? 'pljusak' : 'magla'), 'krivo godišnje doba');
+  }
+  jednako(Object.keys(broj).sort(), Object.keys(DANI).sort(), 'svaki se dan pojavi');
+  for (const d of Object.values(DANI)) { istina(!d.mjesto || mjestoPo(d.mjesto), 'mjesto'); for (const r of d.roba || []) istina(robaPo(r), r); }
+});
+test('pljačka: zapreke, plijen, potjera i odmor banke', () => {
+  const P = d => proba({ mjesto: 'travno', oruzje: 'palica', dan: 5, ...d }), a = { t: 'pljackaj', id: 'fina' };
+  odbijeno(P({ oruzje: null }), a, 'bez oružja'); odbijeno(P({ mjesto: 'dubrava' }), a, 'krivi kvart'); odbijeno(P({ dan: 30 }), a, 'zadnji dan'); odbijeno(P({ mjesto: 'tresnjevka' }), { t: 'pljackaj', id: 'zaba' }, 'preslabo oružje'); odbijeno(P(), { t: 'pljackaj', id: 'hnb' });
+  let da = 0, mrtvih = 0;
+  for (let i = 0; i < 2000; i++) {
+    const S = P({ rng: i * 7919, zdravlje: i % 2 ? 100 : 25 }), N = radi(S, a), g = N.gotovina - S.gotovina, [x, y] = plijen(S, BANKE[0]);
+    istina(N.zdravlje < S.zdravlje, 'uvijek boli'); istina(g === 0 || g >= x && g <= y, 'plijen ' + g); if (N.kraj) { mrtvih++; jednako(g, 0); continue; }
+    if (i % 2) da += g > 0; jednako([N.trazen, N.banke.fina], [8, 12]); odbijeno(N, a, 'odmor'); istina(izgledPolicije(N, 'jarun', 6) > izgledPolicije(S, 'jarun', 6), 'potjera');
+  }
+  istina(Math.abs(da / 1000 - .5) < .06, 'uspješnost ' + da / 1000); istina(mrtvih > 100, 'smrti ' + mrtvih);
+});
+test('kontrola karata: blokira trgovinu, kazna nikad veća od gotovine', () => {
+  const S = proba({ kontrola: { kazna: 300 }, gotovina: 200 }); odbijeno(S, { t: 'kupi', id: 'spid', n: 1 });
+  const N = radi(S, { t: 'kontrola', izbor: 'plati' }); jednako([N.gotovina, N.kontrola], [0, null]);
+  for (let i = 0; i < 50; i++) { const B = radi(proba({ rng: i * 7919, kontrola: { kazna: 300 }, gotovina: 1000 }), { t: 'kontrola', izbor: 'bijeg' }); istina([1000, 400].includes(B.gotovina) && !B.kontrola, 'bijeg ' + B.gotovina); }
+});
+test('cjenkanje: samo na Trešnjevci i jednom po dolasku', () => {
+  odbijeno(proba(), { t: 'cjenkaj' }); let da = 0;
+  for (let i = 0; i < 500; i++) {
+    const N = radi(proba({ mjesto: 'tresnjevka', rng: i * 7919 }), { t: 'cjenkaj' }), c = Object.values(N.cijene); odbijeno(N, { t: 'cjenkaj' });
+    if (c[0].cijena === 88) { da++; istina(c.every(x => x.cijena === 88 && x.ima), 'popust'); } else jednako(c.filter(x => !x.ima).length, 1);
+  }
+  istina(Math.abs(da / 500 - .6) < .08, 'uspjeh ' + da / 500);
+});
+test('noćni tramvaj: samo s Remize, bez dana i kamate', () => {
+  let da = 0;
+  for (let i = 0; i < 800; i++) { const S = proba({ mjesto: i % 2 ? 'remiza' : 'dubrava', rng: i * 7919 }), N = radi(S, { t: 'putuj', mjesto: 'jarun' }); jednako(N.dug, N.dan === 1 ? 5500 : 6050); if (N.dan === 1) { da++; istina(i % 2, 'krivi kvart'); } }
+  istina(Math.abs(da / 400 - .25) < .07, 'udio ' + da / 400);
+});
 test('balans: automat na 300 partija', () => {
   const van = []; let mrtvih = 0;
   for (let i = 0; i < 300; i++) { const S = automat(novaIgra({ sjeme: 'bal' + i })); van.push(neto(S)); mrtvih += S.kraj === 'smrt'; istina([S.gotovina, S.banka, S.dug, S.zdravlje].every(n => Number.isSafeInteger(n) && n >= 0), 'neispravno stanje'); }
   van.sort((a, b) => a - b); const q = p => van[Math.floor(p * van.length)];
-  BALANS = `Automat, 30 dana: 10 % ${usd(q(.1))}, sredina ${usd(q(.5))}, 90 % ${usd(q(.9))}, najviše ${usd(van.at(-1))}, smrti ${mrtvih} od 300`;
+  BALANS = `Automat, 30 dana: 10 % ${eur(q(.1))}, sredina ${eur(q(.5))}, 90 % ${eur(q(.9))}, najviše ${eur(van.at(-1))}, smrti ${mrtvih} od 300`;
+  const P = [], usp = []; let m2 = 0; for (let i = 0; i < 300; i++) { const S = automat(novaIgra({ sjeme: 'bal' + i }), true); P.push(neto(S)); m2 += S.kraj === 'smrt'; usp.push(S.brojke.oteto || 0); }
+  P.sort((a, b) => a - b); usp.sort((a, b) => a - b); BALANS += `. Uz pljačke: 10 % ${eur(P[30])}, sredina ${eur(P[150])}, 90 % ${eur(P[270])}, oteto u sredini ${eur(usp[150])}, smrti ${m2}`;
   istina(q(.5) > 25000 && q(.5) < 1500000, BALANS); istina(mrtvih < 90, BALANS);
 });
 let BALANS = '';
