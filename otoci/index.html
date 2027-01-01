@@ -104,7 +104,7 @@ function flush(){for(const f of S.fx){f.t=0;fx.push(f);if(f.die)sfx(f.wet?'wet':
 function begin(){gen++;S=mission(R);R.S=null;R.p0=R.pw;mode='deploy';sel=S.u[0].id;reset();show(null);keep();ui()}
 function reset(){wep=false;aim=pv=null;undo=[];info=null;busy=false;fx=[];V={};for(const u of S.u)V[u.id]={x:u.x,y:u.y}}
 function keep(){if(!R)return;R.S=S&&{...clone(S),mode,turn0};st.run=R;save()}
-function resume(){R=st.run;if(!R.S){begin();return}gen++;S=R.S;mode=S.mode;turn0=S.turn0;delete S.mode;delete S.turn0;S.up=R.up;sel=null;reset();show(null);ui()}
+function resume(){R=st.run;if(!R.S){begin();return}gen++;S=clone(R.S);mode=S.mode||'me';turn0=S.turn0;delete S.mode;delete S.turn0;S.up=R.up;sel=null;reset();show(null);ui()}
 async function startBattle(){const id=gen;busy=true;mode='foe';sel=null;ui();S.turn=1;for(const e of S.u.filter(u=>!me(u))){plan(S,e);sfx('move');await wait(330);if(id!==gen)return}mark(S);ready()}
 function ready(){busy=false;mode='me';undo=[];turn0=JSON.stringify(S);sel=null;wep=false;keep();ui()}
 async function endTurn(){if(mode!=='me'||busy)return;const id=gen;busy=true;mode='foe';sel=null;wep=false;aim=pv=null;ui();await wait(200);
