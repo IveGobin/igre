@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helikopteri</title>
+<meta name="claude:search" content="Helikopteri su izometrijska vojna igra na hrvatskom za računalo. Igrač tipkovnicom i mišem upravlja borbenim helikopterom iznad otočja, sela, cesta i mora.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Saira:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="stil.css?v=1">
+</head>
+<body>
+<canvas id="c" aria-label="Igra Helikopteri"></canvas>
+<div id="ucitavanje">Priprema terena</div>
+<button id="bp" data-a="pauza">Pauza</button>
+
+<main class="ploca" id="izbornik" hidden><div>
+  <h1>Helikopteri</h1>
+  <p>Otočje je pred tobom. Upoznaj Vjetrušu, obiđi šest točaka i vrati se u bazu.</p>
+  <div class="akc"><button class="go" data-a="kreni">Poleti</button><button data-a="cijeli">Cijeli zaslon</button><button data-a="tiho"></button></div>
+  <p id="rek"></p>
+  <dl><dt>W A S D</dt><dd>let</dd><dt>Miš</dt><dd>smjer nosa</dd><dt>E</dt><dd>slijetanje i uzlet</dd><dt>Kotačić</dt><dd>zum</dd><dt>Esc</dt><dd>pauza</dd></dl>
+  <div class="klizaci"></div>
+  <p id="mob">Igra je samo za računalo, treba joj tipkovnica i miš.</p>
+</div></main>
+
+<div class="ploca sred" id="pauza" hidden><div><h2>Pauza</h2><div class="klizaci"></div>
+  <div class="akc"><button class="go" data-a="nastavi">Nastavi</button><button data-a="kreni">Ispočetka</button><button data-a="izbornik">Izbornik</button><button data-a="cijeli">Cijeli zaslon</button><button data-a="tiho"></button></div></div></div>
+
+<div class="ploca sred" id="kraj" hidden><div><h2>Probni let je završen</h2><p id="kv"></p>
+  <div class="akc"><button class="go" data-a="kreni">Leti ponovno</button><button data-a="izbornik">Izbornik</button></div></div></div>
+
+<script src="mreza.js?v=1"></script><script src="modeli.js?v=1"></script><script src="podaci.js?v=1"></script><script src="krajolici.js?v=1"></script><script src="zvuk.js?v=1"></script><script src="igra.js?v=1"></script><script src="ui.js?v=1"></script>
+</body>
+</html>
