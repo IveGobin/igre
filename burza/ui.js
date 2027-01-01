@@ -174,12 +174,13 @@ function postaviIznos(n, upisi = true) {
 function kreni(sjeme) { S = novaIgra({ ...post, sjeme }); list = null; filtar = 'sve'; spremi(); naTab('burza'); }
 function zatvori() { list = list && list.vrsta === 'upute' ? { vrsta: 'pocetak', sjeme: list.sjeme } : list && list.natrag ? { vrsta: 'papir', id: list.natrag } : null; crta(); }
 
+let zadnjiPetak = 0; // dvoklik ne smije preskočiti dva petka
 const RADNJE = {
   tab: d => naTab(d.id), filtar(d) { filtar = d.id; const x = document.querySelector('.cip').scrollLeft; crta(); document.querySelector('.cip').scrollLeft = x; }, poredak() { poredak = !poredak; crta(); },
   papir(d) { list = { vrsta: 'papir', id: d.id }; crta(); }, kupi: d => trguj(d.id, 'kupi'), prodaj: d => trguj(d.id, 'prodaj'), opcija: d => opcija(d.id, d.v), otkupi: d => otkupi(+d.id), rolaj: d => opcija(S.opcije[d.id].id, S.opcije[d.id].vrsta, +d.id),
   istek(d) { list.tj = +d.n; pripremiOpciju(true); crta(); }, strike(d) { list.k = +d.n; pripremiOpciju(true); crta(); }, brzo: d => postaviIznos(+d.n), korak: d => postaviIznos(list.n + +d.n),
   potvrdi() { const l = list; if (!l.n || !l.max) return; if (izvedi(l.akcija(l.n), l.zvuk)) list = null; crta(); },
-  sljedeci() { if (!izvedi({ t: 'sljedeci' })) return; const o = S.obavijesti.map(x => x.vrsta); if (!S.kraj) Zvuk.sviraj(o.includes('crno') || o.includes('marza') ? 'crno' : o.includes('lose') ? 'lose' : 'put'); crta(); },
+  sljedeci() { if (performance.now() - zadnjiPetak < 400) return; zadnjiPetak = performance.now(); if (!izvedi({ t: 'sljedeci' })) return; const o = S.obavijesti.map(x => x.vrsta); if (!S.kraj) Zvuk.sviraj(o.includes('crno') || o.includes('marza') ? 'crno' : o.includes('lose') ? 'lose' : 'put'); crta(); },
   procitano() { izvedi({ t: 'procitano' }); crta(); }, zavrsi() { izvedi({ t: 'zavrsi' }); crta(); },
   zatvori, meni() { list = { vrsta: 'pocetak' }; crta(); }, ponovi() { post.lik = S.lik; post.tjedana = S.tjedana; kreni(S.sjeme); }, upute() { list = { vrsta: 'upute', sjeme: list.sjeme }; crta(); }, zvuk() { Zvuk.prebaci(); crta(); },
   lik(d) { post.lik = d.id; spremi(); crta(); }, trajanje(d) { post.tjedana = +d.n; spremi(); crta(); }, kreni: () => kreni($('sjeme').value.trim()),
