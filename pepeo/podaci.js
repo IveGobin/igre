@@ -41,7 +41,7 @@ const OPREMA={
  granata:{ime:'Granata',opis:'Šteta u krugu i rušenje zaklona.'},
  zavoj:{ime:'Zavoj',opis:'Vraća 4 zdravlja sebi ili suborcu do sebe i skida otrov.'},
  ploca:{ime:'Zaštitna ploča',opis:'+2 zdravlja u misiji.'},
- dim:{ime:'Dimna bomba',opis:'U dimu je sve 25 % teže pogoditi, dva poteza.',teh:'dim'}};
+ dim:{ime:'Dimna bomba',opis:'U dimu je sve 25 % teže pogoditi, tri poteza.',teh:'dim'}};
 
 /* nap: metak, ugriz, kiselina, raketa; z: zna li koristiti zaklon; c: cijena pri slaganju skupine; ok: oklop; ob: teže ga je pogoditi */
 const NEP={

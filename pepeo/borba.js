@@ -125,7 +125,7 @@ function skupina(bud){const a=[],D=dostupni();while(bud>1.5&&a.length<4){const m
 function val(bud){const B=zivi('mi');let m=null;for(let k=0;k<60&&!m;k++){const s=ri(0,3),q=ri(1,G.n-2),x=s==0?0:s==1?G.n-1:q,y=s==2?0:s==3?G.n-1:q,d=Math.min(...B.map(u=>Math.hypot(u.x-x,u.y-y)));if(d>7&&d<19&&G.vid[y*G.n+x]!=2)m=[x,y]}if(!m)return;const ids=[];
  for(const v of skupina(bud)){const p=slobodno(m[0],m[1]);if(!p)break;const e=novi(v,...p);e.vis=zivi('mi').some(u=>vidi(u,e));ids.push(e.id);ev('rodi',{u:e.id,vis:e.vis})}if(ids.length)ev('natpis',{s:'Dolazi pojačanje',b:'#ff6a55'})}
 function gorenje(){for(let i=0;i<G.o.length;i++){const p=G.o[i];if(p?.gori&&--p.gori<=0){p.gori=0;makni(G.o,i);ev('rusi',{i,k:p.k});eksplozija(i%G.n+(p.r?0:.5),(i/G.n|0)+(p.r?.5:0),2.2,5);osvjeziEv()}}}
-function krajPoteza(){if(G.kraj)return;G.budi=new Set;for(const u of zivi('mi'))u.ap=0;ev('faza',{s:'oni'});gorenje();
+function krajPoteza(){if(G.kraj)return;G.budi=new Set;for(const u of zivi('mi'))u.ap=0;ev('faza',{s:'oni'});gorenje();provjeri();
  for(const e of zivi('oni')){e.ap=2;e.straza=0;e.kretao=false;if(e.hl)e.hl--}
  for(const e of zivi('oni')){if(!e.ziv||G.kraj)continue;const V=tip(e);
   if(e.cilja){const c=e.cilja;e.cilja=null;ev('raketa',{a:e.id,x:c.x,y:c.y});eksplozija(c.x,c.y,1.9,V.boss?6:5);e.ap=1}
