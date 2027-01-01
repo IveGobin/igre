@@ -56,7 +56,7 @@ const primijeni=(R,x,y,z)=>[R[0]*x+R[1]*y+R[2]*z,R[3]*x+R[4]*y+R[5]*z,R[6]*x+R[7
 
 /* crta mrežu u platno c; sk = piksela platna po logičkom pikselu, (ox,oy) ishodište predmeta */
 const spremnici={};let vrhovi=new Float32Array(9);
-function crtaj3d(c,M,R,sk,ox,oy){const W=c.width,H=c.height,k=W+'x'+H;let B=spremnici[k];if(!B){B={z:new Float32Array(W*H)};spremnici[k]=B}
+function crtaj3d(c,M,R,sk,ox,oy){const W=c.width,H=c.height,k=W+'x'+H;let B=spremnici[k];if(!B){/* najviše 14 veličina u memoriji */const K=Object.keys(spremnici);if(K.length>13)for(const q of K)delete spremnici[q];B={z:new Float32Array(W*H)};spremnici[k]=B}
  const g=c.getContext('2d'),img=B.i||(B.i=g.createImageData(W,H)),D=img.data,Z=B.z;D.fill(0);Z.fill(-1e9);
  const P=M.P,N=M.N,T=M.T,n=P.length/3;if(vrhovi.length<n*6)vrhovi=new Float32Array(n*6);const V=vrhovi;
  for(let i=0,j=0,o=0;i<n;i++,j+=3,o+=6){const a=P[j],b=P[j+1],d=P[j+2],x=R[0]*a+R[1]*b+R[2]*d,y=R[3]*a+R[4]*b+R[5]*d,z=R[6]*a+R[7]*b+R[8]*d,e=N[j],f=N[j+1],h=N[j+2];

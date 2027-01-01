@@ -41,7 +41,7 @@ function oborine(){const v=svijet.m.vrsta;if(v!=='snijeg'&&v!=='prasuma'&&v!=='v
 
 /* ---------- noć: karta svjetla niske razlučivosti množi se sa slikom ---------- */
 let NOC=null;
-function noc(){if(!svijet.m.noc||stanje==='izbornik'&&uH_)return;const w=ceil(W/4),h=ceil(Hh/4);if(!NOC||NOC.width!==w||NOC.height!==h)NOC=platno(w,h);const g=NOC.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#6475a6';g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';
+function noc(){if(!svijet.m.noc||stanje==='izbornik'&&uH_)return;const w=ceil(W/4),h=ceil(Hh/4);if(!NOC||NOC.width!==w||NOC.height!==h)NOC=platno(w,h);const g=NOC.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle=svijet.m.noc===1?'#6475a6':svijet.m.noc;g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';
  const s=(x,y,z,r,c,a=1,el=.6)=>{const[u,v]=naEkranu(x,y,z),R=r*45*kam.z;if(u<-R||v<-R||u>W+R||v>Hh+R)return;g.globalAlpha=a;g.drawImage(c,(u-R)/4,(v-R*el)/4,R/2,R*el/2)};const T=meko(255,206,140),B_=meko(240,244,255);
  const H=heli;for(const p of svijet.pred)if(p.v==='kuca'||p.v==='crkva')s(p.x,p.y,p.z+.3,2.1,T,.5);const[bx,by]=svijet.m.baza;s(bx,by,.5,8,T,.75);
  if(!H.mrtav){const l=mis.ima&&stanje==='let'&&H.st==='let'?naTlo(...ekranUSvijet(mis.x,mis.y)):[H.x+cos(H.a)*4,H.y+sin(H.a)*4],d=hypot(l[0]-H.x,l[1]-H.y),k=min(1,9/max(.1,d)),x=H.x+(l[0]-H.x)*k,y=H.y+(l[1]-H.y)*k;for(let i=1;i<5;i++)s(lerp(H.x,x,i/5),lerp(H.y,y,i/5),lerp(H.z,tlo(x,y),i/5),.5+i*.32,B_,.16,1);s(x,y,tlo(x,y),3.4,B_,1);s(H.x,H.y,H.z+.4,1.5,B_,.5,1)}

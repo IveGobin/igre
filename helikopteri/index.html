@@ -6,7 +6,7 @@
 <title>Helikopteri</title>
 <meta name="claude:search" content="Helikopteri su izometrijska vojna igra na hrvatskom za računalo. Igrač tipkovnicom i mišem upravlja borbenim helikopterom iznad otočja, sela, cesta i mora.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Saira:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="stil.css?v=6">
+<link rel="stylesheet" href="stil.css?v=8">
 </head>
 <body>
 <canvas id="c" aria-label="Igra Helikopteri"></canvas>
@@ -31,12 +31,18 @@
 <div class="ploca" id="hangar" hidden><div><div id="ht"><h2>Hangar</h2><b id="hn"></b></div><div id="hl"></div><p id="ho"></p><div id="hs"></div><ul id="hu"></ul>
   <div class="akc"><button class="go" data-a="natrag">Gotovo</button></div></div></div>
 
+<div class="ploca sred" id="zavrsnica" hidden><div><h2>Rat je završen</h2>
+  <p>Divovski top na Crnom rtu utihnuo je prije zore. General Kordas predao se među ruševinama svoje utvrde, a njegove su postrojbe položile oružje.</p>
+  <p>Ribari se vraćaju na Lutansko otočje, Hadir opet ima vodu, a u Lutanovcu noću ponovno gore svjetla. Ljudi koje su tvoji vitlo i kabina izvukli danas su kod kuće.</p>
+  <p>Helikopteri miruju u hangaru. Ako zatreba, znaju tko će ih podići.</p><div id="zs"></div>
+  <div class="akc"><button class="go" data-a="izbornik">Izbornik</button></div></div></div>
+
 <div class="ploca sred" id="pauza" hidden><div><h2>Pauza</h2><div class="klizaci"></div>
   <div class="akc"><button class="go" data-a="nastavi">Nastavi</button><button data-a="kreni">Ispočetka</button><button data-a="izbornik">Izbornik</button><button data-a="cijeli">Cijeli zaslon</button><button data-a="tiho"></button></div></div></div>
 
 <div class="ploca sred" id="kraj" hidden><div><h2 id="kn"></h2><p id="kr"></p><div id="kv"></div><div id="kz"></div><p id="kh"></p>
   <div class="akc"><button class="go" id="ki" data-a="iduca">Sljedeća misija</button><button id="kg" data-a="hangar">Hangar</button><button id="ka" data-a="kreni">Leti ponovno</button><button data-a="izbornik">Izbornik</button></div></div></div>
 
-<script src="mreza.js?v=6"></script><script src="modeli.js?v=6"></script><script src="podaci.js?v=6"></script><script src="podneblja.js?v=6"></script><script src="misije2.js?v=6"></script><script src="krajolici.js?v=6"></script><script src="zvuk.js?v=6"></script><script src="hangar.js?v=6"></script><script src="borba.js?v=6"></script><script src="zadaci.js?v=6"></script><script src="sefovi.js?v=6"></script><script src="sefovi2.js?v=6"></script><script src="igra.js?v=6"></script><script src="ui.js?v=6"></script>
+<script src="mreza.js?v=8"></script><script src="modeli.js?v=8"></script><script src="podaci.js?v=8"></script><script src="podneblja.js?v=8"></script><script src="misije2.js?v=8"></script><script src="misije3.js?v=8"></script><script src="krajolici.js?v=8"></script><script src="zvuk.js?v=8"></script><script src="hangar.js?v=8"></script><script src="borba.js?v=8"></script><script src="zadaci.js?v=8"></script><script src="sefovi.js?v=8"></script><script src="sefovi2.js?v=8"></script><script src="sefovi3.js?v=8"></script><script src="igra.js?v=8"></script><script src="ui.js?v=8"></script>
 </body>
 </html>

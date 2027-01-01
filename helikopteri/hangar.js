@@ -28,7 +28,7 @@ function srsen(T=[88,98,70],S_=[122,124,86],D_=[56,66,50]){const M=new Mreza(),l
  M.zavrsi();M.rotori=[[0,0,1.21,1.52,4,1]];M.repni=[-2.12,.135,.98];M.repR=.31;M.svj=[.97,.47,[-2.34,0,1.3]];M.plat=228;return M}
 
 /* transportni Debeljko: dva velika rotora, široki trup, strijelci na vratima */
-function bura(){const M=new Mreza(),T=[112,112,92],lim=kamu(T,[142,136,106],[80,84,70],.8);
+function bura(T=[112,112,92],S_=[142,136,106],D_=[80,84,70]){const M=new Mreza(),lim=kamu(T,S_,D_,.8);
  const trup=mat(T,.2,(x,y,z)=>{lim(x,y,z);const Y=abs(y),pr=x>1.42&&z>.47&&z<.80,bo=x>1.12&&x<=1.40&&z>.52&&z<.74&&Y>.25,pz=z>.55&&z<.68&&Y>.3&&x<.45&&x>-1.1&&hypot(((x+10)%.34)-.17,z-.615)<.062,vr=x>.62&&x<.98&&z>.3&&z<.74&&Y>.28;if(pr||bo||pz){const ok=(pr&&(Y<.014||abs(Y-.2)<.012||z<.49||z>.78))||(bo&&(x<1.14||z<.54||z>.72));ok?boja(48,50,42,.1):staklo_(x,z);return}if(vr){boja(26,28,26,0);if(x<.64||x>.96||z>.72)boja(70,72,58);return}if(x<-1.18&&x>-1.3)boja(226,172,44,.2);else if(uzSpoj(x,1.05)||uzSpoj(x,.55)||uzSpoj(x,-.3)||uzSpoj(x,-1.15)||(Y>.25&&uzSpoj(z,.28)))puta(.64);if(z<.2)puta(.82)});
  M.trup([[1.86,.42,.001,.001,.001],[1.84,.42,.14,.1,.1],[1.74,.44,.25,.19,.17],[1.56,.46,.33,.28,.22],[1.3,.48,.385,.33,.26],[.9,.49,.40,.34,.28],[-.9,.49,.40,.34,.28],[-1.35,.52,.38,.33,.24],[-1.75,.60,.31,.27,.16],[-1.98,.66,.25,.2,.09],[-2.0,.66,.001,.001,.001]],trup,28,.55);
  const st=mat(T,.2,(x,y,z)=>{lim(x,y,z);if(uzSpoj(z,1.0))puta(.6)});
@@ -67,7 +67,7 @@ const CIJENE=[300,600,1000];
 const HELIKOPTERI=[
  {ime:'Lasta',uloga:'Laki izviđač',opis:'Okretan i štedljiv. Nadogradnje su najjeftinije.',mod:()=>{const M=vjetrusa();M.rotori=[[0,0,1.13,1.32,4,1]];M.svj=[.62,.44,[-1.86,0,1.04]];M.plat=196;return M},nakon:0,cj:.8,oklop:100,gorivo:100,top:400,rakete:24,vodene:6,mamci:8,mjesta:6,brz:1,nosi:.72,topS:4,rakS:36,vodS:200,trosi:.85,vid:1,vitlo:1,doh:0,str:0,tijelo:.58,lans:[.35,.52,.285],cijev:[.95,0,.1],ton:1,nOk:15,nad:['motor','oklop','top','vodene','mamci']},
  {ime:'Grom',uloga:'Jurišni helikopter',opis:'Jak oklop, teži top i najviše raketa. Nešto je sporiji.',mod:()=>srsen(),nakon:2,cj:1,oklop:150,gorivo:100,top:500,rakete:38,vodene:8,mamci:8,mjesta:2,brz:.92,nosi:.68,topS:5.2,rakS:42,vodS:220,trosi:1,vid:1,vitlo:1,doh:0,str:0,tijelo:.62,lans:[.35,.66,.3],cijev:[1.6,0,.13],ton:.88,nOk:25,nad:['oklop','top','rakete','vodene','spremnik']},
- {ime:'Debeljko',uloga:'Transportni helikopter',opis:'Prima 14 ljudi, teret ga gotovo ne usporava, a strijelci na vratima sami gađaju protivnike.',mod:bura,nakon:3,cj:1,oklop:200,gorivo:150,top:300,rakete:14,vodene:4,mamci:14,mjesta:14,brz:.88,nosi:.93,topS:4,rakS:36,vodS:200,trosi:1.15,vid:1,vitlo:1.6,doh:.4,str:3.2,tijelo:.85,lans:[.3,.72,.24],cijev:[1.8,0,.3],ton:.7,nOk:30,nad:['oklop','strijelac','vitlo','rakete','mamci']},
+ {ime:'Debeljko',uloga:'Transportni helikopter',opis:'Prima 14 ljudi, teret ga gotovo ne usporava, a strijelci na vratima sami gađaju protivnike.',mod:()=>bura(),nakon:3,cj:1,oklop:200,gorivo:150,top:300,rakete:14,vodene:4,mamci:14,mjesta:14,brz:.88,nosi:.93,topS:4,rakS:36,vodS:200,trosi:1.15,vid:1,vitlo:1.6,doh:.4,str:3.2,tijelo:.85,lans:[.3,.72,.24],cijev:[1.8,0,.3],ton:.7,nOk:30,nad:['oklop','strijelac','vitlo','rakete','mamci']},
  {ime:'Munja',uloga:'Pokusni helikopter',opis:'Najbrži i teško uočljiv: protivnici ga vide tek iz blizine.',mod:munja,nakon:8,cj:1.3,oklop:120,gorivo:110,top:450,rakete:28,vodene:10,mamci:10,mjesta:4,brz:1.14,nosi:.75,topS:5,rakS:40,vodS:240,trosi:1,vid:.76,vitlo:1.2,doh:.1,str:0,tijelo:.55,lans:[.15,.55,.28],cijev:[1.42,0,.19],ton:1.25,nOk:18,nad:['motor','prikriv','oklop','top','vodene']}];
 
 /* ---------- stanje ---------- */
@@ -85,7 +85,7 @@ function zarada(ok,mi){const r=[],m=MISIJE[mi];if(ok)r.push(zapis.placeno[mi]?['
 /* ---------- zaslon hangara ---------- */
 let uH_=false,hI=0;
 function uHangar(){uH_=true;hI=izabran();crtajHangar();prikazi('hangar')}
-function izHangara(){uH_=false;const b=$('hangar').dataset.iz==='brifing';opremi();if(b)brifing();else uIzbornik()}
+function izHangara(){uH_=false;const iz=$('hangar').dataset.iz,b=iz==='brifing';opremi();if(iz==='iduca')iduca();else if(b)brifing();else uIzbornik()}
 const kn=n=>n.toLocaleString('hr-HR')+' €';
 function crtajHangar(){opremi(hI);heli.kut=.4;const H=oprema(hI),D=HELIKOPTERI[hI],sl=slobodan(hI),prob=zapis.nacin!=='borba';
  $('hn').textContent=kn(zapis.novac);$('hl').innerHTML=HELIKOPTERI.map((h,i)=>`<button data-h="${i}" aria-pressed="${i===hI}"><b>${h.ime}</b><small>${slobodan(i)?(i===izabran()?'Odabran':'Otključan'):'Zaključan'}</small></button>`).join('');

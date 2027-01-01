@@ -31,7 +31,7 @@ function pucanj(n,d=0){if(!ac||ac.state!=='running')return;const t=ac.currentTim
 
 /* ---------- glazba ---------- */
 const PJESME={akcija:'Akcijska',mirna:'Mirna ambijentalna',nema:'Bez glazbe'};if(!PJESME[zapis.pjesma])zapis.pjesma='akcija';
-let napetost=0,nap=0,gKor=0,gT=0,gSvira='',gTiho=false;
+let napetost=0,nap=0,gKor=0,gT=0,gSvira='';
 const hz=n=>440*2**((n-69)/12);
 /* nota s filtrom: a nalet, lp otvor filtra, j udio jeke */
 function nota(v,n,t,d,g,{a=.01,lp=2000,j=0,raz=0}={}){const o=ac.createOscillator(),b=ac.createBiquadFilter(),k=ac.createGain();o.type=v;o.frequency.value=hz(n);o.detune.value=raz;b.type='lowpass';b.frequency.setValueAtTime(lp,t);b.frequency.exponentialRampToValueAtTime(max(80,lp*.45),t+d);k.gain.setValueAtTime(0,t);k.gain.linearRampToValueAtTime(g,t+a);k.gain.setValueAtTime(g,max(t+a,t+d*.6));k.gain.linearRampToValueAtTime(.0001,t+d);o.connect(b);b.connect(k);k.connect(grG);if(j){const e=ac.createGain();e.gain.value=j;k.connect(e);e.connect(jeka)}o.start(t);o.stop(t+d+.03)}
@@ -39,7 +39,7 @@ function nota(v,n,t,d,g,{a=.01,lp=2000,j=0,raz=0}={}){const o=ac.createOscillato
 const TEMA=[[[0,62,6],[6,65,2],[8,69,8]],[[0,70,6],[6,69,2],[8,65,8]],[[0,65,6],[6,67,2],[8,69,4],[12,72,4]],[[0,67,10],[12,64,4]],[[0,62,6],[6,65,2],[8,74,8]],[[0,72,4],[4,70,4],[8,69,8]],[[0,69,6],[6,67,2],[8,65,8]],[[0,64,8],[8,61,8]]];
 const AKORDI=[[38,[50,57,62,65]],[34,[50,53,58,62]],[41,[53,57,60,65]],[36,[52,55,60,64]],[38,[50,57,62,65]],[34,[53,58,62,65]],[31,[50,55,58,62]],[33,[49,52,57,64]]];
 const MIRNI=[[33,[57,60,64,71]],[41,[57,60,65,67]],[36,[55,60,62,64]],[40,[55,59,62,66]]];
-function sviraj(){if(!ac||ac.state!=='running'||zapis.pjesma==='nema'||zapis.glazba<=0)return;const t0=ac.currentTime;if(gSvira!==zapis.pjesma){gSvira=zapis.pjesma;gKor=0;gT=t0+.1}if(gT<t0-.4)gT=t0+.05;nap+=(napetost-nap)*.03;if(gTiho)return;
+function sviraj(){if(!ac||ac.state!=='running'||zapis.pjesma==='nema'||zapis.glazba<=0)return;const t0=ac.currentTime;if(gSvira!==zapis.pjesma){gSvira=zapis.pjesma;gKor=0;gT=t0+.1}if(gT<t0-.4)gT=t0+.05;nap+=(napetost-nap)*.03;
  while(gT<t0+.26){if(gSvira==='akcija'){const k=60/114/4,s=gKor%16,b=floor(gKor/16)%8,dio=floor(gKor/128)%2,[r,A]=AKORDI[b],t=gT,J=nap>.25,Jj=nap>.6;
    if(s===0)for(const n of A){nota('sawtooth',n,t,k*17,.045,{a:.35,lp:700+nap*900,j:.5,raz:-7});nota('sawtooth',n,t,k*17,.045,{a:.35,lp:700+nap*900,raz:7})}
    if(s%2===0)nota('sawtooth',r+(s===6||s===14?12:0),t,k*1.7,.20,{lp:280+nap*420});if(s===0||s===8)nota('sine',r,t,k*5,.28,{lp:400});

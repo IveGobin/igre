@@ -20,7 +20,7 @@ function krivulja(t){const o=[],n_=t.length,zk=t[0][0]===t[n_-1][0]&&t[0][1]===t
 
 function gradiSvijet(mi){const m=MISIJE[mi];posijaj(m.sjeme);if(!TK[0])napraviTeksturu();
  const H=new Float32Array(G*G),CD=new Float32Array(G*G).fill(9),CL=new Float32Array(G*G),CZ=new Float32Array(G*G),DI=new Float32Array(G*G),PL=new Uint8Array(G*G),SV=new Float32Array(G*G),NZ=new Float32Array(G*G),SU=new Float32Array(G*G);
- const LV=m.lava?new Float32Array(G*G).fill(9):null,S={LV,rijeke:[],mi,m,H,CD,CL,CZ,DI,PL,SV,NZ,SU,pred:[],ceste:[],bio:BIOM[m.vrsta||'otok']};svijet=S;
+ const LV=m.lava?new Float32Array(G*G).fill(9):null,S={LV,rijeke:[],mi,m,H,CD,CL,CZ,DI,PL,SV,NZ,SU,pred:[],ceste:[],bio:{...BIOM[m.vrsta||'otok'],...(m.snijegOd?{snijegOd:m.snijegOd}:{})}};svijet=S;
  const pol=(i)=>i/RG-RUB;
  /* oblik otoka i brda */
  for(let j=0,i=0;j<G;j++)for(let k=0;k<G;k++,i++){const x=pol(k),y=pol(j);let v=-1;for(const[a,b,r]of m.otoci){const d=hypot(x-a,y-b);if(d<r*1.7)v=max(v,1-d/r)}
@@ -36,8 +36,8 @@ function gradiSvijet(mi){const m=MISIJE[mi];posijaj(m.sjeme);if(!TK[0])napraviTe
  if(m.krater){const[a,b,r,z,dep]=m.krater;for(let j=0,i=0;j<G;j++)for(let k=0;k<G;k++,i++){const d=hypot(pol(k)-a,pol(j)-b);if(d<r*1.45)H[i]=lerp(H[i],z-dep*(1-glat((d-r*.5)/(r*.5))),glat((r*1.45-d)/(r*.45)))}}
  /* zaravnati gradilišta */
  const ravno=(x,y,r,z)=>{const h=z??max(.36,uz(H,x,y));for(let j=max(0,floor((y-r*1.6+RUB)*RG));j<min(G,(y+r*1.6+RUB)*RG);j++)for(let k=max(0,floor((x-r*1.6+RUB)*RG));k<min(G,(x+r*1.6+RUB)*RG);k++){const d=hypot(pol(k)-x,pol(j)-y)/r,t=glat((1.6-d)/.6),i=j*G+k;if(t>0&&(H[i]>0||d<1))H[i]=lerp(H[i],h,t)}};
- const ravnaPloha=([x,y,w,d,a])=>{const c=cos(a),s=sin(a),r=hypot(w,d)/2+3;for(let j=max(0,floor((y-r+RUB)*RG));j<min(G,(y+r+RUB)*RG);j++)for(let k=max(0,floor((x-r+RUB)*RG));k<min(G,(x+r+RUB)*RG);k++){const X=pol(k)-x,Y=pol(j)-y,e=max(abs(X*c+Y*s)-w/2,abs(Y*c-X*s)-d/2),i=j*G+k;if(e<.25)H[i]=.42;else if(e<2&&H[i]>.42)H[i]=lerp(.42,H[i],glat(e/2))}};
- ravno(m.baza[0],m.baza[1],7.5,.5);for(const s of m.sela)ravno(s.x,s.y,s.r*.75);for(const p of m.betoni||[])ravnaPloha(p);for(const p of m.posebno)if(p[0]!=='teretnjak')ravno(p[1],p[2],2.6);for(const p of m.polozaji)ravno(p[0],p[1],p[2]*.85);
+ const ravnaPloha=([x,y,w,d,a,,vis])=>{const V=vis?uz(H,x,y):.42,c=cos(a),s=sin(a),r=hypot(w,d)/2+3;for(let j=max(0,floor((y-r+RUB)*RG));j<min(G,(y+r+RUB)*RG);j++)for(let k=max(0,floor((x-r+RUB)*RG));k<min(G,(x+r+RUB)*RG);k++){const X=pol(k)-x,Y=pol(j)-y,e=max(abs(X*c+Y*s)-w/2,abs(Y*c-X*s)-d/2),i=j*G+k;if(e<.25)H[i]=V;else if(e<2&&(vis||H[i]>V))H[i]=lerp(V,H[i],glat(e/2))}};
+ ravno(m.baza[0],m.baza[1],7.5,.5);for(const s of m.sela)ravno(s.x,s.y,s.r*.75);for(const p of m.betoni||[])p[6]||ravnaPloha(p);for(const p of m.posebno)if(!['teretnjak','zid','kula','bolnica'].includes(p[0]))ravno(p[1],p[2],2.6);for(const p of m.polozaji)ravno(p[0],p[1],p[2]*.85);for(const p of m.betoni||[])p[6]&&ravnaPloha(p);
  /* ceste: visina duž puta se izgladi, pa se teren prilagodi */
  for(const c of m.ceste){const t=krivulja(c.t);let z=t.map(p=>max(.3,uz(H,p[0],p[1])));for(let n=0;n<30;n++)z=z.map((v,i)=>(z[max(0,i-1)]+v*2+z[min(z.length-1,i+1)])/4);S.ceste.push({t,z,s:c.s,pruga:c.pruga});let L=0;
   const ZA=new Map();for(let i=0;i<t.length-1;i++){const[a,b]=t[i],dx=t[i+1][0]-a,dy=t[i+1][1]-b,l=hypot(dx,dy)||1e-6;for(let j=floor((min(b,b+dy)-2.2+RUB)*RG);j<=(max(b,b+dy)+2.2+RUB)*RG;j++)for(let k=floor((min(a,a+dx)-2.2+RUB)*RG);k<=(max(a,a+dx)+2.2+RUB)*RG;k++){if(j<0||k<0||j>=G||k>=G)continue;const x=pol(k)-a,y=pol(j)-b,u=clamp((x*dx+y*dy)/l/l,0,1),d=hypot(x-dx*u,y-dy*u),q=j*G+k,o=ZA.get(q);if(!o||d<o[0])ZA.set(q,[d,lerp(z[i],z[i+1],u),L+l*u])}L+=l}
@@ -61,27 +61,31 @@ function gradiSvijet(mi){const m=MISIJE[mi];posijaj(m.sjeme);if(!TK[0])napraviTe
 
 /* ---------- predmeti ---------- */
 function naseli(S){const{m}=S,q=slucaj(m.sjeme*7+1),P=S.pred;
- const dodaj=(v,x,y,a=0,s=0,r=.5,z)=>{const p={v,x,y,a,s,r,z:z??tlo(x,y),k:v+'|'+s+'|'+a.toFixed(2)};P.push(p);return p};S.dodaj=dodaj;
+ const dodaj=(v,x,y,a=0,s=0,r=.5,z)=>{const p={v,x,y,a,s,r,z:z??tlo(x,y),k:v+'|'+s+'|'+a.toFixed(2)};P.push(p);if(r>.55)S.vel.push(p);return p};S.vel=[];S.dodaj=dodaj;
  const slob=(x,y,r)=>{for(const p of P)if(hypot(p.x-x,p.y-y)<p.r+r)return false;return true};
  const uPolju=(x,y,o=.3)=>S.plohe.some(p=>{const a=x-p.x,b=y-p.y;return abs(a*p.c+b*p.s)<p.w+o&&abs(b*p.c-a*p.s)<p.d+o});S.slob=slob;S.uPolju=uPolju;
  const[bx,by]=m.baza;dodaj('hangar',bx-2.9,by-2.1,0,0,1.7);dodaj('toranj',bx+1.6,by-3.2,0,0,1);dodaj('cisterna',bx-3.7,by+2.2,PI/2,0,1.2);dodaj('sanduci',bx-1.4,by+3.2,.2,1,.6);dodaj('sanduci',bx+4.3,by-2.4,1.3,2,.6);
  for(let i=0;i<5;i++){if(i!==2)dodaj('ograda',bx-4.4+i*2.1,by+4.7,0,0,.3);if(i<4)dodaj('ograda',bx+5.7,by-3.4+i*2.1,PI/2,0,.3)}
- for(const[v,x,y,a=0,s=0]of m.posebno)dodaj(v,x,y,a,s,{teretnjak:3.4,kontejneri:1.3,dizalica:1.1}[v]||1.5);
+ for(const[v,x,y,a=0,s=0]of m.posebno)dodaj(v,x,y,a,s,{teretnjak:3.4,kontejneri:1.3,dizalica:1.1,bolnica:2.6,zid:1.2,kula:1.3}[v]||1.5);
  for(const[x0,y0,dx,dy]of m.molovi){let x=x0,y=y0,n=0;while(uz(S.H,x,y)>.03&&n++<400){x+=dx*.1;y+=dy*.1}const a=atan2(dy,dx);dodaj('mol',x-dx*.8,y-dy*.8,a,6,3,0);for(let i=0;i<4;i++){const u=1.5+i*1.25,s=i%2?1:-1,X=x+dx*u-dy*s*1.35,Y=y+dy*u+dx*s*1.35;if(uz(S.H,X,Y)<-.12)dodaj('brodica',X,Y,a+(q()-.5)*.5+(i>2?1.6:0),floor(q()*3),.6,0).plov=q()*6}}
  for(const s of m.sela){if(s.crkva&&bio().kuca==='kuca'){for(let n=0;n<60;n++){const a=q()*6.3,r=1.5+q()*3,x=s.x+cos(a)*r,y=s.y+sin(a)*r;if(uz(S.CD,x,y)>4.5&&slob(x,y,1.6)&&!uPolju(x,y,1)){dodaj('crkva',x,y,0,0,1.7);break}}}
   for(const c of S.ceste)for(let i=1;i<c.t.length-1;i++){const[x,y]=c.t[i],d=hypot(x-s.x,y-s.y);if(d>s.r||c.pruga)continue;const a=atan2(c.t[i+1][1]-y,c.t[i+1][0]-x);for(const e of[-1,1]){if(q()<.25)continue;const o=1.55+q()*.35+(q()<.25?1.9:0),X=x-sin(a)*o*e,Y=y+cos(a)*o*e;if(uz(S.CD,X,Y)>3&&uz(S.H,X,Y)>.15&&slob(X,Y,.95)&&!uPolju(X,Y,.8))dodaj(bio().kuca,X,Y,round((a+(e>0?PI:0))/.13)*.13,floor(q()*14),1)}}}
+ naseliPosebno(S,dodaj,slob,q);
  /* raslinje: šumarci po šumu, čempresi uz kuće, grmlje uz obalu */
  const blizu=(x,y)=>{for(const s of m.sela)if(hypot(x-s.x,y-s.y)<s.r)return true;return false};
  /* bez drveća oko svega što ima zadano mjesto */
- const E=(m.etape||[]).flat(),cisto=[...m.zalihe.map(p=>[p[1],p[2],1.4]),...m.neprijatelji.filter(p=>typeof p[1]==='number').map(p=>[p[1],p[2],p[0]==='vojnici'?1.9:1.7]),...E.flatMap(z=>[...(z.ljudi||[]),...(z.t==='teret'?[z.od,z.do]:[]),...(z.valovi||[]).flatMap(v=>v[1]).filter(q=>typeof q[1]==='number').map(q=>[q[1],q[2]])]).map(p=>[p[0],p[1],2]),...E.filter(z=>z.sef==='bunker').flatMap(z=>[[z.x,z.y,3.2],...SEFOVI.bunker.d.slice(0,4).map(d=>[z.x+d[1],z.y+d[2],1.7])])];
+ const E=(m.etape||[]).flat(),cisto=[...m.zalihe.map(p=>[p[1],p[2],1.4]),...m.neprijatelji.filter(p=>typeof p[1]==='number').map(p=>[p[1],p[2],p[0]==='vojnici'?1.9:1.7]),...E.flatMap(z=>[...(z.ljudi||[]),...(z.t==='teret'?[z.od,z.do]:[]),...(z.valovi||[]).flatMap(v=>v[1]).filter(q=>typeof q[1]==='number').map(q=>[q[1],q[2]])]).map(p=>[p[0],p[1],2]),...E.filter(z=>z.sef==='bunker'||z.sef==='trg'||z.sef==='utvrda').flatMap(z=>[[z.x,z.y,z.sef==='bunker'?3.2:6],...SEFOVI[z.sef].d.slice(0,-1).map(d=>[z.x+d[1],z.y+d[2],1.7])])];
  const ru=m.kopno?RUB-3:6;for(let y=-ru;y<N+ru;y+=.82)for(let x=-ru;x<N+ru;x+=.82){const X=x+(q()-.5)*.75,Y=y+(q()-.5)*.75,h=uz(S.H,X,Y);if(h<.16)continue;const g=fbm(X*.085+20,Y*.085+60,3),t=q(),cd=uz(S.CD,X,Y)*.4;if(cd<.62||uPolju(X,Y)||hypot(X-bx,Y-by)<7.3||m.polozaji.some(p=>hypot(X-p[0],Y-p[1])<p[2])||cisto.some(p=>hypot(X-p[0],Y-p[1])<p[2]))continue;
-  const nz=uz(S.NZ,X,Y),selo=blizu(X,Y),Bi=bio(),oz=(m.oaze||[]).some(o=>hypot(X-o[0],Y-o[1])<o[2]),gus=oz?.5:selo?.09*(Bi.drvo&&!Bi.bijelo?.8:1):g>.53?Bi.gus[0]:g>.47?Bi.gus[1]:Bi.gus[2];if(S.LV&&uz(S.LV,X,Y)<1.6)continue;if(nz<.86){if(t<.1)dodaj(Bi.stijena||'stijena',X,Y,q()*6,floor(q()*6),.4);continue}if(t>gus){if(t>.955&&!selo)dodaj(Bi.grm[q()<.75?0:1],X,Y,0,floor(q()*6),.25);continue}
+  const nz=uz(S.NZ,X,Y),selo=blizu(X,Y),Bi=bio(),oz=(m.oaze||[]).some(o=>hypot(X-o[0],Y-o[1])<o[2]),gus=oz?.5:selo?.09*(Bi.drvo&&!Bi.bijelo?.8:1):g>.53?Bi.gus[0]:g>.47?Bi.gus[1]:Bi.gus[2];if(S.LV&&uz(S.LV,X,Y)<1.6||uGradu(m,X,Y))continue;if(m.vatre?.some(p=>hypot(p[0]-X,p[1]-Y)<1.6))continue;if(nz<.86){if(t<.1)dodaj(Bi.stijena||'stijena',X,Y,floor(q()*8)*PI/4,floor(q()*6),.4);continue}if(t>gus){if(t>.955&&!selo)dodaj(Bi.grm[q()<.75?0:1],X,Y,0,floor(q()*6),.25);continue}
   if(!slob2(S,X,Y))continue;const u=q();if(oz||Bi.drvo){const v=oz?(u<.75?'palma':'paprat'):Bi.drvo(h,u);if(v)dodaj(v,X,Y,0,floor(q()*6),.35);continue}dodaj(h<.3?(u<.4?'bor':'grm'):selo?(u<.5?'cempres':'hrast'):g>.56&&u<.1?'cempres':sum(X*.06,Y*.06+50)>.5?'bor':'hrast',X,Y,0,floor(q()*6),.35)}
  P.sort((a,b)=>a.x+a.y-b.x-b.y)}
 /* drveće smije blizu drveća, ali ne u zgrade */
-function slob2(S,x,y){for(const p of S.pred)if(p.r>.55&&hypot(p.x-x,p.y-y)<p.r+.35)return false;return true}
-const SL=new Map();
-function slika(p){const sn=svijet?.m.vrsta==='snijeg'&&NA_SNIJEGU.has(p.v),k=sn?'*'+p.k:p.k;let s=SL.get(k);if(!s){let M=MODELI[p.v](p.s);if(sn)M=zasnijezi(M);s=slicica(M,p.a);s.vis=M.h;SL.set(k,s)}return s}
+function slob2(S,x,y){for(const p of S.vel)if(hypot(p.x-x,p.y-y)<p.r+.35)return false;return true}
+const SL=new Map(),MREZE=new Map();
+/* kad se promijeni krajolik, iz memorije idu slike koje više ne trebaju; osnovni protivnici ostaju */
+function ocisti(S){const tr=new Set();for(const p of S.pred){tr.add(p.k);tr.add('*'+p.k)}for(const k of SL.keys())if(!tr.has(k)&&!/^(vojnik|dzip|tenk|pz|raketni|radar|zaliha|teret|civ)/.test(k))SL.delete(k);OLUP.clear();MREZE.clear()}
+
+function slika(p){const sn=svijet?.m.vrsta==='snijeg'&&NA_SNIJEGU.has(p.v),k=sn?'*'+p.k:p.k;let s=SL.get(k);if(!s){const mk=(sn?'*':'')+p.v+'|'+p.s;let M=MREZE.get(mk);if(!M){M=MODELI[p.v](p.s);if(sn)M=zasnijezi(M);MREZE.set(mk,M)}s=slicica(M,p.a);s.vis=M.h;SL.set(k,s)}return s}
 /* visina prepreka po poljima, za let */
 function prepreke(S){const T=new Float32Array((N+2*RUB)**2),w=N+2*RUB;for(let j=0;j<w;j++)for(let k=0;k<w;k++){let h=0;for(const a of[0,.5,1])for(const b of[0,.5,1])h=max(h,tlo(k-RUB+a,j-RUB+b));T[j*w+k]=h}
  for(const p of S.pred){const h=p.z+slika(p).vis,r=p.r>.55?p.r:.3;for(let j=floor(p.y-r);j<=p.y+r;j++)for(let k=floor(p.x-r);k<=p.x+r;k++){const i=(j+RUB)*w+k+RUB;if(i>=0&&i<T.length)T[i]=max(T[i],h)}}S.T=T}
