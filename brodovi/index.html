@@ -28,7 +28,7 @@ h1{position:relative;font-size:clamp(38px,11.5vw,76px);line-height:.92;font-weig
 .way{position:relative;height:132px}.way svg{position:absolute;inset:0;width:100%;height:100%}.way path{fill:none;stroke:#ffffff70;stroke-width:3;stroke-dasharray:3 9;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .way button{position:absolute;width:50px;height:50px;min-height:0;padding:0;margin:-25px;border-radius:50%;background:#0b2a40;border:2px solid #ffffffb0;font-size:19px;font-weight:800;line-height:1;display:grid;place-content:center;justify-items:center;gap:3px}.way .far{background:#0b2a4080;border-color:#ffffff55;color:#ffffffb8}.way .now{background:var(--go);border-color:#fff;box-shadow:0 0 0 5px #ffffff38}
 .way i{display:flex;gap:1px}.way s{width:10px;height:10px;background:#ffffff45;clip-path:polygon(50% 0,63% 36%,100% 38%,70% 60%,81% 97%,50% 75%,19% 97%,30% 60%,0 38%,37% 36%)}.way s.on{background:var(--gold)}
-#game{--b:min(100vw - 24px,100dvh - 300px,560px);display:grid;grid-template:"top" auto "big" auto "say" auto "ctl" auto "side" auto/minmax(0,var(--b));justify-content:center;align-content:start;gap:8px}
+#game{--bw:min(100vw - 24px,100dvh - 300px,560px);display:grid;grid-template:"top" auto "big" auto "say" auto "ctl" auto "side" auto/minmax(0,var(--bw));justify-content:center;align-content:start;gap:8px}
 #top{grid-area:top;display:flex;align-items:center;gap:10px;justify-content:space-between}#top b{font-size:22px;font-weight:800;line-height:1.1}
 #big{grid-area:big;width:100%;aspect-ratio:1;background:var(--b);border-radius:14px;box-shadow:0 0 0 2px #ffffff30,0 10px 30px #0006;touch-action:none;cursor:crosshair}
 #say{grid-area:say;min-height:2.7em;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:600}
@@ -37,10 +37,13 @@ h1{position:relative;font-size:clamp(38px,11.5vw,76px);line-height:.92;font-weig
 #t1{grid-area:t1}#t2{grid-area:t2}#small{grid-area:sm}#fleet{grid-area:fl}
 #side{grid-area:side;display:grid;grid-template:"t1 t2" auto "sm fl" 1fr/minmax(0,168px) 1fr;gap:4px 14px;align-items:start}
 #small{width:100%;aspect-ratio:1;background:var(--b);border-radius:10px;box-shadow:0 0 0 1px #ffffff30}
-#fleet{display:grid;gap:2px 10px;font-size:15px;line-height:1}#fleet div{display:grid;grid-template-columns:minmax(0,100px) 1fr;align-items:center;gap:8px}#fleet img{display:block;justify-self:start}#fleet .x{opacity:.5;text-decoration:line-through}#fleet .x img{filter:grayscale(1) brightness(.6)}
+#fleet{display:grid;gap:2px 10px;font-size:15px;line-height:1}#fleet div{display:grid;grid-template-columns:minmax(0,84px) 1fr;align-items:center;gap:8px}#fleet span{white-space:nowrap}#fleet img{display:block;justify-self:start}#fleet .x{opacity:.5;text-decoration:line-through}#fleet .x img{filter:grayscale(1) brightness(.6)}
 @media(min-aspect-ratio:1/1){#title{flex-direction:column;align-items:flex-start;justify-content:center;gap:22px;padding-left:max(6vw,20px)}h1{text-align:left;font-size:clamp(34px,6.4vw,92px);max-width:7em}#card{max-width:400px}
-#game{--b:min(100dvh - 84px,720px,58vw);grid-template:"top top" auto "big say" auto "big ctl" auto "big side" 1fr/var(--b) minmax(200px,340px);column-gap:20px}#say{justify-content:flex-start;text-align:left}#side{grid-template:"t1" auto "sm" auto "t2" auto "fl" auto/minmax(0,1fr);align-content:start}#small{max-width:min(300px,40vh)}#t2{margin-top:6px}#fleet{grid-template-columns:1fr 1fr;gap:6px 12px}#fleet div{grid-template-columns:62px 1fr}}
-@media(min-aspect-ratio:1/1) and (max-height:520px){#title{flex-direction:row;align-items:center;gap:20px}h1{flex:1}#card{gap:6px;padding:10px;max-width:360px}.set p{display:none}#tocamp,#play{min-height:42px;font-size:18px}#card button{min-height:38px}#game{--b:calc(100dvh - 66px)}#side{grid-template:"t1 t2" auto "sm fl" auto/minmax(0,140px) 1fr}#fleet{grid-template-columns:1fr}#say{min-height:1.3em}#top button{min-height:38px}}
+#game{--bw:min(100dvh - 84px,720px,58vw);grid-template:"top top" auto "big say" auto "big ctl" auto "big side" 1fr/var(--bw) minmax(200px,340px);column-gap:20px}#say{justify-content:flex-start;text-align:left}#side{grid-template:"t1" auto "sm" auto "t2" auto "fl" auto/minmax(0,1fr);align-content:start}#small{max-width:min(300px,40vh)}#t2{margin-top:6px}#fleet{grid-template-columns:1fr 1fr;gap:6px 12px}#fleet div{grid-template-columns:62px 1fr}}
+@media(min-aspect-ratio:1/1) and (max-height:520px){#title{flex-direction:row;align-items:center;gap:20px}h1{flex:1}#card{gap:6px;padding:10px;max-width:360px}.set p{display:none}#tocamp,#play{min-height:42px;font-size:18px}#card button{min-height:38px}#game{--bw:calc(100dvh - 66px)}#side{grid-template:"t1 t2" auto "sm fl" auto/minmax(0,140px) 1fr}#fleet{grid-template-columns:1fr}#say{min-height:1.3em}#top button{min-height:38px}}
+#brief{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:#04121ccc;overflow:auto}#brief>div{width:100%;max-width:430px;display:grid;gap:10px;padding:18px;border-radius:22px;background:linear-gradient(160deg,var(--a),var(--b));border:1px solid #ffffff40;box-shadow:0 20px 60px #000a;animation:up .25s ease-out}@keyframes up{from{transform:translateY(24px);opacity:0}}
+#b-pic{width:100%;max-height:26vh;object-fit:contain;filter:drop-shadow(0 8px 10px #0008)}#brief small{color:var(--soft);font-size:15px}#b-t{font-size:32px;line-height:1;font-weight:800;color:#fff}#b-l{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:16px;line-height:1.25}#b-l:empty{display:none}#b-l li{display:grid;grid-template-columns:42px 1fr;gap:11px;align-items:center}#b-l img,#b-l svg{width:42px;height:42px;padding:0}#b-l svg{padding:8px;border-radius:11px;background:#0004}#bgo{position:sticky;bottom:0;min-height:52px;font-size:20px}
+.way .boss{width:60px;height:60px;margin:-30px;background:#5d1420;border-color:#ff8a78;box-shadow:0 0 0 4px #ff5a4640}.way .boss.far{background:#5d1420a0}.way .boss.now{background:var(--go)}
 </style><script src="../dodir.js"></script></head><body data-sea="0" data-scr="title">
 <main id="title">
  <canvas id="art" aria-hidden="true"></canvas>
@@ -59,8 +62,9 @@ h1{position:relative;font-size:clamp(38px,11.5vw,76px);line-height:.92;font-weig
  <div id="top"><b id="who"></b><button id="quit">Izbornik</button></div>
  <canvas id="big" tabindex="0" aria-label="Ploča, strelice pomiču nišan"></canvas>
  <div id="say" role="status"></div><div id="ctl"></div>
+ <div id="brief" hidden role="dialog" aria-labelledby="b-t"><div><img id="b-pic" alt=""><small id="b-n"></small><h2 id="b-t"></h2><p id="b-d"></p><ul id="b-l"></ul><button class="go" id="bgo">Krenimo</button></div></div>
  <div id="side"><h2 id="t1">Tvoja flota</h2><h2 id="t2">Protivnička flota</h2><canvas id="small" aria-label="Tvoja flota"></canvas><div id="fleet"></div></div>
 </main>
 <script>const FONT='"Saira Semi Condensed","Segoe UI",system-ui,sans-serif'</script>
-<script src="pravila.js?v=3"></script><script src="slika.js?v=3"></script><script src="zvuk.js?v=3"></script><script src="igra.js?v=3"></script>
+<script src="pravila.js?v=4"></script><script src="misije.js?v=4"></script><script src="slika.js?v=4"></script><script src="zvuk.js?v=4"></script><script src="igra.js?v=4"></script>
 </body></html>
