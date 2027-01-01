@@ -138,7 +138,7 @@ function draw(){g.setTransform(k,0,0,k,0,0);g.fillStyle='#c2cbb0';g.fillRect(0,0
 
 /* ---------- screens ---------- */
 const doneN=()=>LV.filter((_,i)=>st.s[i]).length,open=i=>i<doneN()+3,next=()=>{const i=LV.findIndex((_,i)=>!st.s[i]);return i<0?0:i};
-function hud(){const f=kind==='fast';$('h1').textContent=mode==='title'?'Bombe u kanalu':f?`${score} bodova`:tunnel()?`Tunel ${(lvl+1)/10}`:`Razina ${lvl+1}`;$('h2').textContent=mode==='title'?'':f?`Životi ${lives}, bomba ${nth+1}`:tunnel()?'Bježi udesno!':'';$('re').style.visibility=$('re2').style.visibility=f||mode==='title'?'hidden':''}
+function hud(){const f=kind==='fast';$('h1').textContent=mode==='title'?'Bombe u kanalu':f?`Bodovi: ${score}`:tunnel()?`Tunel ${(lvl+1)/10}`:`Razina ${lvl+1}`;$('h2').textContent=mode==='title'?'':f?`Životi ${lives}, bomba ${nth+1}`:tunnel()?'Bježi udesno!':'';$('re').style.visibility=$('re2').style.visibility=f||mode==='title'?'hidden':''}
 function show(q,rec){const o=$('ov');o.hidden=!q;if(!q){document.activeElement?.blur?.();return}const opt=`<div class="row"><button data-a="snd">Zvuk: ${st.snd?'da':'ne'}</button><a href="../index.html">Sve igre</a></div>`,go=(a,t)=>`<button class="go" data-a="${a}">${t}</button>`,n=next();
  o.innerHTML=q==='title'?`<h1>Bombe u kanalu</h1><p>Stigni do bombe prije nego što fitilj izgori. Zid od cigle možeš gurnuti ako je iza njega prazno, a željezni ne.</p><div class="row">${go('camp',`Razina ${n+1}`)}<button data-a="map">Sve razine</button></div><div class="row"><button data-a="fast">Brza igra${st.hi?', rekord '+st.hi:''}</button></div>${opt}`
  :q==='map'?`<h2>Razine</h2><p>Zaobljene su tuneli. Možeš preskočiti do dvije razine.</p><div class="lv">${LV.map((_,i)=>{const z=st.s[i]||0;return`<button data-a="lv" data-i="${i}" class="${i===n&&!z?'now ':''}${i%10===9?'tn':''}" ${open(i)?'':'disabled'} aria-label="${i%10===9?'Tunel, r':'R'}azina ${i+1}${z?', oznaka: '+z:''}">${i+1}<i>${[1,2,3].map(m=>`<s class="${m<=z?'on':''}"></s>`).join('')}</i></button>`}).join('')}</div><button data-a="menu">Natrag</button>`
@@ -150,7 +150,7 @@ function start(i){kind='camp';lvl=i;load();mode='play';stop();show(null);hud()}
 const title=()=>{kind='camp';lvl=0;load();mode='title';stop();show('title');hud()};
 function pause(){if(mode==='play'){mode='pause';stop();show('pause')}else if(mode==='pause'){mode='play';show(null)}}
 const again=()=>kind==='fast'?A.fast():start(lvl);
-const A={camp:()=>start(next()),map:()=>{mode='title';hud();show('map')},lv:b=>start(+b.dataset.i),fast(){kind='fast';lvl=0;lives=3;score=nth=0;random();run=false;mode='play';stop();show(null);hud()},menu:title,res:pause,nx:()=>start(lvl+1),again,snd(){st.snd=!st.snd;save();sess();if(st.snd)wake();else ac?.suspend();show(mode)}};
+const A={camp:()=>start(next()),map:()=>{mode='title';hud();show('map')},lv:b=>start(+b.dataset.i),fast(){kind='fast';lvl=0;lives=3;score=nth=0;random();run=false;mode='play';stop();show(null);hud()},menu(){if(kind==='fast'&&score>st.hi){st.hi=score;save()}title()},res:pause,nx:()=>start(lvl+1),again,snd(){st.snd=!st.snd;save();sess();if(st.snd)wake();else ac?.suspend();show(mode)}};
 $('ov').onclick=e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b)};$('bp').onclick=pause;$('re').onclick=$('re2').onclick=e=>{if(kind==='camp'&&['play','pause','dead'].includes(mode)){start(lvl);e.currentTarget?.blur?.()}};
 
 /* ---------- input: first step at once, then repeats while held ---------- */
@@ -163,14 +163,14 @@ const dp=$('dp');let did=null;const aim=e=>{const r=dp.getBoundingClientRect(),x
 dp.onpointerdown=e=>{e.preventDefault();did=e.pointerId;dp.setPointerCapture(did);aim(e)};dp.onpointermove=e=>{if(e.pointerId===did)aim(e)};dp.onpointerup=dp.onpointercancel=e=>{if(e.pointerId===did){did=null;stop()}};
 /* swiping on the screen: one step for every 26 px */
 let sw=null;cv.onpointerdown=e=>{e.preventDefault();sw={x:e.clientX,y:e.clientY,id:e.pointerId};cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!sw||e.pointerId!==sw.id)return;const x=e.clientX-sw.x,y=e.clientY-sw.y;if(Math.max(Math.abs(x),Math.abs(y))<26)return;go(Math.abs(x)>Math.abs(y)?(x>0?1:3):(y>0?2:0));sw.x=e.clientX;sw.y=e.clientY};cv.onpointerup=cv.onpointercancel=()=>sw=null;
-addEventListener('contextmenu',e=>{if(mode==='play')e.preventDefault()});const auto=()=>{if(mode==='play'&&run)pause()};addEventListener('blur',auto);document.addEventListener('visibilitychange',()=>{if(document.hidden)auto()});
+addEventListener('contextmenu',e=>{if(mode==='play')e.preventDefault()});const auto=()=>{stop();if(mode==='play'&&run)pause()};addEventListener('blur',auto);document.addEventListener('visibilitychange',()=>{if(document.hidden)auto()});
 
 /* iPhone Safari zooms the page on two quick taps even with touch-action:none, so every touch outside buttons and menus is cancelled; pointer events still arrive */
 document.addEventListener('touchstart',e=>{if(e.cancelable&&!e.target.closest?.('#ov,#bp,#re,#re2'))e.preventDefault()},{passive:false});
 for(const n of['gesturestart','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
 function fit(){const innerWidth=document.documentElement.clientWidth,innerHeight=document.documentElement.clientHeight;const co=matchMedia('(pointer:coarse)').matches,la=innerWidth>innerHeight,w=la&&co?innerWidth-190-124-60:innerWidth-36,hh=innerHeight-(co?(la?36:62+20+222):96),s=Math.max(220,Math.min(w,hh*VW/VH,900)),d=Math.min(3,devicePixelRatio||1);cv.style.width=s+'px';cv.style.height=s*VH/VW+'px';cv.width=Math.round(s*d);cv.height=Math.round(s*VH/VW*d);k=cv.width/VW}
 addEventListener('resize',fit);let last=0;
-function frame(t){requestAnimationFrame(frame);if(window.bombe.manual)return;const dt=Math.min(.1,(t-last)/1000||0);last=t;tick(dt);if(dir>=0&&mode==='play'&&(rep-=dt)<=0){rep=.13;go(dir)}draw()}
+function frame(t){requestAnimationFrame(frame);if(window.bombe.manual)return;const dt=Math.min(.1,(t-last)/1000||0);last=t;tick(dt);if(dir>=0&&mode==='play'&&(rep-=dt)<=0){rep=.13;go(dir)}if($('ov').hidden)draw()/* the menu covers the whole screen */}
 /* console handle, also used for automated play-testing */
 window.bombe={start,go,tick,draw,edge,way,st,LV,A,show,get s(){return{mode,kind,lvl,p,bombs,v,h,steps,left,crush,lives,score,nth,GW,mark}}};
 fit();title();requestAnimationFrame(frame);
