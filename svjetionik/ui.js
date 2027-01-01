@@ -54,7 +54,7 @@ const hc=$('hc');function naslov(t){const w=hc.clientWidth,h=hc.clientHeight,dp=
 let G=null,bg=null,pick=null,sel=null,hov=null,arm=null,paused=false,speed=1,fx=[],clock=0,acc=0,lt=0,px=0,dan=.6,poruka='',porukaT=0,pin=false,zadnjaInfo='',ulozi=0,keys={};
 function pripremi(g){G=g;bg=teren(G.m);pick=sel=hov=arm=null;fx=[];acc=0;pin=false;paused=false;poruka='';porukaT=0;dan=.55;zadnjaInfo='';lt=0;
  $('menu').hidden=true;$('play').hidden=false;document.body.style.overflow='hidden';scrollTo(0,0);velicina();ducan();hud()}
-function kreni(i,endless=false){st.run=null;save();pripremi(novaIgra(i,st.dif,st.rad,endless));zapamti();uvod()}
+function kreni(i,endless=false){const p=st.run;if(p?.endless){const c=Math.floor(p.i/5);st.end[c]=Math.max(st.end[c]||0,p.w)}st.run=null;save();pripremi(novaIgra(i,st.dif,st.rad,endless));zapamti();uvod()}
 function nastavi(){pripremi(raspakiraj(st.run))}
 function zapamti(){if(G&&!G.over&&mirno(G)){st.run=spakiraj(G);save()}}
 function uKrug(){G=null;$('play').hidden=true;$('menu').hidden=false;document.body.style.overflow='';izbornik()}
@@ -111,7 +111,7 @@ function dogadaji(){for(const e of G.ev){const{x,y}=e;switch(e.e){
  case'strike':munja(x,y);break;
  case'bljesak':sfx('bljesak');{const a=G.bm.a,L=G.bm.L,h=half(G)*1.1;dodaj(.45,x,y,(c,u)=>{c.globalAlpha=.8*(1-u);c.fillStyle='#fff8dc';snopPut(c,G.m,G.m.sx,G.m.sy,a,h,L);c.fill();c.globalAlpha=1})}break;
  case'build':sfx('build');dodaj(.35,x,y,(c,u)=>{c.globalAlpha=1-u;ring(c,x,y,.4+u*.4,.06,'#ffe9b0');c.globalAlpha=1},1.6);break;
- case'clear':sfx('clear');zapamti();if(!G.endless||G.w)reci(`Val je odbijen: +${20+3*G.w} ulja.`,1.8);break;
+ case'clear':sfx('clear');zapamti();if(!G.endless||G.w)reci(`Val je odbijen: +${e.n} ulja.`,1.8);break;
  default:sfx(e.e)}}G.ev.length=0}
 function kraj(){const w=G.over=='win',z=zvjezdice(G),i=G.i,e=G.endless,g=G;st.run=null;if(w){st.zv[i]=Math.max(st.zv[i]||0,z);for(let j=0;j<i;j++)st.zv[j]??=0}const c=Math.floor(i/5),val=g.w-1,rek=e&&val>(st.end[c]||0);if(rek)st.end[c]=val;save();sfx(w?'win':'lose');
  const izb=['Izbornik',uKrug],opet=()=>kreni(i,e);

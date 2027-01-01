@@ -130,7 +130,8 @@ function korak(G,dt){if(G.over)return;G.t+=dt;const m=G.m,b=G.bm;
   else if(s.e.dive<=0)rani(G,s.e,s.d,s.k);G.ev.push({e:'hit',k:s.k,x:s.tx,y:s.ty,r:q.spl?q.spl[s.l]:0})}
  G.sh=G.sh.filter(s=>!s.done);G.en=G.en.filter(e=>e.hp>0);
  if(G.lives<=0){G.over='lose';return}
- if(mirno(G)&&G.w>G.done){G.done=G.w;G.oil+=20+3*G.w;G.ev.push({e:'clear'});if(G.w>=G.N)G.over='win'}}
+ if(mirno(G)&&G.w>G.done){let n=0;for(let w=G.done+1;w<=G.w;w++)n+=20+3*w; // i valovi pušteni ranije donose svoje ulje
+  G.done=G.w;G.oil+=n;G.ev.push({e:'clear',n});if(G.w>=G.N)G.over='win'}}
 const zvjezdice=G=>G.over!='win'?0:G.max-G.lives<=2?3:G.lives>=G.max/2?2:1;
 // spremanje između valova
 const spakiraj=G=>({i:G.i,dif:G.dif,endless:G.endless,rad:{...G.rad},oil:G.oil,lives:G.lives,max:G.max,w:G.w,kills:G.kills,cd:{...G.cd},tw:G.tw.map(({k,x,y,l,sp,m,fr})=>({k,x,y,l,sp,m,fr}))});
