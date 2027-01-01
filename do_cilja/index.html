@@ -123,7 +123,8 @@ $('new').onclick=()=>{newG();document.activeElement?.blur();draw()};
 $('lev').onclick=e=>{const b=e.target.closest('button');if(b){S.l=+b.dataset.l;sel=o=null;sure=false;if(!G())newG();draw()}};
 addEventListener('click',e=>{if(e.detail)document.activeElement?.blur()});
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||!S)return;const k={x:'*',':':'/'}[e.key]||e.key;
- if('+-*/'.includes(k)&&k){e.preventDefault();setO(k)}else if(/^[1-6]$/.test(k))tap(+k-1);else if(k=='Backspace'){e.preventDefault();undo()}else if(k=='Escape'){sel=o=null;draw()}else if(k=='Enter'&&G().over&&document.activeElement!=$('new'))$('new').click()});
+ if('+-*/'.includes(k)&&k){e.preventDefault();setO(k)}else if(/^[1-6]$/.test(k))tap(+k-1);else if(k=='Backspace'){e.preventDefault();undo()}else if(k=='Escape'){sel=o=null;draw()}else if(k=='Enter'&&G().over&&!e.target.closest?.('a,button'))$('new').click()});
+addEventListener('keydown',e=>{if(e.key=='Enter'&&e.repeat)e.preventDefault()},true);// držanje Entera ne preskače rezultat
 const boot=d=>{const z=()=>({played:0,won:0,pure:0,streak:0,best:0});S={l:0,g:[],st:[z(),z(),z()],...(d?.S||ls()||{})};if(!G())newG();draw()};
 const hot=self.claude?.hot;hot?.snapshot?.(()=>S?{S}:{});boot();if(hot?.ready)hot.ready(d=>{if(d?.S)boot(d)});else if(hot?.data?.S)boot(hot.data);
 }</script></body></html>
