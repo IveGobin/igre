@@ -217,7 +217,7 @@ function show(k,rec){const o=$('ov');o.hidden=!k;o.className=k==='title'||k==='m
  :k==='pause'?`<h2>Pauza</h2><button class="go" data-a="res">Nastavi</button><button data-a="menu">Odustani</button>${opts}`
  :`<h2>${baseUp?'Tenk je uništen':'Zastava je pala'}</h2><p>Razina ${lvl+1}, bodovi: ${score.toLocaleString('hr')}${rec?'\nNovi rekord!':`\nRekord: ${st.hi.toLocaleString('hr')}`}</p><button class="go" data-a="again">Pokušaj ponovno</button><button data-a="menu">Izbornik</button>`;
  o.querySelector(k==='map'?'.now,.go':'.go').focus({preventScroll:k!=='map'})}
-const title=()=>{mode='title';mines=[];sel=Math.min(st.un,40)-1;loadMap(sel);foes=[];shots=[];fx=[];item=null;me=null;baseUp=1;say('');show('title')};
+const title=()=>{if(mode==='pause'&&score>st.hi){st.hi=score;save()}mode='title';mines=[];sel=Math.min(st.un,40)-1;loadMap(sel);foes=[];shots=[];fx=[];item=null;me=null;baseUp=1;say('');show('title')};
 function pause(){if(mode==='play'){mode='pause';release();show('pause')}else if(mode==='pause'){mode='play';show(null)}}
 const act={go:()=>begin(sel),again:()=>begin(lvl),res:pause,menu:title,map(){show('map')},lv(b){begin(sel=+b.dataset.i)},
  snd(){st.snd=!st.snd;save();sess();if(st.snd)wake();else ac?.suspend();show(mode)},pal(){st.pal=(st.pal+1)%3;save();setPal();show(mode)}};
