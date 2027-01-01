@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8">
 <title>Potapanje brodova</title>
-<meta name="claude:search" content="Potapanje brodova na hrvatskom, nadahnuto klasikom Battleship. Igrač razmjesti pet brodova i gađa protivničko more. Kampanja od 30 razina kroz pet mora s vremenom i deset posebnih oružja, brza bitka s tri težine i troje pravila, dodir, miš i tipkovnica. Sea battle, naval strategy.">
+<meta name="claude:search" content="Potapanje brodova na hrvatskom, nadahnuto klasikom Battleship. Igrač razmjesti pet brodova i gađa protivničko more. Kampanja od 30 razina kroz pet mora s vremenom, radar i dvanaest posebnih oružja, brza bitka s tri težine i troje pravila, dodir, miš i tipkovnica. Sea battle, naval strategy.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;600;800&display=swap">
@@ -11,7 +11,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100dvh;background:linear-gradient(var(--a),var(--b)) fixed var(--b);color:var(--on);font:400 17px/1.3 "Saira Semi Condensed","Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;font-weight:600;color:inherit;border:1px solid var(--line);cursor:pointer;touch-action:manipulation;min-height:44px;padding:6px 14px;background:var(--btn);border-radius:12px;transition:transform .08s,background .15s}
-button:active:not(:disabled){transform:scale(.96)}button[aria-pressed=true]{background:var(--on);color:var(--ink)}button:disabled{opacity:.42;cursor:default}
+button:active:not(:disabled){transform:scale(.96)}button[aria-pressed=true]{background:var(--on);color:var(--ink)}button:disabled{opacity:.5;cursor:default}
 @media(hover:hover){button:hover:not(:disabled,[aria-pressed=true],.go){background:#ffffff33}}
 .go{background:linear-gradient(#ff7a45,var(--go));border-color:#ffffff40;color:#fff;font-weight:800;text-shadow:0 1px 2px #0006}a{color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}[hidden]{display:none!important}
@@ -32,8 +32,8 @@ h1{position:relative;font-size:clamp(38px,11.5vw,76px);line-height:.92;font-weig
 #top{grid-area:top;display:flex;align-items:center;gap:10px;justify-content:space-between}#top b{font-size:22px;font-weight:800;line-height:1.1}
 #big{grid-area:big;width:100%;aspect-ratio:1;background:var(--b);border-radius:14px;box-shadow:0 0 0 2px #ffffff30,0 10px 30px #0006;touch-action:none;cursor:crosshair}
 #say{grid-area:say;min-height:2.7em;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:600}
-#ctl{grid-area:ctl;display:flex;gap:8px;flex-wrap:wrap}#ctl button{flex:1 0 auto;white-space:nowrap;padding:6px 10px}#ctl .go{min-width:38%}#ctl button b{display:inline-grid;place-content:center;min-width:1.5em;margin-left:4px;border-radius:9px;background:#0004;font-size:.85em}#ctl [aria-pressed=true] b{background:#0b203022}
-.ch{display:inline-flex;gap:3px;margin-left:5px;vertical-align:middle}.ch s{width:7px;height:13px;border-radius:2px;background:#ffffff38}.ch .on{background:#6dffa6}#ctl .full{background:#17a860;border-color:#9dffc4;box-shadow:0 0 14px #3dff9a88}
+#ctl{grid-area:ctl;display:flex;gap:8px;flex-wrap:wrap}#ctl button{flex:1 0 auto;white-space:nowrap;padding:6px 9px}.wi{width:24px;height:24px}#ctl .go{flex:1 0 30%}#ctl .wide{flex:1 0 40%}#ctl .tile{flex:1 0 21%;display:grid;justify-items:center;align-content:center;gap:2px;padding:5px 2px;font-size:14px;line-height:1.1}#ctl .t3{flex-basis:30%}.tile span{display:flex;align-items:center;gap:6px;min-height:13px}#ctl .tile span:first-child{height:24px}#ctl b{display:inline-grid;place-content:center;min-width:1.6em;height:1.4em;border-radius:9px;background:#0005}#ctl [aria-pressed=true] b{background:#0b203022}
+.ch{display:inline-flex;gap:3px}.ch s{width:7px;height:13px;border-radius:2px;background:#ffffff38}.ch .on{background:#6dffa6}#ctl .full{background:#17a860;border-color:#9dffc4;box-shadow:0 0 14px #3dff9a88}
 #t1{grid-area:t1}#t2{grid-area:t2}#small{grid-area:sm}#fleet{grid-area:fl}
 #side{grid-area:side;display:grid;grid-template:"t1 t2" auto "sm fl" 1fr/minmax(0,168px) 1fr;gap:4px 14px;align-items:start}
 #small{width:100%;aspect-ratio:1;background:var(--b);border-radius:10px;box-shadow:0 0 0 1px #ffffff30}
@@ -62,5 +62,5 @@ h1{position:relative;font-size:clamp(38px,11.5vw,76px);line-height:.92;font-weig
  <div id="side"><h2 id="t1">Tvoja flota</h2><h2 id="t2">Protivnička flota</h2><canvas id="small" aria-label="Tvoja flota"></canvas><div id="fleet"></div></div>
 </main>
 <script>const FONT='"Saira Semi Condensed","Segoe UI",system-ui,sans-serif'</script>
-<script src="pravila.js?v=2"></script><script src="slika.js?v=2"></script><script src="zvuk.js?v=2"></script><script src="igra.js?v=2"></script>
+<script src="pravila.js?v=3"></script><script src="slika.js?v=3"></script><script src="zvuk.js?v=3"></script><script src="igra.js?v=3"></script>
 </body></html>

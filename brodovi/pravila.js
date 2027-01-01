@@ -8,18 +8,33 @@ const SVE=true;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
 const DIF=['Mornar','Kapetan','Admiral'],RUL=[['Klasično','Svatko puca jednom, pa je na redu drugi.'],['Salva','Imaš onoliko hitaca koliko ti brodova još plovi.'],['Oružja','Jedan hitac po potezu, a tri broda nose i posebno oružje.']];
 const FLEET=[[5,'Nosač','Nosač je potopljen'],[4,'Bojni brod','Bojni brod je potopljen'],[3,'Krstarica','Krstarica je potopljena'],[3,'Podmornica','Podmornica je potopljena'],[2,'Razarač','Razarač je potopljen'],[1,'Čamac','Čamac je potopljen']];
-/* s, c: carrying ship and supply in quick battle; u: campaign level that unlocks it; t: v = can be turned, f = needs no target */
-const WEP={raf:{s:1,n:'Rafal',c:2,u:7,h:'Rafal gađa pet polja u križ.'},tor:{s:3,n:'Torpedo',c:2,u:12,h:'Torpedo ide stupcem odozdo i pogađa prvi brod.'},izv:{s:0,n:'Izviđač',c:1,u:1,h:'Izviđač otkriva devet polja, ali ne puca.'},
- dup:{n:'Dvojka',u:2,t:'v',h:'Dvojka gađa dva susjedna polja.'},red:{n:'Trojka',u:4,t:'v',h:'Trojka gađa tri polja u nizu.'},son:{n:'Sonar',u:16,t:'f',h:'Sonar bilo gdje na ploči otkriva jedno polje s brodom.'},bok:{n:'Bočni',u:20,h:'Bočni torpedo ide redom slijeva i pogađa prvi brod.'},tes:{n:'Teška',u:25,h:'Teška raketa gađa svih devet polja oko nišana.'},kis:{n:'Kiša',u:30,t:'f',h:'Kiša raketa gađa osam nasumičnih polja.'},nav:{n:'Navođena',u:35,h:'Navođena raketa skreće na brod do dva polja od nišana.'}};
-const ORD=Object.keys(WEP).sort((a,b)=>WEP[a].u-WEP[b].u),SEAS=['Jadran','Sredozemlje','Atlantik','Tihi ocean','Ledeno more'];
+/* quick battle: s carrying ship, c supply. Campaign: u level that unlocks it, b supply at that point.
+   t: v = two directions (a: their arrows), f = needs no target */
+const WEP={raf:{s:1,n:'Rafal',c:2,h:'Rafal gađa pet polja u križ.'},
+ izv:{s:0,n:'Izviđač',c:1,u:1,b:2,h:'Izviđač otkriva devet polja, ali ne puca.'},
+ red:{n:'Trojka',u:2,b:3,t:'v',a:['→','↓'],h:'Trojka gađa tri polja u nizu.'},
+ dij:{n:'Dijagonala',u:4,b:2,t:'v',a:['↘','↗'],h:'Dijagonala gađa pet polja ukoso.'},
+ kaz:{n:'Kazetna',u:6,b:2,h:'Kazetna gađa jedno polje. Ako pogodi, rasprsne se na svih osam oko njega.'},
+ tor:{s:3,n:'Torpedo',c:2,u:8,b:2,t:'v',a:['↑','→'],h:'Torpedo plovi cijelim stupcem i pogađa prvi brod na putu.'},
+ cik:{n:'Cik-cak',u:10,b:2,t:'v',a:['→','↓'],h:'Cik-cak vijuga kroz tri reda i gađa sedam polja.'},
+ son:{n:'Sonar',u:12,b:2,t:'f',h:'Sonar bilo gdje na moru otkriva po jedno polje na dva broda.'},
+ zra:{n:'Zračni napad',u:14,b:2,t:'v',a:['→','↓'],h:'Avion preleti cijeli red i bombardira svako drugo polje.'},
+ sah:{n:'Šahovnica',u:17,b:1,h:'Šahovnica gađa svako drugo polje na površini pet puta pet.'},
+ tes:{n:'Teška',u:20,b:1,h:'Teška raketa gađa svih devet polja oko nišana.'},
+ kis:{n:'Kiša',u:23,b:1,t:'f',h:'Kiša raketa gađa dvanaest nasumičnih polja.'},
+ nav:{n:'Navođena',u:26,b:2,h:'Navođena raketa skreće na brod do dva polja od nišana.'}};
+const ORD=Object.keys(WEP).filter(k=>WEP[k].u).sort((a,b)=>WEP[a].u-WEP[b].u),SEAS=['Jadran','Sredozemlje','Atlantik','Tihi ocean','Ledeno more'];
 /* side of the square sea, 10 in quick battle; the campaign starts small and grows. Squares are always numbered x+y*10 */
 let Z=10;const ALL=()=>[...Array(100).keys()].filter(c=>c%10<Z&&c<Z*10);
 /* campaign level 1-30: enemy fleet, supplies of both sides and how well the enemy aims */
-function level(nn){const n=old40(nn),own=ORD.filter(k=>WEP[k].u<=n),w={},e={};let pick=own.slice(-1);if(own.length>5){const rest=own.slice(0,-1);if(!['izv','son'].includes(pick[0]))pick.push(n%2&&rest.includes('son')?'son':'izv');for(let i=0;pick.length<5;i++){const k=rest[(n*3+i)%rest.length];if(!pick.includes(k))pick.push(k)}}else pick=own;
- for(const k of ORD)if(pick.includes(k))w[k]=(['dup','red'].includes(k)?2:1)+EXTRA.filter(x=>n>=x).length;
- const ek=['raf','tor','izv','red','bok','tes'];for(let i=0;i<Math.max(0,Math.floor((n-6)/8));i++){const k=ek[(i+n)%(n<28?4:6)];e[k]=(e[k]||0)+1}
- const f=n<4?[1,2,4]:n<9?[1,2,3,4]:[0,1,2,3,4];if(n>18)f.push(4);if(n>26)f.push(2);if(n>34)f.push(4);if(n>31&&nn%6===0){f.push(5);w.son=(w.son||0)+2}/* a one-square boat needs sonar */
- return{n:nn,rad:radarOf(nn),w,e,f,z:n<5?7:n<13?8:n<25?9:10,q:n<=14?[0,1,(n-1)/13]:[1,2,(n-14)/50],nw:ORD.filter(k=>WEP[k].u<=n&&(nn===1||WEP[k].u>old40(nn-1))).pop()}}
+function level(nn){const n=old40(nn),own=ORD.filter(k=>WEP[k].u<=nn),w={},e={};
+ /* w: what you could take along; slots: how many kinds you may */
+ for(const k of own)w[k]=WEP[k].b+EXTRA.filter(x=>nn>=x&&x>WEP[k].u).length;
+ const ek=['tor','izv','red','dij','zra','cik','tes'],kinds=nn<18?4:nn<25?6:7;for(let i=0;i<Math.max(0,Math.floor((n-6)/9));i++){const k=ek[(i+nn)%kinds];e[k]=(e[k]||0)+1}
+ const f=n<4?[1,2,4]:n<9?[1,2,3,4]:[0,1,2,3,4];if(n>18)f.push(4);if(n>26)f.push(2);if(n>34)f.push(4);
+ return{n:nn,rad:radarOf(nn),w,slots:nn>18?4:3,e,f,z:n<5?7:n<13?8:n<25?9:10,q:n<=27?[0,1,(n-1)/26]:[1,2,(n-27)/80],nw:own.find(k=>WEP[k].u===nn)}}
+/* kinds to carry: last choice, but a new weapon always gets a place */
+function loadout(L){const own=Object.keys(L.w);let q=(st.eq||[]).filter(k=>L.w[k]);if(L.nw)q=[...q.filter(k=>k!==L.nw),L.nw];for(const k of own.reverse())if(q.length<L.slots&&!q.includes(k))q.unshift(k);return q.slice(-L.slots)}
 /* radar: every sea has a weaker one. k: full sea, quad = a quarter, line = one row or column; d: seconds on screen; jam: false echoes; n: hits that charge it, fewer where it is weaker */
 const radarOf=n=>{const j=(n-1)%6;return[{k:'full',n:5,d:(10-j)/10,jam:0},{k:'quad',n:5,d:(20-j)/20,jam:0},{k:'quad',n:4,d:1,jam:j>3?2:1},{k:'line',n:4,d:1.2,jam:0},{k:'line',n:3,d:1,jam:1}][(n-1)/6|0]};
 /* squares the radar covers when aimed at c; v: column instead of row */
@@ -27,7 +42,7 @@ function radarReg(k,c,v){if(k==='full')return ALL();const x=c%10,y=c/10|0;if(k==
 /* echoes: runs of squares where ships still hide, and false ones which look just the same */
 function echoes(b,reg,jam){const In=new Set(reg),o=[];for(const s of b.ships){if(s.h===s.n)continue;let run=[];for(const c of cells(s)){if(In.has(c)&&!b.shot[c])run.push(c);else if(run.length){o.push(run);run=[]}}if(run.length)o.push(run)}
  const free=c=>In.has(c)&&!b.shot[c]&&b.seen[c]!==1&&!at(b,c)&&!o.some(r=>r.includes(c));for(let i=0,t=0;i<jam&&t<60;t++){const n=t>40?1:2+rnd(2),q=cells({x:reg[0]%10+rnd(Z),y:(reg[0]/10|0)+rnd(Z),v:rnd(2),n});if(q.every(free)){o.push(q);i++}}return o}
-const EXTRA=[20,28,33,37];
+const EXTRA=[11,18,24,28];
 
 /* ---------- rules ---------- */
 const cells=s=>Array.from({length:s.n},(_,i)=>s.v?s.x+(s.y+i)*10:s.x+i+s.y*10);
@@ -39,11 +54,14 @@ const at=(b,c)=>b.ships.find(s=>cells(s).includes(c)),alive=b=>b.ships.filter(s=
 function hit(b,c){if(b.shot[c])return null;const s=at(b,c);if(!s){b.shot[c]=1;return{c,r:1}}s.h++;b.shot[c]=2;if(s.h===s.n){for(const k of cells(s))b.shot[k]=3;return{c,r:3,s}}return{c,r:2}}
 const near=(c,full)=>{const x=c%10,y=c/10|0,o=[];for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if((full||!i||!j)&&x+i>=0&&x+i<Z&&y+j>=0&&y+j<Z)o.push(x+i+(y+j)*10);return o};
 function torPath(b,x,row){const p=[];for(let i=0;i<Z;i++){const c=row?i+x*10:x+(Z-1-i)*10;p.push(c);if(at(b,c)&&!b.shot[c])break}return p}
-const line=(c,n,v)=>{const x=c%10,y=c/10|0,o=[];for(let i=0;i<n;i++){const d=n===2?i:i-1,X=v?x:x+d,Y=v?y+d:y;if(X>=0&&Y>=0&&X<Z&&Y<Z)o.push(X+Y*10)}return o};
+/* weapon shapes as [dx,dy] from the aim, for the first direction; the second one swaps or mirrors them */
+const SHAPE={red:[-1,0,1].map(i=>[i,0]),dij:[-2,-1,0,1,2].map(i=>[i,i]),cik:[-3,-2,-1,0,1,2,3].map((i,j)=>[i,[-1,0,1,0][j%4]]),raf:[[0,0],[1,0],[-1,0],[0,1],[0,-1]],
+ tes:[-1,0,1].flatMap(y=>[-1,0,1].map(x=>[x,y])),sah:[-2,-1,0,1,2].flatMap(y=>[-2,-1,0,1,2].filter(x=>(x+y)%2===0).map(x=>[x,y]))};SHAPE.izv=SHAPE.tes;
+const shape=(k,c,v)=>SHAPE[k].map(([i,j])=>!v?[i,j]:k==='dij'?[i,-j]:[j,i]).map(([i,j])=>[c%10+i,(c/10|0)+j]).filter(([x,y])=>x>=0&&y>=0&&x<Z&&y<Z).map(([x,y])=>x+y*10);
+const row=(c,v)=>Array.from({length:Z},(_,i)=>v?c%10+i*10:i+(c/10|0)*10);
 /* squares shown under the aim, and the squares really hit */
-const foot=(k,c,v)=>k==='raf'?near(c):k==='izv'||k==='tes'?near(c,1):k==='tor'?torCol(c):k==='bok'?Array.from({length:Z},(_,i)=>i+(c/10|0)*10):k==='dup'?line(c,2,v):k==='red'?line(c,3,v):k==='son'||k==='kis'?[]:[c];
-const torCol=c=>Array.from({length:Z},(_,i)=>c%10+i*10);
-function targets(b,k,c,v){if(k==='tor')return torPath(b,c%10);if(k==='bok')return torPath(b,c/10|0,1);if(k==='kis'){const f=ALL().filter(q=>!b.shot[q]&&b.seen[q]!==1),o=[];while(f.length&&o.length<8)o.push(f.splice(rnd(f.length),1)[0]);return o}
+const foot=(k,c,v)=>SHAPE[k]?shape(k,c,v):k==='tor'?row(c,!v):k==='zra'?row(c,v).filter(q=>(v?(q/10|0)-(c/10|0):q%10-c%10)%2===0):k==='son'||k==='kis'?[]:[c];
+function targets(b,k,c,v){if(k==='tor')return v?torPath(b,c/10|0,1):torPath(b,c%10);if(k==='kis'){const f=ALL().filter(q=>!b.shot[q]&&b.seen[q]!==1),o=[];while(f.length&&o.length<12)o.push(f.splice(rnd(f.length),1)[0]);return o}
  if(k==='nav'){let best=c,m=9;for(const q of ALL()){const d=Math.max(Math.abs(q%10-c%10),Math.abs((q/10|0)-(c/10|0)));if(d<3&&d<m&&!b.shot[q]&&at(b,q)){m=d;best=q}}if(b.shot[best]){let n=99;for(const q of ALL()){const d=Math.hypot(q%10-c%10,(q/10|0)-(c/10|0));if(!b.shot[q]&&d<n){n=d;best=q}}}return[best]}return foot(k,c,v)}
 
 /* ---------- computer: counts how many ways the remaining ships could cover each square ---------- */
