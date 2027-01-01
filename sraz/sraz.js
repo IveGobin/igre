@@ -116,7 +116,7 @@ function pitaj(cat,br){return new Promise(done=>{
   if(!ai)$('qn').focus();if(ai||ok){const z=q;setTimeout(()=>{if(gotovo&&$('dq').open&&my==gen&&z==q)end(ok)},ai?4000:1000)}};
  $('j50').onclick=()=>{if(!p.j50||gotovo)return;p.j50--;shuf([...$('ans').children].filter(b=>b.dataset.x!='3')).slice(0,2).forEach(b=>b.classList.add('off'));gumbi()};
  $('jnew').onclick=()=>{if(!p.jn||gotovo)return;p.jn--;show()};
- document.onkeydown=e=>{const i='1234'.indexOf(e.key);if(!ai&&!gotovo&&i>=0&&e.key){const b=$('ans').children[i];if(!b.classList.contains('off'))odg(b)}};
+ document.onkeydown=e=>{/* držani Enter ne preskače prikaz točnog odgovora */if(e.repeat&&(e.key=='Enter'||e.key==' ')){e.preventDefault();return}const i='1234'.indexOf(e.key);if(!ai&&!gotovo&&i>=0&&e.key){const b=$('ans').children[i];if(!b.classList.contains('off'))odg(b)}};
  show();if(!$('dq').open)$('dq').showModal();$('dq').focus();
  if(ai)setTimeout(()=>{if(my!=gen||!$('dq').open)return;const ok=Math.random()<AI[ai][1]+(q[1]==1?.07:q[1]==3?-.12:0),B=[...$('ans').children];odg(ok?B.find(b=>b.dataset.x=='3'):shuf(B.filter(b=>b.dataset.x!='3'))[0])},1100)})}
 $('dq').addEventListener('cancel',e=>e.preventDefault());
@@ -148,7 +148,7 @@ async function potez(u,r,c){
 function sljedeci(){sel=null;do{G.turn++;if(G.turn>=G.pl.length){G.turn=0;G.kolo++}}while(!G.pl[G.turn].ziv);
  G.act=null;G.units.forEach(u=>u.mp=u.p==G.turn?u.cin:0);const P=G.pl[G.turn];
  crtaj();save();$('mt').textContent=P.ai?`${P.ime} je na potezu.`:`${P.ime}, na potezu si. Odaberi figuru.`;
- if(!G.units.some(can)){setTimeout(sljedeci,600);return}
+ if(!G.units.some(can)){const my=gen;busy=true;setTimeout(()=>{if(my==gen){busy=false;sljedeci()}},600);return}
  if(P.ai)racunalo()}
 async function racunalo(){
  const my=gen;busy=true;crtaj();await wait(500);if(my!=gen)return;busy=false;
