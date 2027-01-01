@@ -38,9 +38,9 @@ const pomak=e=>{let d=(e.clientX-mx0)/30;if(Math.abs(d)>1.25)mx0=e.clientX-Math.
 pm.onpointermove=e=>{if(e.pointerId==mid)pomak(e)};pm.onpointerup=pm.onpointercancel=e=>{if(e.pointerId==mid){mid=null;u.x=0;knob()}};
 /* nišan se vuče relativno, pa palac nikad ne pokriva metu; uz metu se malo uspori */
 for(const el of[pa,scr]){
- el.onpointerdown=e=>{if(!ig())return;e.preventDefault();if(e.pointerType=='mouse'){if(e.button==2)bomba();else{mis(e);G.puca=true}return}aid=e.pointerId;hvataj(el,aid);ax=e.clientX;ay=e.clientY;G.puca=true;pa.classList.add('on')};
- el.onpointermove=e=>{if(e.pointerType=='mouse'){if(ig())mis(e);return}if(e.pointerId!=aid||!ig())return;const dx=e.clientX-ax,dy=e.clientY-ay;ax=e.clientX;ay=e.clientY;const m=meta(G.cx,G.cy,G.T.pom),k=[1.15,1.6,2.15][st.brz]/sk*(m&&!m.b?.7:1)*(1+Math.min(.6,Math.hypot(dx,dy)/30));G.cx=cl(G.cx+dx*k,4,W-4);G.cy=cl(G.cy+dy*k,8,by-34)};
- el.onpointerup=el.onpointercancel=e=>{if(e.pointerType=='mouse')G.puca=false;else if(e.pointerId==aid)pusti()}}
+ el.onpointerdown=e=>{if(!ig())return;e.preventDefault();if(e.pointerType=='mouse'){mis(e);if(e.button==2)bomba();else if(!e.button)G.puca=true;return}aid=e.pointerId;hvataj(el,aid);ax=e.clientX;ay=e.clientY;G.puca=true;pa.classList.add('on')};
+ el.onpointermove=e=>{if(e.pointerType=='mouse'){/* druga tipka uz već pritisnutu javlja se kao pomak */if(ig()){mis(e);if(e.button==2&&e.buttons&2)bomba();G.puca=!!(e.buttons&1)||!!tip.KeyF}return}if(e.pointerId!=aid||!ig())return;const dx=e.clientX-ax,dy=e.clientY-ay;ax=e.clientX;ay=e.clientY;const m=meta(G.cx,G.cy,G.T.pom),k=[1.15,1.6,2.15][st.brz]/sk*(m&&!m.b?.7:1)*(1+Math.min(.6,Math.hypot(dx,dy)/30));G.cx=cl(G.cx+dx*k,4,W-4);G.cy=cl(G.cy+dy*k,8,by-34)};
+ el.onpointerup=el.onpointercancel=e=>{if(e.pointerType=='mouse')G.puca=!!tip.KeyF;else if(e.pointerId==aid)pusti()}}
 for(const n of['touchend','touchcancel'])addEventListener(n,e=>{if(e.touches.length)return;if(mid!=null){mid=null;u.x=0;knob()}if(aid!=null)pusti()},{passive:true});
 const pusti=()=>{aid=null;if(G)G.puca=!!tip.KeyF;pa.classList.remove('on')};
 function mis(e){const r=cv.getBoundingClientRect();G.cx=cl((e.clientX-r.left)/sk,4,W-4);G.cy=cl((e.clientY-r.top)/sk,8,by-34)}
