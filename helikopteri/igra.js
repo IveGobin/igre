@@ -9,18 +9,18 @@ const ek=(x,y,z=0)=>[(x-y)*PX,(x+y)*PY-z*PZ];
 function naTlo(sx,sy){const u=sx/PX;let s=sy/PY,n=0;while(n++<600){const h=tlo((s+u)/2,(s-u)/2),F=16*s-PZ*h;if(F>=sy-.3)break;s+=max(.02,(sy-F)/20)}return[(s+u)/2,(s-u)/2]}
 const ekranUSvijet=(x,y)=>[(x-W/2)/kam.z+kam.x,(y-Hh/2)/kam.z+kam.y];
 
-function noviLet(mi=0){if(!svijet||svijet.mi!==mi){gradiSvijet(mi);prepreke(svijet);ocisti(svijet)}if(!VAL)napraviMore();opremi();
+function noviLet(mi=0){const novo=svijet?.mi!==mi;if(!svijet||svijet.mi!==mi){gradiSvijet(mi);prepreke(svijet);ocisti(svijet)}if(!VAL)napraviMore();opremi();
  const[x,y]=svijet.pad;heli={x,y,z:tlo(x,y),vx:0,vy:0,vz:0,a:-.9,va:0,nos:0,bok:0,kut:0,ok:0,st:'tlo',px:0,py:0};cestice=[];vrijeme=0;poruka=null;
- let_={oz:svijet.m.oznake.map(([x,y,ime])=>({x,y,ime,ok:false,t:0})),t:0,krenuo:false,gotovo:false};if(svijet.m.etape&&zapis.nacin==='borba')novaBorba();else B=null;const e=ek(x,y,heli.z);kam.x=e[0];kam.y=e[1]}
+ let_={oz:svijet.m.oznake.map(([x,y,ime])=>({x,y,ime,ok:false,t:0})),t:0,krenuo:false,gotovo:false};if(svijet.m.etape&&zapis.nacin==='borba')novaBorba();else B=null;const e=ek(x,y,heli.z);kam.x=e[0];kam.y=e[1];/* pogled iz izbornika gotov je prije nego što nestane natpis */if(novo){const x=e[0]-W*.19,y=e[1]-60,a=W/2.5+60,b=Hh/2.5+30;komadi(svijet,x-a,y-b,x+a,y+b,true)}}
 const reci=(t,d=3)=>{poruka={t,d,u:0}};
 
 /* ---------- let ---------- */
 const UBR=13.2,OTP=1.5,VISL=2.45;
 function smijeSletjeti(x,y){let lo=9,hi=-9;for(const[a,b]of[[0,0],[.7,0],[-.7,0],[0,.5],[0,-.5]]){const h=uz(svijet.H,x+a,y+b);if(h<.04)return false;lo=min(lo,h);hi=max(hi,h)}if(hi-lo>.3)return false;for(const p of svijet.pred)if(abs(p.x-x)<3&&abs(p.y-y)<3&&hypot(p.x-x,p.y-y)<p.r*.8+.75)return false;return true}
-function slijetanje(){const h=heli;/* smjer koji se već drži ne prekida slijetanje */h.drzi=h.st==='let'?smjer().join():null;if(h.st==='tlo')h.st='diže';else if(h.st==='slijeće')h.st='let';else if(h.st==='let'){if(smijeSletjeti(h.x+h.vx*.45,h.y+h.vy*.45))h.st='slijeće';else{reci(jeVoda(h.x,h.y)?'Ispod je voda. Sleti na ravno tlo ili u bazu.':'Ovdje nema mjesta za slijetanje.');znak('ne')}}}
-const smjer=()=>[(tipke.has('KeyD')||tipke.has('ArrowRight'))-(tipke.has('KeyA')||tipke.has('ArrowLeft')),(tipke.has('KeyS')||tipke.has('ArrowDown'))-(tipke.has('KeyW')||tipke.has('ArrowUp'))];
+function slijetanje(){const h=heli;/* smjer koji se već drži ne prekida slijetanje */h.drzi=h.st==='let'?smjer().map(round).join():null;if(h.st==='tlo')h.st='diže';else if(h.st==='slijeće')h.st='let';else if(h.st==='let'){if(smijeSletjeti(h.x+h.vx*.45,h.y+h.vy*.45))h.st='slijeće';else{reci(jeVoda(h.x,h.y)?'Ispod je voda. Sleti na ravno tlo ili u bazu.':'Ovdje nema mjesta za slijetanje.');znak('ne')}}}
+const smjer=()=>[gp.x+(tipke.has('KeyD')||tipke.has('ArrowRight'))-(tipke.has('KeyA')||tipke.has('ArrowLeft')),gp.y+(tipke.has('KeyS')||tipke.has('ArrowDown'))-(tipke.has('KeyW')||tipke.has('ArrowUp'))];
 function korak(dt){vrijeme+=dt;const h=heli,igra=stanje==='let';if(!h)return;if(h.st==='pada'){borbaKorak(dt);ostalo(dt,igra);zvukRotora(h.mrtav?0:.7,3,1,!igra);kamera(dt);return}
- let ix=0,iy=0;if(igra){[ix,iy]=smjer();if(h.drzi){if(ix+','+iy===h.drzi)ix=iy=0;else h.drzi=null}}
+ let ix=0,iy=0;if(igra){[ix,iy]=smjer();if(h.drzi){if(smjer().map(round).join()===h.drzi)ix=iy=0;else h.drzi=null}}
  let ax=(ix+iy)*.7071,ay=(iy-ix)*.7071;const l=hypot(ax,ay);if(l>1){ax/=l;ay/=l}
  if(l&&h.st==='tlo')h.st='diže';if(l&&h.st==='slijeće')h.st='let';
  h.ok=clamp(h.ok+(h.st==='tlo'?-dt*.35:dt*.75),0,1);h.kut+=h.ok*h.ok*dt*23;
@@ -113,8 +113,8 @@ function tekst(t,x,y,v,c='#f3f1e6',p='left',d=600){X.font=d+' '+v+'px '+PIS;X.te
 const sat=t=>floor(t/60)+':'+String(floor(t%60)).padStart(2,'0');
 function sucelje(){const h=heli,S=svijet;X.setTransform(MJ,0,0,MJ,0,0);if(stanje==='izbornik')return;
  const pre=B?oznakeZad():let_.oz.filter(o=>!o.ok),dod=B?oznakeDod():[];
- if(B){tekst(S.m.ime,28,46,25,'#ffc53d');let y=74;const redovi=let_.gotovo?[['Misija je završena','#f3f1e6']]:B.sve?[['Vrati se u bazu i sleti na oznaku H (E)','#f3f1e6']]:[...B.zad.map(z=>[ZAD[z.t].red(z),z.gotov?'#5fe08f':'#f3f1e6']),...B.dod.map(z=>['Dodatno: '+ZAD[z.t].red(z),z.gotov?'#5fe08f':'#b9c4c0'])];for(const[t,c]of redovi){tekst(t,28,y,c==='#b9c4c0'?19:22,c);y+=27}tekst(sat(B.t)+'     Helikopteri: '+B.zivoti,28,y+2,19,'#cfd6cf');suceljeBorbe()}
- else{const n=let_.oz.length-pre.length;tekst('Probni let',28,46,25,'#ffc53d');tekst(let_.gotovo?'Let je završen':!let_.krenuo?'Kreni tipkama W, A, S, D':pre.length?'Preleti označene točke: '+n+' od '+let_.oz.length:'Sleti na oznaku H u bazi (tipka E)',28,74,22);if(let_.krenuo)tekst(sat(let_.t),28,102,22,'#cfd6cf')}
+ if(B){tekst(S.m.ime,28,46,25,'#ffc53d');let y=74;const redovi=let_.gotovo?[['Misija je završena','#f3f1e6']]:B.sve?[['Vrati se u bazu i sleti na oznaku H ('+tipka('E')+')','#f3f1e6']]:[...B.zad.map(z=>[ZAD[z.t].red(z),z.gotov?'#5fe08f':'#f3f1e6']),...B.dod.map(z=>['Dodatno: '+ZAD[z.t].red(z),z.gotov?'#5fe08f':'#b9c4c0'])];for(const[t,c]of redovi){tekst(t,28,y,c==='#b9c4c0'?19:22,c);y+=27}tekst(sat(B.t)+'     Helikopteri: '+B.zivoti,28,y+2,19,'#cfd6cf');suceljeBorbe()}
+ else{const n=let_.oz.length-pre.length;tekst('Probni let',28,46,25,'#ffc53d');tekst(let_.gotovo?'Let je završen':!let_.krenuo?gp.da?'Kreni lijevom palicom':'Kreni tipkama W, A, S, D':pre.length?'Preleti označene točke: '+n+' od '+let_.oz.length:'Sleti na oznaku H u bazi (tipka '+tipka('E')+')',28,74,22);if(let_.krenuo)tekst(sat(let_.t),28,102,22,'#cfd6cf')}
  /* brzina i visina */
  const v=round(hypot(h.vx,h.vy)*29),z=max(0,round((h.z-tlo(h.x,h.y))*16));tekst(v,92,Hh-32,44,'#f3f1e6','right',700);tekst('km/h',99,Hh-32,20,'#cfd6cf');tekst(z,206,Hh-32,44,'#f3f1e6','right',700);tekst('m',213,Hh-32,20,'#cfd6cf');
  /* mala karta */
@@ -130,5 +130,5 @@ function sucelje(){const h=heli,S=svijet;X.setTransform(MJ,0,0,MJ,0,0);if(stanje
  for(const o of cilj){const e=ek(o.x,o.y,tlo(o.x,o.y)),sx=(e[0]-kam.x)*kam.z+W/2,sy=(e[1]-kam.y)*kam.z+Hh/2;if(sx>40&&sx<W-40&&sy>40&&sy<Hh-40)continue;const dx=sx-W/2,dy=sy-Hh/2,q=min((W/2-56)/max(1e-6,abs(dx)),(Hh/2-60)/max(1e-6,abs(dy)));let ax=W/2+dx*q,ay=Hh/2+dy*q;if(ax>mx-30&&ay>my-30)ay=my-36;if(ax<(B?700:270)&&ay>Hh-150)ay=B?Hh-160:Hh-104;if(ax<480&&ay<(B?210:130))ay=B?214:136;if(B?.sef&&abs(ax-W/2)<340&&ay<110)ay=112;X.save();X.translate(ax,ay);X.rotate(atan2(dy,dx));X.globalAlpha=o===naj?1:.6;X.fillStyle=o.c||'#ffc53d';X.strokeStyle='#1b2529';X.lineWidth=3;X.beginPath();X.moveTo(17,0);X.lineTo(-9,12);X.lineTo(-4,0);X.lineTo(-9,-12);X.closePath();X.stroke();X.fill();X.restore();X.globalAlpha=1;
   if(o===naj){const des=ax>W*.7;tekst(o.ime+', '+(o.d*.016).toFixed(1).replace('.',',')+' km',ax+(des?-24:24),ay+(ay<100?28:-16),19,'#f3f1e6',des?'right':'left')}}
  if(poruka){const u=min(1,poruka.u*5,(poruka.d-poruka.u)*3);X.globalAlpha=max(0,u);tekst(poruka.t,W/2,Hh*.2,30,'#fff','center');X.globalAlpha=1}
- if(h.st==='tlo'&&!let_.krenuo)tekst(B?'W A S D  let      Miš  cilja      E  slijetanje      Kotačić  zum':'W A S D  let      Miš  smjer nosa      E  slijetanje      Kotačić  zum',W/2,B?Hh*.8:Hh-36,22,'#f3f1e6','center');
+ if(h.st==='tlo'&&!let_.krenuo)tekst(gp.da?'Lijeva palica  let      Desna palica  nišan      A  slijetanje      Križić  zum':B?'W A S D  let      Miš  cilja      E  slijetanje      Kotačić  zum':'W A S D  let      Miš  smjer nosa      E  slijetanje      Kotačić  zum',W/2,B?Hh*.8:Hh-36,22,'#f3f1e6','center');
  if(mis.ima&&stanje==='let'){const{x,y}=mis;for(const[w,c]of[[5,'rgba(12,20,24,.6)'],[2.2,B?.meta?'#ff5a3c':'#fff']]){X.lineWidth=w;X.strokeStyle=c;X.beginPath();X.arc(x,y,13,0,7);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){X.moveTo(x+a*9,y+b*9);X.lineTo(x+a*19,y+b*19)}X.stroke()}X.fillStyle='#fff';X.fillRect(x-1.2,y-1.2,2.4,2.4)}}

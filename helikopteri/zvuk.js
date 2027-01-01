@@ -1,4 +1,4 @@
-/* Helikopteri: zvuk iz oscilatora i šuma. Rotor, borba, znakovi i dvije skladbe koje se sviraju uživo iz nota. */
+/* Helikopteri: zvuk iz oscilatora i šuma. Rotor, borba i znakovi; glazba je u glazba.js. */
 'use strict';
 let zapis={rotor:.5,efekti:.7,glazba:.5,pjesma:'akcija',tezina:1,nacin:'borba',tih:false,zum:1,rekord:0};
 try{Object.assign(zapis,JSON.parse(localStorage.getItem('helikopteri')||'{}'))}catch{}
@@ -29,26 +29,4 @@ function pucanj(n,d=0){if(!ac||ac.state!=='running')return;const t=ac.currentTim
  mamci:()=>{for(let i=0;i<4;i++)prasak(t+i*.07,.2,.35,5200,1400,'highpass')},uzbuna:()=>{ton('square',1180,1180,t,.09,.16);ton('square',1180,1180,t+.14,.09,.16)},gorivo:()=>{ton('triangle',520,520,t,.14,.3);ton('triangle',392,392,t+.18,.2,.3)},
  uzmi:()=>[440,587,740].forEach((f,i)=>ton('triangle',f,f,t+i*.07,.2,.3)),lovi:()=>ton('sine',1500,1500,t,.05,.1),prazno:()=>ton('square',140,120,t,.06,.12)})[n]?.()}
 
-/* ---------- glazba ---------- */
-const PJESME={akcija:'Akcijska',mirna:'Mirna ambijentalna',nema:'Bez glazbe'};if(!PJESME[zapis.pjesma])zapis.pjesma='akcija';
-let napetost=0,nap=0,gKor=0,gT=0,gSvira='';
-const hz=n=>440*2**((n-69)/12);
-/* nota s filtrom: a nalet, lp otvor filtra, j udio jeke */
-function nota(v,n,t,d,g,{a=.01,lp=2000,j=0,raz=0}={}){const o=ac.createOscillator(),b=ac.createBiquadFilter(),k=ac.createGain();o.type=v;o.frequency.value=hz(n);o.detune.value=raz;b.type='lowpass';b.frequency.setValueAtTime(lp,t);b.frequency.exponentialRampToValueAtTime(max(80,lp*.45),t+d);k.gain.setValueAtTime(0,t);k.gain.linearRampToValueAtTime(g,t+a);k.gain.setValueAtTime(g,max(t+a,t+d*.6));k.gain.linearRampToValueAtTime(.0001,t+d);o.connect(b);b.connect(k);k.connect(grG);if(j){const e=ac.createGain();e.gain.value=j;k.connect(e);e.connect(jeka)}o.start(t);o.stop(t+d+.03)}
-/* teme: [korak od 16, nota, trajanje u koracima] po taktu */
-const TEMA=[[[0,62,6],[6,65,2],[8,69,8]],[[0,70,6],[6,69,2],[8,65,8]],[[0,65,6],[6,67,2],[8,69,4],[12,72,4]],[[0,67,10],[12,64,4]],[[0,62,6],[6,65,2],[8,74,8]],[[0,72,4],[4,70,4],[8,69,8]],[[0,69,6],[6,67,2],[8,65,8]],[[0,64,8],[8,61,8]]];
-const AKORDI=[[38,[50,57,62,65]],[34,[50,53,58,62]],[41,[53,57,60,65]],[36,[52,55,60,64]],[38,[50,57,62,65]],[34,[53,58,62,65]],[31,[50,55,58,62]],[33,[49,52,57,64]]];
-const MIRNI=[[33,[57,60,64,71]],[41,[57,60,65,67]],[36,[55,60,62,64]],[40,[55,59,62,66]]];
-function sviraj(){if(!ac||ac.state!=='running'||zapis.pjesma==='nema'||zapis.glazba<=0)return;const t0=ac.currentTime;if(gSvira!==zapis.pjesma){gSvira=zapis.pjesma;gKor=0;gT=t0+.1}if(gT<t0-.4)gT=t0+.05;nap+=(napetost-nap)*.03;
- while(gT<t0+.26){if(gSvira==='akcija'){const k=60/114/4,s=gKor%16,b=floor(gKor/16)%8,dio=floor(gKor/128)%2,[r,A]=AKORDI[b],t=gT,J=nap>.25,Jj=nap>.6;
-   if(s===0)for(const n of A){nota('sawtooth',n,t,k*17,.045,{a:.35,lp:700+nap*900,j:.5,raz:-7});nota('sawtooth',n,t,k*17,.045,{a:.35,lp:700+nap*900,raz:7})}
-   if(s%2===0)nota('sawtooth',r+(s===6||s===14?12:0),t,k*1.7,.20,{lp:280+nap*420});if(s===0||s===8)nota('sine',r,t,k*5,.28,{lp:400});
-   if(s===0||s===8||(J&&s===10)||(Jj&&s===3)){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.11);g.gain.setValueAtTime(.55+nap*.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(grG);o.start(t);o.stop(t+.22)}
-   if(J&&(s===4||s===12)){prasak(t,.17,.34+nap*.16,3600,900,'bandpass',.6,grG);prasak(t,.1,.2,1400,300,'lowpass',.7,grG)}if(J?s%2===0:s%4===2)prasak(t,s%4===2?.07:.035,.10+nap*.06,8500,6500,'highpass',.7,grG);if(Jj&&b%4===3&&s>11)prasak(t,.11,.36,500+s*60,160,'lowpass',1,grG);
-   if(Jj&&s%2===1)nota('square',A[(s>>1)%4]+12,t,k*.9,.028,{lp:1800,j:.3});
-   if(dio||nap>.4)for(const[q,n,d]of TEMA[b])if(q===s){nota('sawtooth',n,t,k*d,.085,{a:.04,lp:1500+nap*700,j:.5});nota('triangle',n-12,t,k*d,.10,{a:.03,lp:1200,j:.3})}
-   gT+=k}
-  else{const k=60/60/4,s=gKor%32,b=floor(gKor/32)%4,[r,A]=MIRNI[b],t=gT;if(s===0){nota('sine',r,t,k*33,.22,{a:1.6,lp:300});A.forEach((n,i)=>{nota('triangle',n,t+i*.25,k*33,.085,{a:2,lp:900,j:.8,raz:-5});nota('sine',n+12,t+i*.25,k*30,.03,{a:3,lp:2200,j:.8,raz:5})})}
-   if(s%4===0&&random()<.42){const n=[69,71,72,74,76,79,81][floor(random()*7)];nota('sine',n,t,2.2,.085,{a:.01,lp:3500,j:1});nota('sine',n+12,t,1.2,.022,{a:.01,lp:5000,j:1})}if(s===16&&random()<.5)nota('triangle',A[1]-12,t,k*14,.09,{a:.8,lp:700,j:.6});gT+=k}
-  gKor++}}
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(!zapis.tih)ac.resume().catch(()=>{})});

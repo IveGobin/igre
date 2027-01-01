@@ -45,7 +45,7 @@ MISIJE.push(
  neprijatelji:[['depo',90,38,{g:'D'}],['pz',92.6,40],['raketni',87.4,39.6],['vojnici',91,35],['depo',108,60,{g:'D'}],['pz',105.4,61.6],['raketni',110.6,61.8],['vojnici',108,57],['depo',90,112,{g:'D'}],['pz',92.6,114],['vojnici',87.4,113.6],['raketni',90,108.8],['depo',36,98,{g:'D'}],['pz',33.6,100],['vojnici',38.6,99.6],['radar',34,95.4],
   ['tenk','c1',.45,.08],['tenk','c2',.3,.08],['dzip','c1',.2,.12],['dzip','c1',.7,.12],['dzip','c2',.6,.15],['dzip','c0',.55,.08],['pz',110.4,113.6],['vojnici',36.4,27.6]],
  zalihe:[['G',78,56],['G',118,92],['G',52,104],['G',22,42],['S',60,84],['S',96,72],['S',74,38],['S',70,112],['O',80,92],['O',50,56],['O',118,50]]},
-{ime:'Posljednja utvrda',mjesto:'Crni rt',vrsta:'tvrdava',noc:'#c9a09a',jac:1.22,par:600,nagrada:5000,sjeme:211,
+{ime:'Posljednja utvrda',mjesto:'Crni rt',vrsta:'tvrdava',noc:'#c9a09a',jac:1.1,par:600,nagrada:5000,sjeme:211,
  opis:['Ostao je samo Crni rt. Iza zidina Kordas je dovršio divovski top kojim može pogoditi svaki grad na obali.','Oslijepi mu radare i rakete, dopremi eksploziv do južnih vrata, a onda završi ovaj rat.'],
  etape:[[{t:'unisti',g:'V',ime:'Uništi vanjsku obranu',kad:'Vanjska obrana je pala. Eksploziv te čeka u bazi.'}],[{t:'teret',ime:'Donesi eksploziv do južnih vrata',od:[126.5,121.5],do:[66,79.6],rusi:'K'}],[{t:'sef',sef:'utvrda',ime:'Uništi Kordasovu utvrdu',najava:'Štit pokreću četiri generatora. Uništi ih.',x:66,y:60}]],
  dodatno:[{t:'unisti',g:'D',ime:'Skladište na sjevernom rtu'}],

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Helikopteri</title>
-<meta name="claude:search" content="Helikopteri su izometrijska vojna igra na hrvatskom za računalo. Igrač tipkovnicom i mišem upravlja borbenim helikopterom iznad otočja, sela, cesta i mora.">
+<meta name="claude:search" content="Helikopteri su izometrijska vojna igra na hrvatskom za računalo. Igrač tipkovnicom i mišem ili gamepadom vodi četiri helikoptera kroz kampanju od 12 misija iznad otočja, pustinje, planina, prašume, grada i naftnih polja: uništava, spašava vitlom, prati konvoje i ruši bossove. Ima hangar s nadogradnjama, tri težine i izbor glazbe.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Saira:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="stil.css?v=8">
+<link rel="stylesheet" href="stil.css?v=10">
 </head>
 <body>
 <canvas id="c" aria-label="Igra Helikopteri"></canvas>
@@ -19,9 +19,9 @@
   <div class="izb" id="nac"></div><div id="mis"></div><div class="izb" id="tez"></div>
   <div class="akc"><button class="go" id="poleti" data-a="dalje">Poleti</button><button id="ih" data-a="hangar"></button><button data-a="cijeli">Cijeli zaslon</button><button data-a="tiho"></button></div>
   <p id="rek"></p>
-  <dl><dt>W A S D</dt><dd>let</dd><dt>Miš</dt><dd>lijevi gumb top, desni rakete</dd><dt>Razmaknica</dt><dd>vođena raketa</dd><dt>Q</dt><dd>mamci protiv raketa</dd><dt>E</dt><dd>slijetanje i uzlet</dd><dt>Esc</dt><dd>pauza</dd></dl>
+  <dl><dt>W A S D</dt><dd>let</dd><dt>Miš</dt><dd>lijevi gumb top, desni rakete</dd><dt>Razmaknica</dt><dd>vođena raketa</dd><dt>Q</dt><dd>mamci protiv raketa</dd><dt>E</dt><dd>slijetanje i uzlet</dd><dt>Esc</dt><dd>pauza</dd><dt>Gamepad</dt><dd class="sir2">palice let i nišan, RT top, LT rakete, RB vođena, B mamci, A slijetanje</dd></dl>
   <div class="klizaci"></div>
-  <p id="mob">Igra je samo za računalo, treba joj tipkovnica i miš.</p>
+  <p id="mob">Igra je samo za računalo, treba joj tipkovnica i miš ili gamepad.</p>
 </div></main>
 
 <div class="ploca sred sir" id="brifing" hidden><div><p id="bb"></p><h2 id="bn"></h2>
@@ -43,6 +43,6 @@
 <div class="ploca sred" id="kraj" hidden><div><h2 id="kn"></h2><p id="kr"></p><div id="kv"></div><div id="kz"></div><p id="kh"></p>
   <div class="akc"><button class="go" id="ki" data-a="iduca">Sljedeća misija</button><button id="kg" data-a="hangar">Hangar</button><button id="ka" data-a="kreni">Leti ponovno</button><button data-a="izbornik">Izbornik</button></div></div></div>
 
-<script src="mreza.js?v=8"></script><script src="modeli.js?v=8"></script><script src="podaci.js?v=8"></script><script src="podneblja.js?v=8"></script><script src="misije2.js?v=8"></script><script src="misije3.js?v=8"></script><script src="krajolici.js?v=8"></script><script src="zvuk.js?v=8"></script><script src="hangar.js?v=8"></script><script src="borba.js?v=8"></script><script src="zadaci.js?v=8"></script><script src="sefovi.js?v=8"></script><script src="sefovi2.js?v=8"></script><script src="sefovi3.js?v=8"></script><script src="igra.js?v=8"></script><script src="ui.js?v=8"></script>
+<script src="mreza.js?v=10"></script><script src="modeli.js?v=10"></script><script src="podaci.js?v=10"></script><script src="podneblja.js?v=10"></script><script src="misije2.js?v=10"></script><script src="misije3.js?v=10"></script><script src="krajolici.js?v=10"></script><script src="zvuk.js?v=10"></script><script src="glazba.js?v=10"></script><script src="hangar.js?v=10"></script><script src="borba.js?v=10"></script><script src="zadaci.js?v=10"></script><script src="sefovi.js?v=10"></script><script src="sefovi2.js?v=10"></script><script src="sefovi3.js?v=10"></script><script src="gamepad.js?v=10"></script><script src="igra.js?v=10"></script><script src="ui.js?v=10"></script>
 </body>
 </html>

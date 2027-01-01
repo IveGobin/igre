@@ -45,17 +45,18 @@ document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;z
 document.addEventListener('change',e=>{if(e.target.matches?.('[data-p]')){zapis.pjesma=e.target.value;spremi();zvukKreni();oznaci();return}if(e.target.dataset?.k==='efekti'){zvukKreni();znak('oznaka')}});
 const otvoriHangar=()=>{$('hangar').dataset.iz=!$('kraj').hidden&&!$('ki').hidden&&svijet.mi<MISIJE.length-1?'iduca':$('brifing').hidden?'izbornik':'brifing';noviLet(karta_());stanje='izbornik';uHangar()};
 document.addEventListener('click',e=>{const a=e.target.closest?.('[data-a]')?.dataset.a;if(a)({kreni,dalje,iduca,brifing,hangar:otvoriHangar,natrag:izHangara,nastavi,izbornik:uIzbornik,cijeli,tiho,pauza})[a]?.()});
-addEventListener('keydown',e=>{const k=e.code;if(e.ctrlKey||e.altKey||e.metaKey)return;if(k==='KeyF'){e.repeat||cijeli();return}if(k==='KeyM'){e.repeat||tiho();return}
- if(k==='Escape'||k==='KeyP'){if(!e.repeat){if(stanje==='let')pauza();else if(stanje==='pauza')nastavi();else if(k==='Escape'){if(!$('hangar').hidden)izHangara();else if(!$('brifing').hidden||!$('zavrsnica').hidden)uIzbornik()}}return}
+const natragEsc=()=>{if(!$('hangar').hidden)izHangara();else if(!$('brifing').hidden||!$('zavrsnica').hidden)uIzbornik()};
+addEventListener('keydown',e=>{const k=e.code;if(stanje==='let')gp.da=false;if(e.ctrlKey||e.altKey||e.metaKey)return;if(k==='KeyF'){e.repeat||cijeli();return}if(k==='KeyM'){e.repeat||tiho();return}
+ if(k==='Escape'||k==='KeyP'){if(!e.repeat){if(stanje==='let')pauza();else if(stanje==='pauza')nastavi();else if(k==='Escape')natragEsc()}return}
  if(stanje!=='let')return;if(/^(Arrow|Space|Tab)/.test(k))e.preventDefault();if(k==='KeyE'&&!e.repeat)slijetanje();if(B&&!e.repeat){if(k==='Space')vodena();if(k==='KeyQ')pustiMamce()}if(k==='KeyR'&&!e.repeat&&let_.gotovo)kreni();tipke.add(k)});
 addEventListener('keyup',e=>tipke.delete(e.code));addEventListener('blur',()=>{tipke.clear();pauza()});
-addEventListener('mousemove',e=>{mis.x=e.clientX/innerWidth*W;mis.y=e.clientY/innerHeight*Hh;mis.ima=true});
+addEventListener('mousemove',e=>{mis.x=e.clientX/innerWidth*W;mis.y=e.clientY/innerHeight*Hh;mis.ima=true;if(e.movementX||e.movementY)gp.da=false});
 addEventListener('mousedown',e=>{if(stanje==='let'&&e.target===pl)tipke.add('Mouse'+e.button)});addEventListener('mouseup',e=>tipke.delete('Mouse'+e.button));
 addEventListener('wheel',e=>{if(stanje!=='let'||!e.deltaY)return;zapis.zum=clamp(zapis.zum*(e.deltaY>0?.92:1.087),.75,1.4);spremi()},{passive:true});
 addEventListener('contextmenu',e=>stanje==='let'&&e.preventDefault());
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stanje==='let')pauza()});
 let zad=0;window.heli_={rucno:false};
-function petlja(t){requestAnimationFrame(petlja);if(window.heli_.rucno)return;const d=zad?min(.1,(t-zad)/1000):.016;zad=t;if(stanje!=='pauza'&&stanje!=='kraj'){const n=ceil(d/.0168);for(let i=0;i<n;i++)korak(d/n);mirno=0}else if(++mirno>4)return;/* u pauzi slika stoji, pa se ne crta ponovno */scena();sucelje();pripremi(stanje==='izbornik'?7:1.5)}
+function petlja(t){requestAnimationFrame(petlja);if(window.heli_.rucno)return;const d=zad?min(.1,(t-zad)/1000):.016;zad=t;gpKorak(d);if(stanje!=='pauza'&&stanje!=='kraj'){const n=ceil(d/.0168);for(let i=0;i<n;i++)korak(d/n);mirno=0}else if(++mirno>4)return;/* u pauzi slika stoji, pa se ne crta ponovno */scena();sucelje();pripremi(stanje==='izbornik'?7:1.5)}
 velicina();oznaci();
 /* prvo se pokaže natpis učitavanja, pa se gradi teren */
 requestAnimationFrame(()=>setTimeout(()=>{uIzbornik();$('ucitavanje').remove();requestAnimationFrame(petlja)},30));

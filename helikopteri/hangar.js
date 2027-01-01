@@ -63,11 +63,11 @@ const NAD={motor:{ime:'Motor',opis:'+5 % brzine',f:(h)=>{h.brz*=1.05}},
  vitlo:{ime:'Vitlo',opis:'30 % brže i dohvaća dalje',f:h=>{h.vitlo*=1.3;h.doh+=.25}},
  strijelac:{ime:'Strijelci na vratima',opis:'+35 % štete',f:h=>{h.str*=1.35}},
  prikriv:{ime:'Prikrivenost',opis:'protivnici te vide s 6 % manje udaljenosti',f:h=>{h.vid-=.06}}};
-const CIJENE=[300,600,1000];
+const CIJENE=[400,900,1700];
 const HELIKOPTERI=[
  {ime:'Lasta',uloga:'Laki izviđač',opis:'Okretan i štedljiv. Nadogradnje su najjeftinije.',mod:()=>{const M=vjetrusa();M.rotori=[[0,0,1.13,1.32,4,1]];M.svj=[.62,.44,[-1.86,0,1.04]];M.plat=196;return M},nakon:0,cj:.8,oklop:100,gorivo:100,top:400,rakete:24,vodene:6,mamci:8,mjesta:6,brz:1,nosi:.72,topS:4,rakS:36,vodS:200,trosi:.85,vid:1,vitlo:1,doh:0,str:0,tijelo:.58,lans:[.35,.52,.285],cijev:[.95,0,.1],ton:1,nOk:15,nad:['motor','oklop','top','vodene','mamci']},
  {ime:'Grom',uloga:'Jurišni helikopter',opis:'Jak oklop, teži top i najviše raketa. Nešto je sporiji.',mod:()=>srsen(),nakon:2,cj:1,oklop:150,gorivo:100,top:500,rakete:38,vodene:8,mamci:8,mjesta:2,brz:.92,nosi:.68,topS:5.2,rakS:42,vodS:220,trosi:1,vid:1,vitlo:1,doh:0,str:0,tijelo:.62,lans:[.35,.66,.3],cijev:[1.6,0,.13],ton:.88,nOk:25,nad:['oklop','top','rakete','vodene','spremnik']},
- {ime:'Debeljko',uloga:'Transportni helikopter',opis:'Prima 14 ljudi, teret ga gotovo ne usporava, a strijelci na vratima sami gađaju protivnike.',mod:()=>bura(),nakon:3,cj:1,oklop:200,gorivo:150,top:300,rakete:14,vodene:4,mamci:14,mjesta:14,brz:.88,nosi:.93,topS:4,rakS:36,vodS:200,trosi:1.15,vid:1,vitlo:1.6,doh:.4,str:3.2,tijelo:.85,lans:[.3,.72,.24],cijev:[1.8,0,.3],ton:.7,nOk:30,nad:['oklop','strijelac','vitlo','rakete','mamci']},
+ {ime:'Debeljko',uloga:'Transportni helikopter',opis:'Prima 14 ljudi, teret ga gotovo ne usporava, a strijelci na vratima sami gađaju protivnike.',mod:()=>bura(),nakon:3,cj:1,oklop:240,gorivo:150,top:450,rakete:22,vodene:6,mamci:14,mjesta:14,brz:.88,nosi:.93,topS:4,rakS:36,vodS:200,trosi:1.15,vid:1,vitlo:1.6,doh:.4,str:5,tijelo:.68,lans:[.3,.72,.24],cijev:[1.8,0,.3],ton:.7,nOk:30,nad:['oklop','strijelac','vitlo','rakete','mamci']},
  {ime:'Munja',uloga:'Pokusni helikopter',opis:'Najbrži i teško uočljiv: protivnici ga vide tek iz blizine.',mod:munja,nakon:8,cj:1.3,oklop:120,gorivo:110,top:450,rakete:28,vodene:10,mamci:10,mjesta:4,brz:1.14,nosi:.75,topS:5,rakS:40,vodS:240,trosi:1,vid:.76,vitlo:1.2,doh:.1,str:0,tijelo:.55,lans:[.15,.55,.28],cijev:[1.42,0,.19],ton:1.25,nOk:18,nad:['motor','prikriv','oklop','top','vodene']}];
 
 /* ---------- stanje ---------- */
