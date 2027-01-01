@@ -33,7 +33,7 @@ const TRAITS={
  mine:{n:'Miner',d:'ostavlja iznenađenja',w:'ulje'},cist:{n:'Čistunac',d:'samo vozi, i to brzo',w:'dim'},lud:{n:'Luđak',d:'nepredvidiv, stalno na turbu',w:'rak'}};
 const TYPES={
  utrka:{n:'Utrka',d:'Prvi kroz cilj.'},elim:{n:'Eliminacija',d:'Na kraju svakog kruga ispada zadnji.'},
- arena:{n:'Arena',d:'Bez krugova. Pobjeđuje zadnji koji ostane u pogonu.'},bijeg:{n:'Bijeg od policije',d:'Izdrži dva kruga dok te patrole love. Svaki krug stiže nova.'},
+ arena:{n:'Arena',d:'Bez krugova. Pobjeđuje zadnji koji ostane u pogonu.'},bijeg:{n:'Bijeg od policije',d:'Izdrži do cilja dok te patrole love. Svaki krug stiže nova.'},
  duh:{n:'Protiv duha',d:'Sam na stazi, protiv svog najboljeg kruga.'}};
 const MARKET=[
  {k:'mines',n:'Mine',d:'Šest komada za jednu utrku. Ostavljaš ih iza sebe.',c:[250,700,2000]},
