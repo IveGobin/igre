@@ -9,7 +9,7 @@ const ek=(x,y,z=0)=>[(x-y)*PX,(x+y)*PY-z*PZ];
 function naTlo(sx,sy){const u=sx/PX;let s=sy/PY,n=0;while(n++<600){const h=tlo((s+u)/2,(s-u)/2),F=16*s-PZ*h;if(F>=sy-.3)break;s+=max(.02,(sy-F)/20)}return[(s+u)/2,(s-u)/2]}
 const ekranUSvijet=(x,y)=>[(x-W/2)/kam.z+kam.x,(y-Hh/2)/kam.z+kam.y];
 
-function noviLet(mi=0){if(!svijet||svijet.mi!==mi){gradiSvijet(mi);prepreke(svijet)}if(!VAL)napraviMore();if(!MOD)MOD=vjetrusa();
+function noviLet(mi=0){if(!svijet||svijet.mi!==mi){gradiSvijet(mi);prepreke(svijet)}if(!VAL)napraviMore();opremi();
  const[x,y]=svijet.pad;heli={x,y,z:tlo(x,y),vx:0,vy:0,vz:0,a:-.9,va:0,nos:0,bok:0,kut:0,ok:0,st:'tlo',px:0,py:0};cestice=[];vrijeme=0;poruka=null;
  let_={oz:svijet.m.oznake.map(([x,y,ime])=>({x,y,ime,ok:false,t:0})),t:0,krenuo:false,gotovo:false};if(svijet.m.etape&&zapis.nacin==='borba')novaBorba();else B=null;const e=ek(x,y,heli.z);kam.x=e[0];kam.y=e[1]}
 const reci=(t,d=3)=>{poruka={t,d,u:0}};
@@ -26,7 +26,7 @@ function korak(dt){vrijeme+=dt;const h=heli,igra=stanje==='let';if(!h)return;if(
  const dno=tlo(h.x,h.y);
  if(h.st==='diže'&&h.ok>.92){h.st='let';if(!let_.krenuo&&igra){let_.krenuo=true}}
  const leti=h.st==='let'||h.st==='slijeće',C=cos(h.a),S=sin(h.a);
- if(leti){const visi=clamp((h.z-dno)/.8,0,1);if(h.st==='slijeće'){ax=ay=0;const px=svijet.pad[0]-h.x,py=svijet.pad[1]-h.y;if(hypot(px,py)<3.4){ax=clamp(px*.5,-.5,.5);ay=clamp(py*.5,-.5,.5)}}const ub=UBR*(B?.visi?.72:1);ax*=ub*visi;ay*=ub*visi;
+ if(leti){const visi=clamp((h.z-dno)/.8,0,1);if(h.st==='slijeće'){ax=ay=0;const px=svijet.pad[0]-h.x,py=svijet.pad[1]-h.y;if(hypot(px,py)<3.4){ax=clamp(px*.5,-.5,.5);ay=clamp(py*.5,-.5,.5)}}const ub=UBR*HELI.brz*(B?.visi?HELI.nosi:1);ax*=ub*visi;ay*=ub*visi;
   /* unatrag i bočno je nešto sporije nego naprijed */
   const fw=(ax*C+ay*S);if(fw<0){ax-=fw*C*.25;ay-=fw*S*.25}const k=h.st==='slijeće'?3.2:l?OTP:1.9;ax-=h.vx*k;ay-=h.vy*k;
   /* rub mape: meko vraćanje */
@@ -51,7 +51,8 @@ function ostalo(dt,igra){
  for(let i=cestice.length-1;i>=0;i--){const c=cestice[i];c.t+=dt;if(c.vx){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=exp(-dt*2);c.vy*=exp(-dt*2);c.z+=dt*.25}if(c.t>c.d)cestice.splice(i,1)}
  if(poruka&&(poruka.u+=dt)>poruka.d)poruka=null;}
 function sletio(){if(stanje!=='let'||let_.gotovo||!let_.krenuo)return;if(B){if(B.sve){if(uBazi()){let_.gotovo=true;B.kraj='pobjeda';znak('kraj');setTimeout(()=>{if(B?.kraj==='pobjeda'&&stanje==='let')krajBorbe(true)},1300)}else reci('Za kraj misije sleti na oznaku H u bazi.')}return}const kodKuce=uBazi();if(let_.oz.every(o=>o.ok)){if(kodKuce){let_.gotovo=true;const t=let_.t,r=!zapis.rekord||t<zapis.rekord;if(r){zapis.rekord=t;spremi()}znak('kraj');setTimeout(()=>{if(let_.gotovo&&stanje==='let')krajLeta(t,r)},1300)}else reci('Za kraj leta sleti na oznaku H u bazi.')}}
-function kamera(dt){const h=heli;let t;if(stanje==='izbornik'){const e=ek(h.x,h.y,h.z);t=[e[0]-W*.19+sin(vrijeme*.11)*60,e[1]-60+cos(vrijeme*.09)*30];kam.z+=(1.25-kam.z)*(1-exp(-dt*2))}
+function kamera(dt){const h=heli;let t;if(uH_){h.a+=dt*.3;const e=ek(h.x,h.y,h.z+.6);t=[e[0]-W*.20/1.9,e[1]];kam.z+=(1.9-kam.z)*(1-exp(-dt*3))}
+ else if(stanje==='izbornik'){const e=ek(h.x,h.y,h.z);t=[e[0]-W*.19+sin(vrijeme*.11)*60,e[1]-60+cos(vrijeme*.09)*30];kam.z+=(1.25-kam.z)*(1-exp(-dt*2))}
  else if(h.mrtav)t=[kam.x,kam.y];
  else{const e=ek(h.x,h.y,lerp(h.z,tlo(h.x,h.y),.45));const v=ek(h.vx*.38,h.vy*.38);t=[e[0]+v[0]+(mis.ima?(mis.x-W/2)*.2/kam.z:0),e[1]+v[1]+(mis.ima?(mis.y-Hh/2)*.24/kam.z:0)];kam.z+=(zapis.zum-kam.z)*(1-exp(-dt*9))}
  const k=1-exp(-dt*(stanje==='izbornik'?2:4.5));kam.x+=(t[0]-kam.x)*k;kam.y+=(t[1]-kam.y)*k}
@@ -85,23 +86,23 @@ function krugTla(o){const z=tlo(o.x,o.y),e=ek(o.x,o.y,z),t=o.ok?o.t:0,r=(1.5+t*2
 function stup(o){const z=tlo(o.x,o.y),e=ek(o.x,o.y,z+2.9),t=o.ok?o.t:0,y=e[1]+sin(vrijeme*2.4)*5-t*40;X.globalAlpha=1-t;X.fillStyle='#ffc53d';X.strokeStyle='#1b2529';X.lineWidth=2.5;X.beginPath();X.moveTo(e[0],y+15);X.lineTo(e[0]-12,y-4);X.lineTo(e[0]-5,y-4);X.lineTo(e[0]-5,y-18);X.lineTo(e[0]+5,y-18);X.lineTo(e[0]+5,y-4);X.lineTo(e[0]+12,y-4);X.closePath();X.stroke();X.fill();X.globalAlpha=1}
 
 /* helikopter se svaki put iznova iscrta u 3D */
-function crtajHeli(s){const h=heli,R=okret(h.a,h.nos,h.bok),M=MOD,sk=min(2.6,max(1.6,s*1.55)),vel=ceil(196*sk/8)*8;if(!hp||hp.width!==vel)hp=platno(vel,vel);
+function crtajHeli(s){const h=heli,R=okret(h.a,h.nos,h.bok),M=MOD,sk=min(uH_?3.2:2.6,max(1.6,s*1.55)),vel=ceil(M.plat*sk/8)*8;if(!hp||hp.width!==vel)hp=platno(vel,vel);
  const dno=tlo(h.x,h.y),v=h.z-dno,kx=SUNCE[0]/SUNCE[2],ky=SUNCE[1]/SUNCE[2];
  /* sjena na tlu, s tankim krugom rotora */
  const dz=dno-tlo(h.x-kx*v,h.y-ky*v),e0=ek(h.x,h.y,dno);e0[1]+=dz*PZ;X.globalAlpha=.36-.03*min(4,v);X.fillStyle='#06120f';sjenaPut(X,M,R,1,e0[0],e0[1],v);
- const gl=primijeni(R,...M.glava),c=ek(h.x+gl[0]-kx*(v+gl[2]),h.y+gl[1]-ky*(v+gl[2]),dno);c[1]+=dz*PZ;X.globalAlpha=.10*h.ok;X.beginPath();X.ellipse(c[0],c[1],M.krak*45,M.krak*22.6,0,0,7);X.fill();
- X.globalAlpha=.3*(1-h.ok*.55);X.strokeStyle='#06120f';X.lineWidth=4;for(let i=0;i<M.lopatica;i++){const a=h.kut+i*2*PI/M.lopatica,q=ek(cos(a)*M.krak,sin(a)*M.krak);X.beginPath();X.moveTo(c[0],c[1]);X.lineTo(c[0]+q[0],c[1]+q[1]);X.stroke()}X.globalAlpha=1;
+ for(const[rx,ry,rz,K,n,sm]of M.rotori){const gl=primijeni(R,rx,ry,rz),c=ek(h.x+gl[0]-kx*(v+gl[2]),h.y+gl[1]-ky*(v+gl[2]),dno);c[1]+=dz*PZ;X.globalAlpha=.10*h.ok;X.beginPath();X.ellipse(c[0],c[1],K*45,K*22.6,0,0,7);X.fill();
+ X.globalAlpha=.3*(1-h.ok*.55);X.strokeStyle='#06120f';X.lineWidth=4;for(let i=0;i<n;i++){const a=h.kut*sm+i*2*PI/n,q=ek(cos(a)*K,sin(a)*K);X.beginPath();X.moveTo(c[0],c[1]);X.lineTo(c[0]+q[0],c[1]+q[1]);X.stroke()}}X.globalAlpha=1;
  crtaj3d(hp,M,R,sk,vel/2,vel*.62);const e=ek(h.x,h.y,h.z);
  const tocka=(x,y,z)=>{const q=primijeni(R,x,y,z),t=ek(q[0],q[1],q[2]);return[e[0]+t[0],e[1]+t[1]]};
- const repni=()=>{const[x,y,z]=M.repni,r=M.repR,a=h.kut*3.1;X.beginPath();for(let i=0;i<=20;i++){const q=i/20*2*PI,t=tocka(x+cos(q)*r,y,z+sin(q)*r);i?X.lineTo(...t):X.moveTo(...t)}X.fillStyle='rgba(30,36,40,'+.22*h.ok+')';X.fill();X.lineWidth=2.6;for(let k=0;k<3;k++){X.strokeStyle='rgba(28,32,35,'+(k?.28*h.ok:1-.4*h.ok)+')';for(let i=0;i<2;i++){const q=a+i*PI-k*.5;X.beginPath();X.moveTo(...tocka(x,y,z));X.lineTo(...tocka(x+cos(q)*r,y,z+sin(q)*r));X.stroke()}}};
- const bl=R[1]*.612+R[4]*.612+R[7]*.5>0;if(!bl)repni();X.drawImage(hp,e[0]-vel/2/sk,e[1]-vel*.62/sk,vel/sk,vel/sk);if(bl)repni();
+ const repni=()=>{if(!M.repni)return;const[x,y,z]=M.repni,r=M.repR,a=h.kut*3.1,kr=q=>M.repOs==='x'?tocka(x,y+cos(q)*r,z+sin(q)*r):tocka(x+cos(q)*r,y,z+sin(q)*r);X.beginPath();for(let i=0;i<=20;i++){const q=i/20*2*PI,t=kr(q);i?X.lineTo(...t):X.moveTo(...t)}X.fillStyle='rgba(30,36,40,'+.22*h.ok+')';X.fill();X.lineWidth=2.6;for(let k=0;k<3;k++){X.strokeStyle='rgba(28,32,35,'+(k?.28*h.ok:1-.4*h.ok)+')';for(let i=0;i<2;i++){const q=a+i*PI-k*.5;X.beginPath();X.moveTo(...tocka(x,y,z));X.lineTo(...kr(q));X.stroke()}}};
+ const bl=R[1]*.612+R[4]*.612+R[7]*.5>0,ispred=M.repOs==='x'?-(R[0]+R[3])*.612-R[6]*.5>0:bl;if(!ispred)repni();X.drawImage(hp,e[0]-vel/2/sk,e[1]-vel*.62/sk,vel/sk,vel/sk);if(ispred)repni();
  /* glavni rotor: krug, trag i lopatice */
- const[gx,gy,gz]=M.glava,K=M.krak;X.beginPath();for(let i=0;i<=40;i++){const q=i/40*2*PI,t=tocka(gx+cos(q)*K,gy+sin(q)*K,gz+.05);i?X.lineTo(...t):X.moveTo(...t)}X.fillStyle='rgba(24,30,34,'+.10*h.ok+')';X.fill();X.lineWidth=1;X.strokeStyle='rgba(236,240,232,'+.16*h.ok+')';X.stroke();
+ for(const[gx,gy,gz,K,broj,smj]of M.rotori){X.beginPath();for(let i=0;i<=40;i++){const q=i/40*2*PI,t=tocka(gx+cos(q)*K,gy+sin(q)*K,gz+.05);i?X.lineTo(...t):X.moveTo(...t)}X.fillStyle='rgba(24,30,34,'+.10*h.ok+')';X.fill();X.lineWidth=1;X.strokeStyle='rgba(236,240,232,'+.16*h.ok+')';X.stroke();
  const lop=(a,al,sir)=>{const C=cos(a),S=sin(a),p=(r,w,z)=>tocka(gx+C*r-S*w,gy+S*r+C*w,gz+z),sv=h.ok*.09;X.beginPath();X.moveTo(...p(.08,-sir*.5,0));X.lineTo(...p(K*.55,-sir,-.03+sv*.4));X.lineTo(...p(K,-sir,-.09+sv*1.6));X.lineTo(...p(K,sir,-.09+sv*1.6));X.lineTo(...p(K*.55,sir,-.03+sv*.4));X.lineTo(...p(.08,sir*.5,0));X.closePath();X.fillStyle='rgba(34,39,43,'+al+')';X.fill();return p};
- for(let i=0;i<M.lopatica;i++){const a=h.kut+i*2*PI/M.lopatica;if(h.ok>.2)for(let k=5;k>0;k--)lop(a-k*.075*h.ok,.13*h.ok,.055);const p=lop(a,1-.22*h.ok,.046);X.strokeStyle='rgba(226,172,44,'+(1-.2*h.ok)+')';X.lineWidth=3.4;X.beginPath();X.moveTo(...p(K*.93,0,-.08+h.ok*.13));X.lineTo(...p(K*.99,0,-.09+h.ok*.14));X.stroke()}
- const t=tocka(gx,gy,gz+.03);X.fillStyle='#4a5157';X.beginPath();X.ellipse(t[0],t[1],4.2,3.2,0,0,7);X.fill();
+ for(let i=0;i<broj;i++){const a=h.kut*smj+i*2*PI/broj;if(h.ok>.2)for(let k=5;k>0;k--)lop(a-k*.075*h.ok*smj,.13*h.ok,.055);const p=lop(a,1-.22*h.ok,.046);X.strokeStyle='rgba(226,172,44,'+(1-.2*h.ok)+')';X.lineWidth=3.4;X.beginPath();X.moveTo(...p(K*.93,0,-.08+h.ok*.13));X.lineTo(...p(K*.99,0,-.09+h.ok*.14));X.stroke()}
+ const t=tocka(gx,gy,gz+.03);X.fillStyle='#4a5157';X.beginPath();X.ellipse(t[0],t[1],4.2,3.2,0,0,7);X.fill()}
  /* svjetla: lijevo crveno, desno zeleno, bljesak na repu */
- if(h.ok>.15){const sv=(p,c,r)=>{const[x,y]=tocka(...p),g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');X.globalCompositeOperation='lighter';X.fillStyle=g;X.fillRect(x-r,y-r,2*r,2*r);X.globalCompositeOperation='source-over'};sv(bl?[0,.62,.44]:[0,-.62,.44],bl?'rgba(60,255,120,.8)':'rgba(255,60,40,.9)',8);if(vrijeme%1.1<.09)sv([-1.86,0,1.04],'#fff',18)}}
+ if(h.ok>.15){const sv=(p,c,r)=>{const[x,y]=tocka(...p),g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');X.globalCompositeOperation='lighter';X.fillStyle=g;X.fillRect(x-r,y-r,2*r,2*r);X.globalCompositeOperation='source-over'};const[sy,sz,srep]=M.svj;sv([0,bl?sy:-sy,sz],bl?'rgba(60,255,120,.8)':'rgba(255,60,40,.9)',8);if(vrijeme%1.1<.09)sv(srep,'#fff',18)}}
 
 /* ---------- prikaz podataka ---------- */
 const PIS='"Saira Condensed","Arial Narrow",sans-serif';

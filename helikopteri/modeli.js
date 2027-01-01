@@ -5,7 +5,7 @@ const sum3=(x,y,z)=>{const s=sin(x*12.9898+y*78.233+z*37.719)*43758.5453;return 
 const mrlja=(x,y,z)=>sin(x*5.1+1.7*sin(y*4.3+z*2))+sin(y*6.3+1.9*sin(x*3.1-z*3))+.6*sin(z*8+x*3);
 
 /* ---------- helikopteri ---------- */
-/* laki izviđač Vjetruša */
+/* laki izviđač Lasta */
 function vjetrusa(){const M=new Mreza(),T=[92,110,122],S=[128,146,154],D=[62,76,88];
  const lim=(x,y,z)=>{const k=mrlja(x*1.25,y*1.25,z*1.25),c=k>.75?S:k<-.85?D:T;BO[0]=c[0];BO[1]=c[1];BO[2]=c[2]};
  const spoj=(v,a)=>abs(v-a)<.008;

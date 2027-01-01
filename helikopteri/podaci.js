@@ -1,7 +1,7 @@
 /* Helikopteri: podaci o misijama, protivnicima i težinama. */
 'use strict';
 const MISIJE=[
-{ime:'Prvi let',mjesto:'Lutansko otočje',par:240,sjeme:12,
+{ime:'Prvi let',mjesto:'Lutansko otočje',par:240,nagrada:900,sjeme:12,
  opis:['Postrojbe generala Kordasa noćas su zauzele Lutansko otočje. Radar na vrhu glavnog otoka navodi njihove rakete, pa nitko drugi ne može prići.','Uništi radar i njegovu obranu. Na dva otočića čekaju ribari kojima je brod potopljen. Ukrcaj ih vitlom i dovedi u bazu.'],
  etape:[[{t:'unisti',g:'R',ime:'Radarski položaj na vrhu',kad:'Položaj na vrhu je uništen.'},{t:'spasi',ime:'Spasi ribare',ljudi:[[61,129.5,3],[128,88,3]]}],[{t:'sef',sef:'patrolni',ime:'Uništi patrolni brod',najava:'Patrolni brod ide prema bazi. Zaustavi ga južno od otoka.',x:100,y:122,r:12.6,q:-2.6}]],
  dodatno:[{t:'unisti',g:'I',ime:'Raketni položaj na istočnom otoku'}],
@@ -21,7 +21,7 @@ const MISIJE=[
  neprijatelji:[['radar',66,61.6,{g:'R'}],['raketni',68.4,64,{g:'R'}],['pz',65.2,64.6,{g:'R'}],['raketni',114.2,29,{g:'I'}],['radar',116.4,31.2,{g:'I'}],['dzip',116.5,27.8],['pz',60,106],['pz',93.6,50.6],['tenk',42,77],['tenk',105.6,76.4],['dzip','c0',.25,.12],['dzip','c0',.55,.10],['dzip',61.8,103.6],
   ['vojnici',58.5,104],['vojnici',41.6,75.8],['vojnici',92,48.8],['vojnici',107,74.6],['vojnici',117.5,37.6],['vojnici',78,52]],
  zalihe:[['G',72,110],['G',79.3,52.4],['G',121,35.5],['G',25.5,113.5],['S',54.3,51],['S',106.8,77.8],['S',100,121],['G',125,92],['O',40.4,77.8],['O',113.4,31.4],['O',76.6,51.4]]},
-{ime:'Slijepi radar',mjesto:'Zapadna obala',par:420,sjeme:31,
+{ime:'Slijepi radar',mjesto:'Zapadna obala',par:420,nagrada:1100,sjeme:31,
  opis:['Kordas drži obalu s tri radara: dva su na brdima, treći na otoku. Dok rade, naši kamioni s lijekovima ne mogu iz baze.','Uništi sva tri radara, zatim prati konvoj cestom do gradića Borik na zapadu. Cesta je puna zasjeda.'],
  etape:[[{t:'unisti',g:'R',ime:'Uništi radare',kad:'Obala je slijepa. Konvoj kreće iz baze.'}],[{t:'prati',ime:'Prati konvoj',c:0,od:[124,67.2],do:[20,62],valovi:[[.14,[['dzip','ispred',46],['dzip','ispred',52]]],[.36,[['vojnici',66,62.6],['dzip','ispred',44]]],[.55,[['tenk','ispred',40],['dzip','iza',34]]],[.76,[['dzip','ispred',40],['dzip','ispred',45],['vojnici',26,69]]]]}],[{t:'sef',sef:'baterija',ime:'Uništi raketnu bateriju',najava:'Kordas šalje pokretnu raketnu bateriju. Na unutarnjoj je cesti.',c:1,od:.16,do:.86}]],
  dodatno:[{t:'unisti',g:'T',ime:'Tenkovi na unutarnjoj cesti'}],trava:[1.10,1.0,.86],kopno:[72,84,.12,-1],
@@ -34,7 +34,7 @@ const MISIJE=[
  neprijatelji:[['radar',66,37,{g:'R'}],['raketni',68.6,40],['pz',63.4,40.4],['vojnici',66,41],['radar',28,39.4,{g:'R'}],['raketni',30.4,42.4],['pz',25.6,42.6],['vojnici',28.4,43.4],['radar',57,117,{g:'R'}],['pz',61,121.6],['pz',55,121],['vojnici',58.6,119.4],
   ['tenk','c1',.30,.06,{g:'T'}],['tenk','c1',.62,.07,{g:'T'}],['dzip','c1',.15,.10],['dzip','c1',.48,.12],['dzip','c4',.35,.15],['dzip','c0',.62,.08],['vojnici',100,30],['vojnici',40,38],['pz',101.6,31],['vojnici',86,26]],
  zalihe:[['G',96,67],['G',40,61.4],['G',64,122.5],['G',74,18],['S',70,71],['S',31,62],['S',55,117.2],['O',54,71.5],['O',90.6,32]]},
-{ime:'Zarobljena luka',mjesto:'Luka Zaljev',par:420,sjeme:47,
+{ime:'Zarobljena luka',mjesto:'Luka Zaljev',par:420,nagrada:1400,sjeme:47,
  opis:['Luka je u neprijateljskim rukama, a u skladištu na obali zatvoreni su radnici. Mještani iz sela na sjeveru spremni su ih osloboditi, ali im treba oprema.','Dostavi teret mještanima i razbij obranu luke. Kad krenu u napad, čuvaj skladište, a zatim izvuci ranjene.'],
  etape:[[{t:'teret',ime:'Dostavi opremu mještanima',od:[116.5,113.4],do:[30.5,40.5]},{t:'unisti',g:'L',ime:'Razbij obranu luke',kad:'Obrana luke je razbijena.'}],[{t:'brani',ime:'Čuvaj skladište',sto:'Skladište',x:57,y:66,h:1000,d:75,valovi:[[9,[['dzip','c0',52,100,-1],['dzip','c0',53,50,1]]],[22,[['dzip','c1',36,66,-1],['vojnici',50,60]]],[36,[['tenk','c0',51,94,-1],['dzip','c1',30,62,-1]]],[52,[['dzip','c0',50,98,-1],['dzip','c0',53,50,1],['vojnici',55,76]]]]}],[{t:'spasi',ime:'Izvuci ranjene radnike',ljudi:[[59.6,72.8,6]]}],[{t:'sef',sef:'razarac',ime:'Potopi razarač',najava:'Razarač Orlov ulazi u zaljev. Ne daj mu da priđe luci.',x:81,y0:58,y1:100,ulaz:136}]],
  dodatno:[{t:'unisti',g:'O',ime:'Radar na sjevernom otoku'}],trava:[.92,1,.98],kopno:[60,70,-1,.06],uvale:[[66,40,9]],
@@ -56,5 +56,3 @@ const VRSTE={vojnici:{ime:'Pješaci',z:10,r:.5,d:7.5,t:2,n:3,s:2,v:15,top:1,bod:
 /* dijelovi bossova */
 Object.assign(VRSTE,{trup:{ime:'Trup',trup:1,z:1,r:1.25,d:0,t:9,n:0,s:0,v:0,top:1,bod:0},bTop:{ime:'Dvocijevni top',kao:'pz',z:170,r:.6,d:12,t:2.2,n:6,s:4.5,v:20,top:.8,bod:250,kup:1,dl:.9},bMit:{ime:'Mitraljez',kao:'dzip',z:80,r:.5,d:10,t:2,n:5,s:2.6,v:18,top:1,bod:120,kup:1,dl:.6},
  rTop:{ime:'Veliki top',kao:'tenk',z:360,r:.85,d:14,t:3.2,n:2,s:14,v:17,top:.5,bod:500,kup:1,dl:1.7},rLans:{ime:'Lanser raketa',kao:'raketni',z:240,r:.75,d:15,dR:17,t:6.5,n:1,s:30,v:9.4,top:.7,bod:400,kup:1}});
-/* oprema izviđača Vjetruše */
-const HELI={ime:'Vjetruša',oklop:100,gorivo:100,top:400,rakete:24,vodene:6,mamci:8,mjesta:6};
