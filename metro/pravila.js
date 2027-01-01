@@ -260,7 +260,7 @@ function planVrata(S, o, x, y, D = dohvat(S, o)) {
   if (!naj) return { ...plan, razlog: 'nema puta' };
   plan.put = putDo(S, D, naj.x, naj.y);
   plan.cijena = naj.c + BALANS.cijena.vrata;
-  if (!plan.otvara && tkoJeNa(S, x, y)) return { ...plan, razlog: 'zauzeto' };
+  if (!plan.otvara && (tkoJeNa(S, x, y) || S.ljudi.some(q => q.x === x && q.y === y && !q.mrtav))) return { ...plan, razlog: 'zauzeto' };
   return { ...plan, moze: plan.cijena <= o.ab, razlog: plan.cijena <= o.ab ? '' : 'nema ab' };
 }
 

@@ -546,8 +546,10 @@ function prebaciZvuk() { zvuk.prebaci(); prikaziZvuk(); }
 function prikaziZvuk() { $('aZvuk').classList.toggle('nijem', !zvuk.ukljucen); $('aZvuk').setAttribute('aria-pressed', zvuk.ukljucen); }
 function izbornik() {
   if (radi && !uKampu) return;
-  prozor('Izbornik', (uKampu ? '' : `<p><b>${misija().ime}:</b> ${misija().opis}</p>`) + KLIZACI() + UPUTE, [['Nastavi', () => {}, true], [zvuk.ukljucen ? 'Isključi zvuk' : 'Uključi zvuk', () => { prebaciZvuk(); izbornik(); }], ...(uKampu ? [] : [['Ponovi misiju', ponovi]]), ['Nova igra', potvrdiNovu], ['Sve igre', '../index.html']]);
+  if (!uKampu && S.ishod) return javiIshod();                      // ishod čeka odluku i kad je njegov prozor zatvoren
+  prozor('Izbornik', (uKampu ? '' : `<p><b>${misija().ime}:</b> ${misija().opis}</p>`) + KLIZACI() + UPUTE, [['Nastavi', () => {}, true], [zvuk.ukljucen ? 'Isključi zvuk' : 'Uključi zvuk', () => { prebaciZvuk(); izbornik(); }], ...(uKampu ? [] : [['Ponovi misiju', potvrdiPonovi]]), ['Nova igra', potvrdiNovu], ['Sve igre', '../index.html']]);
 }
+function potvrdiPonovi() { prozor('Ponoviti misiju?', '<p>Misija kreće ispočetka, a ono što je u njoj učinjeno se gubi.</p>', [['Ponovi misiju', ponovi, true], ['Odustani', izbornik]]); }
 function potvrdiNovu() { prozor('Nova igra?', '<p>Dosadašnji napredak će se izbrisati.</p>', [['Nova igra', nova, true], ['Odustani', () => { if (!uKampu && S.ishod) javiIshod(); }]]); }
 
 $('dlg').addEventListener('cancel', e => { if (!uKampu && S.ishod) e.preventDefault(); });        // ishod misije traži odluku
@@ -651,7 +653,7 @@ function slika(t) {
     const a = anim[i]; a.t += dt; a.f(Math.min(1, a.t / a.ms)); crtajOpet = true;
     if (a.t >= a.ms) { anim.splice(i, 1); a.gotovo(); }
   }
-  if (!calm && t - zadnjeDisanje > 40) crtajOpet = true;            // disanje i vatra, 25 puta u sekundi
+  if (!calm && !$('dlg').open && t - zadnjeDisanje > 40) crtajOpet = true;            // disanje i vatra, 25 puta u sekundi
   if (crtajOpet && !uKampu) { crtajOpet = false; const odZadnje = t - zadnjeDisanje; zadnjeDisanje = t; crtaj(slikaS, { t: calm ? 0 : t / 1000, dt: calm ? 0 : odZadnje, snimka: vidno, znano, likovi, odabran, D: radi || mod !== 'kreni' || !ziv(covjek()) ? null : D, ab: covjek().ab, plan, oznake: oznake(), mete: mete(), sumovi: radi ? culoSe : S.sumovi, osteceno, ciljevi: ciljevi(), izlaz: STANICE[S.stanica].izlaz && { gdje: STANICE[S.stanica].izlaz, spreman: ciljIspunjen(S), okvir: slobodno() }, domet: jeBacanje(mod) && !radi ? BALANS.bacanje.domet : 0, stalnaStruja, potres, efekti }); }
   requestAnimationFrame(slika);
 }
