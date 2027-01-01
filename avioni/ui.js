@@ -7,7 +7,7 @@ const ekran=m=>{document.body.className=m;for(const i of['menu','hangar'])$(i).h
 function dioSlike(c,n,k=1){const i=SP[n];c.width=i.c.width;c.height=i.c.height;c.getContext('2d').drawImage(i.c,0,0);c.style.width=i.w*k+'px'}
 
 /* ---------- izbornik ---------- */
-function menu(){mode='menu';pauza=false;setSong(-1);boss=null;shake=0;show(null);pickLv(min(sel,store.un-1));ekran('menu')}
+function menu(){mode='menu';pauza=false;setSong(-1);boss=null;shake=0;save();show(null);pickLv(min(sel,store.un-1));ekran('menu')}
 function pickLv(i){sel=i;L=LV[i];sagradi(L);opts()}
 function opts(){$('lname').textContent=`Misija ${sel+1}: ${LV[sel].n}`;$('rek').textContent=store.hi?'Rekord '+broj(store.hi):'';
  if(!store.ig2)bira=0;$('igr').innerHTML=['Jedan igrač','Dva igrača'].map((n,i)=>`<button data-g="${i}" aria-pressed="${store.ig2===!!i}">${n}</button>`).join('');
@@ -74,14 +74,18 @@ let mis=0;addEventListener('mousemove',()=>{document.body.classList.remove('mir'
 const auto=()=>{if(mode==='play'&&!pauza)pause()};addEventListener('blur',auto);document.addEventListener('visibilitychange',()=>{if(document.hidden)auto()});
 
 /* ---------- veličina i petlja: crta se izravno u razlučivosti zaslona ---------- */
-function fit(){const m=mode!=='play'&&mode!=='dlg',aw=innerWidth,ah=innerHeight,om=aw/ah;const nw=m?640:Math.round(clamp(H*om,480,600)/2)*2;
+let miran=0; /* u pauzi i iza prozora slika stoji, pa se crta samo jednom */
+function fit(){miran=0;const m=mode!=='play'&&mode!=='dlg',aw=innerWidth,ah=innerHeight,om=aw/ah;const nw=m?640:Math.round(clamp(H*om,480,600)/2)*2;
  W=nw;const s=m?max(aw/W,ah/H):min(aw/W,ah/H),st=$('stage');st.style.width=W*s+'px';st.style.height=H*s+'px';
  const h=Math.round(clamp(H*s*(devicePixelRatio||1),270,1440)),w=Math.round(h*W/H);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
 addEventListener('resize',fit);
 function draw(){const q=cv.height/H;g.setTransform(q,0,0,q,0,0);if(shake>.5&&!calm&&!pauza)g.translate(rnd(-shake,shake)*.4,rnd(-shake,shake)*.3);
  if(mode==='menu'||mode==='hangar')crtajNaslovnicu();else if(polet)crtajPolet();else crtajIgru()}
-let zadnje=0,zbir=0;
-function frame(t){requestAnimationFrame(frame);if(window.avioni.manual)return;const d=zadnje?min(60,t-zadnje):16;zadnje=t;if(!pauza&&mode!=='dlg'){zbir+=d;let n=0;while(zbir>=16.6&&n++<4){tick();zbir-=16.667}if(zbir>50)zbir=0}draw();}
+let zadnje=0,zbir=0,padS=false;
+/* Start na gamepadu otvara i zatvara pauzu */
+function padPauza(){const s=[...navigator.getGamepads?.()||[]].some(p=>p?.buttons[9]?.pressed);if(s&&!padS&&mode==='play')pause();padS=s}
+function frame(t){requestAnimationFrame(frame);if(window.avioni.manual)return;const d=zadnje?min(60,t-zadnje):16;zadnje=t;padPauza();if(!pauza&&mode!=='dlg'){zbir+=d;let n=0;/* kraj misije usred sličice ne smije se obraditi dvaput */while(zbir>=16.6&&n++<4&&!pauza&&mode!=='dlg'){tick();zbir-=16.667}if(zbir>50)zbir=0}
+ if(pauza||mode==='dlg'){if(miran)return;miran=1}else miran=0;draw()}
 /* mala ručka za konzolu i automatsko isprobavanje */
 window.avioni={manual:0,begin,hangar,uzlet,tick,draw,K,skoci(s){polet=0;lt=s*60;cam=lt*L.sp;evi=L.list.findIndex(e=>e[0]>s);if(evi<0)evi=L.list.length}};
 menu();requestAnimationFrame(frame);

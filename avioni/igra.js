@@ -145,10 +145,10 @@ const K={};
 /* run.lives broji sve preostale avione, i one u zraku. Kad ih ponestane, igrač čeka idući dobiveni avion. */
 const uZraku=()=>IG.filter(p=>!p.van).length;
 function player(){if(P.van){if(run.lives<=uZraku())return;P.van=0;P.dead=85;run.lives++}
- if(P.dead){P.dead++;if(P.dead>85){run.lives--;if(run.lives<uZraku()){P.van=1;if(!uZraku()){run.lives=0;gotovo()}return}const stari=run.top;run.top=max(min(run.top,1+floor((li+1)*.36)),run.top-1);run.pow=0;if(run.top<stari)javi('Novi avion je spreman i pun energije. Top mu je razinu slabiji.');const{ship,ig,mgor,orz,str,mstr,y}=P;Object.assign(P,novi(),{ship,ig,mgor,gor:mgor,orz,str,mstr,y:clamp(y,50,170),inv:170})}return}
+ if(P.dead){P.dead++;if(P.dead>85){/* meta je već uništena: pad zadnjeg aviona ne poništava uspjeh */if(clearT&&run.lives<=uZraku())return;run.lives--;if(run.lives<uZraku()){P.van=1;if(!uZraku()){run.lives=0;gotovo()}return}const stari=run.top;run.top=max(min(run.top,1+floor((li+1)*.36)),run.top-1);run.pow=0;if(run.top<stari)javi('Novi avion je spreman i pun energije. Top mu je razinu slabiji.');const{ship,ig,mgor,orz,str,mstr,y}=P;Object.assign(P,novi(),{ship,ig,mgor,gor:mgor,orz,str,mstr,y:clamp(y,50,170),inv:170})}return}
  /* udvoje: 1. igrač WASD i razmak, 2. igrač strelice i Enter; top puca sam da se tipke ne blokiraju */
  const D=dva(),A=!D||P.ig===1,B=!D||P.ig===0;let dx=0,dy=0,fr=D||K.Space||K.KeyZ||K.KeyJ;if(A&&K.ArrowLeft||B&&K.KeyA)dx--;if(A&&K.ArrowRight||B&&K.KeyD)dx++;if(A&&K.ArrowUp||B&&K.KeyW)dy--;if(A&&K.ArrowDown||B&&K.KeyS)dy++;
- const pads=[...navigator.getGamepads?.()||[]].filter(Boolean),gp=pads[D?(pads.length>1?P.ig:P.ig-1):0];if(gp){if(abs(gp.axes[0])>.25)dx=gp.axes[0];if(abs(gp.axes[1])>.25)dy=gp.axes[1];const b=i=>gp.buttons[i]?.pressed;if(b(14))dx=-1;if(b(15))dx=1;if(b(12))dy=-1;if(b(13))dy=1;if(b(0)||b(7))fr=1;if(b(1)||b(2))oruzje();if(b(9)&&!K.ps)pause();K.ps=b(9)}
+ const pads=[...navigator.getGamepads?.()||[]].filter(Boolean),gp=pads[D?(pads.length>1?P.ig:P.ig-1):0];if(gp){if(abs(gp.axes[0])>.25)dx=gp.axes[0];if(abs(gp.axes[1])>.25)dy=gp.axes[1];const b=i=>gp.buttons[i]?.pressed;if(b(14))dx=-1;if(b(15))dx=1;if(b(12))dy=-1;if(b(13))dy=1;if(b(0)||b(7))fr=1;if(b(1)||b(2))oruzje()}
  if(D?(P.ig?K.Enter||K.NumpadEnter:K.Space):K.KeyX||K.ShiftLeft||K.ShiftRight||K.KeyK)oruzje();
  const tip=AVIONI[P.ship],br=1+.06*nad('motor'),v=tip.v*br,vy=(tip.vy||tip.v)*br;
  if(clearT>150){P.x+=(clearT-150)*.13;P.inv=9;dy=0}else if(P.ent>0){P.ent--;P.x=lerp(P.x,90,.08)}
