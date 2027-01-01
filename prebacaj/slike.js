@@ -160,6 +160,7 @@ function crtajSvijet(g,P,cam,w,h,T,o={}){
  for(const t of P.tenkovi)if(t.ziv){const y=t.y-(t.pj?36:(t.stit>0?52:47)*t.s),a=t==P.akt&&P.faza=='potez',sk=Math.max(1,.95/z);g.save();g.translate(t.x,y);g.scale(sk,sk);g.font='600 15px Saira,sans-serif';g.textAlign='center';g.lineJoin='round';g.lineWidth=4;g.strokeStyle=INK;const l=t.ime+'  '+Math.ceil(t.hp);g.strokeText(l,0,-9);g.fillStyle=EK[t.e].n;g.fillText(l,0,-9);if(t.sef&&t.brP&&t!=P.akt){const s='Sprema: '+SEFOVI[t.sef].n;g.strokeText(s,0,-26);g.fillStyle='#ffd93b';g.fillText(s,0,-26)}
   rr(g,-24,-4,48,6,3);g.fillStyle=INK;g.fill();rr(g,-23,-3,46*Math.min(1,t.hp/t.max),4,2);g.fillStyle=EK[t.e].b;g.fill();
   if(a&&P.svjez<200){const k=Math.abs(Math.sin(T*.006))*9;g.beginPath();g.moveTo(-10,-46-k);g.lineTo(10,-46-k);g.lineTo(0,-31-k);g.closePath();ob(g,'#f2c230',2)}g.restore()}
+ if(P.faza=='potez'&&P.akt&&P.ekipe[P.akt.e].ai==null)crtajRubne(g,P,cam,w,h);
  const t=P.akt;if(P.faza=='potez'&&t&&t.ziv){if(t.trag?.length>2&&!ORUZJA[P.oruzje].odmah&&P.ekipe[t.e].ai==null)crtajTrag(g,t,z);
   if(P.oruzje==OI.zracni){if(P.cilj!=null){const y=Math.min(tlo(P,P.cilj,0),P.voda);g.strokeStyle='#fff';g.lineWidth=2;g.setLineDash([9,7]);g.beginPath();g.moveTo(P.cilj-P.avSm*260,-40);for(let i=0;i<=1;i+=.05){g.lineTo(P.cilj-P.avSm*260*(1-i),lin(-40,y,i*i))}g.stroke();g.setLineDash([]);for(let i=-2;i<=2;i++){const x=P.cilj+i*38,yy=Math.min(tlo(P,x,0),P.voda);g.beginPath();g.arc(x,yy,8,0,TAU);ob(g,'#f2c230',1.6)}
     g.save();g.translate(P.cilj,y-60);g.scale(P.avSm,1);g.beginPath();g.moveTo(-22,-6);g.lineTo(4,-6);g.lineTo(4,-15);g.lineTo(24,0);g.lineTo(4,15);g.lineTo(4,6);g.lineTo(-22,6);g.closePath();ob(g,'#f2c230',2);g.restore()}}
@@ -172,6 +173,11 @@ function crtajSvijet(g,P,cam,w,h,T,o={}){
    if(P.puni)for(let i=1;i<=P.nab/5;i++){const k=i/20;g.fillStyle=`hsl(${lin(56,2,k)} 95% 55%)`;g.beginPath();g.arc(c.x+c.dx*i*6,c.y+c.dy*i*6,3+k*9,0,TAU);g.fill()}
    const x=c.x+c.dx*132,y=c.y+c.dy*132;for(const[b,l]of[[INK,5],['#f2c230',2.4]]){g.strokeStyle=b;g.lineWidth=l;g.beginPath();g.arc(x,y,9,0,TAU);g.moveTo(x-14,y);g.lineTo(x-4,y);g.moveTo(x+4,y);g.lineTo(x+14,y);g.moveTo(x,y-14);g.lineTo(x,y-4);g.moveTo(x,y+4);g.lineTo(x,y+14);g.stroke()}}}}
 
+/* strelice na rubu slike prema protivnicima koji se ne vide */
+function crtajRubne(g,P,cam,w,h){const D=devicePixelRatio,z=cam.z;g.save();g.setTransform(1,0,0,1,0,0);g.font=`600 ${14*D}px Saira,sans-serif`;g.lineJoin='round';const zauz=[];
+ for(const q of ziviE(P,1-P.akt.e)){const x=(q.x-cam.x)*z+w/2,y=(q.y-14*q.s-cam.y)*z+h/2;if(x>0&&x<w&&y>0&&y<h)continue;const X=cl(x,26*D,w-26*D);let Y=cl(y,215*D,h-210*D);while(zauz.some(([a,b])=>a==X&&Math.abs(b-Y)<30*D))Y-=30*D;zauz.push([X,Y]);const a=Math.atan2(y-Y,x-X);
+  g.save();g.translate(X,Y);g.rotate(a);g.scale(D,D);g.beginPath();g.moveTo(15,0);g.lineTo(-8,-11);g.lineTo(-3,0);g.lineTo(-8,11);g.closePath();ob(g,EK[q.e].b,2);g.restore();g.textAlign=X<w/2?'left':'right';const tx=X+(X<w/2?22:-22)*D;g.lineWidth=4*D;g.strokeStyle=INK;g.fillStyle=EK[q.e].n;g.strokeText(q.ime,tx,Y+5*D);g.fillText(q.ime,tx,Y+5*D)}
+ g.restore()}
 /* gdje će stati nasip ili teleportirani tenk; crveno kad ondje ne može */
 function crtajMjesto(g,P,t,T){if(P.oruzje==OI.nasip){const n=nasipOblik(P,t);g.setLineDash([5,8]);g.strokeStyle='#fff';g.lineWidth=2;g.globalAlpha=.6;g.beginPath();g.arc(t.x,t.y,280,Math.PI,TAU);g.stroke();g.setLineDash([]);g.globalAlpha=.75;g.fillStyle=n.ok?'#ffe07a':'#ff3b2b';for(const[x,a,b]of n.st)g.fillRect(x,a,1.200,b-a);g.globalAlpha=1;return}
  const m=mjestoTele(P,t,P.tocka),x=m?.x??P.tocka.x,y=m?.y??P.tocka.y;if(m){g.globalAlpha=.6;crtajTenk(g,{...t,...m,stit:0,hp:t.max},T,false);g.globalAlpha=1}
