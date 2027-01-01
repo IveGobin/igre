@@ -85,7 +85,7 @@ const line=(c,n,v)=>{const x=c%10,y=c/10|0,o=[];for(let i=0;i<n;i++){const d=n==
 const foot=(k,c,v)=>k==='raf'?near(c):k==='izv'||k==='tes'?near(c,1):k==='tor'?torCol(c):k==='bok'?Array.from({length:10},(_,i)=>i+(c/10|0)*10):k==='dup'?line(c,2,v):k==='red'?line(c,3,v):k==='son'||k==='kis'?[]:[c];
 const torCol=c=>Array.from({length:10},(_,i)=>c%10+i*10);
 function targets(b,k,c,v){if(k==='tor')return torPath(b,c%10);if(k==='bok')return torPath(b,c/10|0,1);if(k==='kis'){const f=[...Array(100).keys()].filter(q=>!b.shot[q]&&b.seen[q]!==1),o=[];while(f.length&&o.length<8)o.push(f.splice(rnd(f.length),1)[0]);return o}
- if(k==='nav'){let best=c,m=9;for(let q=0;q<100;q++){const d=Math.max(Math.abs(q%10-c%10),Math.abs((q/10|0)-(c/10|0)));if(d<3&&d<m&&!b.shot[q]&&at(b,q)){m=d;best=q}}return[best]}return foot(k,c,v)}
+ if(k==='nav'){let best=c,m=9;for(let q=0;q<100;q++){const d=Math.max(Math.abs(q%10-c%10),Math.abs((q/10|0)-(c/10|0)));if(d<3&&d<m&&!b.shot[q]&&at(b,q)){m=d;best=q}}if(b.shot[best]){let n=99;for(let q=0;q<100;q++){const d=Math.hypot(q%10-c%10,(q/10|0)-(c/10|0));if(!b.shot[q]&&d<n){n=d;best=q}}}return[best]}return foot(k,c,v)}
 
 /* ---------- computer: counts how many ways the remaining ships could cover each square ---------- */
 function density(b){const d=Array(100).fill(0),open=b.shot.some(v=>v===2);for(const s of b.ships){if(s.h===s.n)continue;for(let v=0;v<2;v++)for(let y=0;y<10;y++)for(let x=0;x<10;x++){if(v?y+s.n>10:x+s.n>10)continue;let k=0,ok=1;const q=cells({x,y,v,n:s.n});for(const c of q){if(b.shot[c]===1||b.shot[c]===3||(b.seen[c]===1&&!b.shot[c])){ok=0;break}if(b.shot[c]===2)k+=2;else if(b.seen[c]===2)k+=1}if(!ok)continue;const w=k?20**Math.min(4,k):open?.01:1;for(const c of q)if(!b.shot[c])d[c]+=w}}return d}
@@ -148,7 +148,7 @@ const SCR=['title','camp','game'],screen=k=>{for(const q of SCR)$(q).hidden=q!==
 function place(n=0){gid++;camp=n;LV=n?level(n):null;mine=board(undefined,n?{...LV.w}:0);foe=n?board(LV.f,{...LV.e}):board();phase='place';wep=null;sel=null;anim=[];busy=false;screen('game');
  say(LV?.nw?`Novo oružje! ${WEP[LV.nw].h}`:n?`Protivnik ima ${LV.f.length} ${LV.f.length<5?'broda':'brodova'}. Povuci svoj brod ili ga dodirni da se okrene.`:'Povuci brod da ga pomakneš, dodirni ga da ga okreneš.');ui()}
 function start(){phase='me';sel=null;cur=44;newTurn();ui()}
-function newTurn(){left=!camp&&st.rul===1?alive(mine):1;wep=null;say(left>1?`Na redu si, imaš ${left} ${left<5?'hica':'hitaca'}.`:'Na redu si. Odaberi polje i pali.')}
+function newTurn(){left=!camp&&st.rul===1?alive(mine):1;wep=null;down=null;say(left>1?`Na redu si, imaš ${left} ${left<5?'hica':'hitaca'}.`:'Na redu si. Odaberi polje i pali.')}
 async function volley(b,list,quick){const id=gid,out=[];for(const c of list.filter(c=>!b.shot[c])){const f=calm?6:quick?10:24;sfx('fall');anim.push({k:'fall',b,c,t:0,l:f});await wait(f*17);if(id!==gid)return out;
   const r=hit(b,c);if(!r)continue;out.push(r);anim.push({k:r.r>1?'boom':'splash',b,c,t:0,l:26});sfx(r.r===3?'sunk':r.r===2?'boom':'miss');ui();await wait(quick?90:150);if(id!==gid)return out}return out}
 const tell=(o,who)=>{const sunk=o.filter(r=>r.r===3).map(r=>FLEET[r.s.i][2]),h=o.filter(r=>r.r>1).length;if(sunk.length)return sunk.join(', ')+'!';if(o.length===1)return`${who}${nm(o[0].c)}: ${h?'pogodak!':'promašaj.'}`;return h?`${who}${h} ${h===1?'pogodak':h<5?'pogotka':'pogodaka'}!`:who+'sve promašeno.'};
@@ -188,11 +188,11 @@ const big=$('big'),cellAt=e=>{const r=big.getBoundingClientRect(),b=big.clientLe
 function rotate(s,c){const k=cells(s).indexOf(c),o={...s,v:s.v?0:1};if(k>0){if(s.v){o.x=s.x-k;o.y=s.y+k}else{o.x=s.x+k;o.y=s.y-k}}
  o.x=Math.max(0,Math.min(o.v?9:10-o.n,o.x));o.y=Math.max(0,Math.min(o.v?10-o.n:9,o.y));for(const d of[0,1,-1,2,-2,3,-3,4,-4])for(const a of['x','y']){const q={...o,[a]:o[a]+d};if(fits(mine.ships,q)){Object.assign(s,q);sfx('tick');return}}say('Ovdje nema mjesta za okretanje.')}
 let down=null;
-big.onpointerdown=e=>{const[x,y]=cellAt(e);if(phase==='place'){const c=x+y*10,s=x>=0&&y>=0&&x<10&&y<10&&at(mine,c);if(!s)return;big.setPointerCapture(e.pointerId);sel=s;drag={s,dx:x-s.x,dy:y-s.y,c,g:{...s},ok:true,mv:false};return}
+big.onpointerdown=e=>{if(e.button)return;const[x,y]=cellAt(e);if(phase==='place'){const c=x+y*10,s=x>=0&&y>=0&&x<10&&y<10&&at(mine,c);if(!s)return;big.setPointerCapture(e.pointerId);sel=s;drag={s,dx:x-s.x,dy:y-s.y,c,g:{...s},ok:true,mv:false};return}
  if(phase!=='me'||busy)return;const c=cl(x)+cl(y)*10;down={c,same:c===cur&&down?.seen,seen:1};cur=c;if(e.pointerType==='touch')big.setPointerCapture(e.pointerId)};
 big.onpointermove=e=>{const[x,y]=cellAt(e);if(drag){const s=drag.s,g=drag.g;g.x=Math.max(0,Math.min(s.v?9:10-s.n,x-drag.dx));g.y=Math.max(0,Math.min(s.v?10-s.n:9,y-drag.dy));if(g.x!==s.x||g.y!==s.y)drag.mv=true;drag.ok=fits(mine.ships,g);return}
  if(phase==='me'&&!busy&&(e.pointerType==='mouse'||e.buttons)){if(e.pointerType==='mouse'&&(x<0||y<0||x>9||y>9))return;cur=cl(x)+cl(y)*10}};
-big.onpointerup=e=>{if(drag){const d=drag;drag=null;if(!d.mv)rotate(d.s,d.c);else if(d.ok){d.s.x=d.g.x;d.s.y=d.g.y;sfx('tick')}else say('Brodovi se ne smiju preklapati.');return}
+big.onpointerup=e=>{if(e.button)return;if(drag){const d=drag;drag=null;if(!d.mv)rotate(d.s,d.c);else if(d.ok){d.s.x=d.g.x;d.s.y=d.g.y;sfx('tick')}else say('Brodovi se ne smiju preklapati.');return}
  if(phase==='me'&&!busy&&down){const mouse=e.pointerType==='mouse';if(mouse||(down.same&&cur===down.c))fire();else{sfx('tick');if(!wep)say(`Nišan je na ${nm(cur)}. Dodirni još jednom ili stisni Pali.`)}}};
 big.onpointercancel=()=>{drag=null;down=null};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||phase==='title')return;const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
@@ -203,9 +203,9 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||phase==='title
 /* iPhone Safari zooms the page on two quick taps even with touch-action:none, so the game controls cancel the touch itself; pointer events still arrive */
 document.addEventListener('touchstart',e=>{if(e.cancelable&&e.target.closest?.('#big'))e.preventDefault()},{passive:false});
 for(const n of['gesturestart','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
-const G=big.getContext('2d'),g2=$('small').getContext('2d');let last=0,acc=0;
+const G=big.getContext('2d'),g2=$('small').getContext('2d');let last=0,acc=0,odd=0;
 function draw(){if(phase==='title'){art();return}if(phase==='place')drawBoard(G,mine,{all:1,drag,sel:drag?null:sel});else{drawBoard(G,foe,{all:phase==='over',aim:phase==='me'&&!busy?aimAt():null});drawBoard(g2,mine,{all:1})}}
-function frame(t){requestAnimationFrame(frame);acc+=Math.min(100,t-last||0);last=t;while(acc>=16.6){acc-=16.667;T++;for(const a of anim)a.t++;anim=anim.filter(a=>a.t<a.l)}draw()}
+function frame(t){requestAnimationFrame(frame);acc+=Math.min(100,t-last||0);last=t;while(acc>=16.6){acc-=16.667;T++;for(const a of anim)a.t++;anim=anim.filter(a=>a.t<a.l)}odd^=1;if(odd||anim.length||drag)draw()/* calm sea needs only every other frame */}
 /* console handle, also used for automated play-testing */
 window.brodovi={board,hit,pick,density,alive,near,cells,fits,place,start,fire,draw,aim(c,w,v){cur=c;wep=w||null;wv=v||0},st,level,targets,bestWep,skill,at,campaign,menu,scan,EXTRA,get s(){return{phase,mine,foe,busy,left}}};
 setPal();menu();requestAnimationFrame(frame);
