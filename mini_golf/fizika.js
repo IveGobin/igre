@@ -30,7 +30,7 @@ function step(h,b,t){let ax=0,ay=0,f=105,k=.5;
  if(!inside(h.out,b.x,b.y)||(h.blocks||[]).some(P=>inside(P,b.x,b.y)))return{e:'out'};
  return bp?{e:'bump',q:bp}:n===0&&!v?{e:'rest'}:v>14?{e:'hit',v}:null}
 /* switches and doors keep their state on the ball: sw[i] is 1 once swapped or open, flaps first, then doors */
-function parts(h,b){let v=0;const F=h.flaps||[],s=b.sw||(b.sw=[]),z=b.in||(b.in=[]);
+function parts(h,b){let v=0;const F=h.flaps||[],s=b.sw||(b.sw=[]),z=b.unutra||(b.unutra=[]);
  F.forEach((f,i)=>{const q=s[i]?f.b:f.a,l=Math.hypot(q[0]-f.x,q[1]-f.y),d=Math.hypot(b.x-f.x,b.y-f.y);if(d<l-8)z[i]=1;else if(z[i]&&d>l+16){z[i]=0;s[i]=s[i]?0:1;return}
   const c=near([f.x,f.y],q,b.x,b.y),e=Math.hypot(b.x-c[0],b.y-c[1]);if(e<BR+4)v=Math.max(v,hit(b,c[0],c[1],(b.x-c[0])/(e||1e-6),(b.y-c[1])/(e||1e-6),BR+4,.7))});
  (h.doors||[]).forEach((o,j)=>{const i=F.length+j;if(s[i])return;if(Math.hypot(b.x-o.k[0],b.y-o.k[1])<17)s[i]=1;else v=Math.max(v,solid(b,o.p,.7))});return v}

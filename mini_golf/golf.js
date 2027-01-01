@@ -101,8 +101,8 @@ cv.addEventListener('pointermove',e=>{if(!aim||e.pointerId!==pid)return;aim.x=e.
 cv.addEventListener('pointerup',e=>{if(e.pointerId!==pid)return;pid=null;const a=aim;aim=null;if(a&&a.p>0)shoot(a.a,a.p)});
 cv.addEventListener('pointercancel',e=>{if(e.pointerId===pid){pid=null;aim=null}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if($('play').hidden||$('dlg').open)return;const k=e.key;if(k==='Escape'){if(aim)aim=null;else $('back').click();return}if(e.target.closest?.('button')&&(k===' '||k==='Enter'))return;const f=e.shiftKey?.2:1;
- if(k==='ArrowLeft')key.a-=.04*f;else if(k==='ArrowRight')key.a+=.04*f;else if(k==='ArrowUp')key.p=Math.min(1,key.p+.04*f);else if(k==='ArrowDown')key.p=Math.max(.02,key.p-.04*f);else if(k===' '||k==='Enter'){e.preventDefault();if(key.on)shoot(key.a,key.p);else key.on=true;return}else return;e.preventDefault();key.on=true});
+addEventListener('keydown',e=>{if(e.repeat&&e.key==='Enter')e.preventDefault();if($('play').hidden||$('dlg').open)return;const k=e.key;if(k==='Escape'){if(aim)aim=null;else $('back').click();return}if(e.target.closest?.('button')&&(k===' '||k==='Enter'))return;const f=e.shiftKey?.2:1;
+ if(k==='ArrowLeft')key.a-=.04*f;else if(k==='ArrowRight')key.a+=.04*f;else if(k==='ArrowUp')key.p=Math.min(1,key.p+.04*f);else if(k==='ArrowDown')key.p=Math.max(.02,key.p-.04*f);else if(k===' '||k==='Enter'){e.preventDefault();if(e.repeat)return;if(key.on)shoot(key.a,key.p);else key.on=true;return}else return;e.preventDefault();key.on=true});
 addEventListener('resize',size);
 /* outside the collection, for example in an embedded page, there is no list of games to return to */
 if(self!==top)document.querySelector('#menu .bk').hidden=true;
