@@ -11,7 +11,8 @@ const flip=(p,s)=>{const i=(p+2)*64+s;lo^=ZL[i];hi^=ZH[i]};
 const NB=[];for(let s=0;s<64;s++)for(let d=0;d<4;d++){const r=(s>>3)+DR[d],c=(s&7)+DC[d];NB.push(r<0||c<0||r>7||c>7?-1:r*8+c)}
 const last=(s,c)=>s>>3==(c>0?0:7);
 
-function init(f){fly=f;bd.fill(0);side=1;quiet=0;lo=hi=0;past=[];for(let s=0;s<64;s++)if((s>>3)+(s&7)&1){const p=s<24?-1:s>39?1:0;if(p){bd[s]=p;flip(p,s)}}}
+function init(f){if(f!=fly&&tK){tK.fill(0);tV.fill(0)}fly=f; // druga pravila: stare ocjene položaja ne vrijede
+  bd.fill(0);side=1;quiet=0;lo=hi=0;past=[];for(let s=0;s<64;s++)if((s>>3)+(s&7)&1){const p=s<24?-1:s>39?1:0;if(p){bd[s]=p;flip(p,s)}}}
 
 // Sva sljedeća uzimanja s polja s: [polje doskoka, uzeti kamen]. Već uzeti kameni ostaju na ploči do kraja poteza.
 function hops(s,p,taken){
