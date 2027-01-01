@@ -98,6 +98,7 @@ const opisMjesta = m => `Često jeftinije: ${popisImena(m.niza)}<br>Često skupl
 const glasineO = m => glasine(S.sjeme, S.dan).filter(g => g.mjesto === m.id).map(g => `<em class="${g.vrsta}">Glasina za sutra: ${g.roba ? robaPo(g.roba)[g.vrsta === 'jeftino' ? 'jeftin' : 'skup'] : 'pojačana patrola'}</em>`).join('');
 
 /* ---------- prozori ---------- */
+let otvoren = 0; // kad je prozor otvoren: drugi klik dvoklika ne smije izabrati odgovor policiji
 const glava = (naslov, opis = '', ik = '', zatvori = true) => `<div class="glava">${ik}<div><h2>${naslov}</h2>${opis}</div>${zatvori ? '<button class="zatvori" data-a="zatvori" aria-label="Zatvori">×</button>' : ''}</div>`;
 /* izbor iznosa: roba, novac i liječenje; opis(n) vraća retke [naziv, vrijednost, boja] */
 function iznos(o) { list = { vrsta: 'iznos', ...o }; crta(); }
@@ -163,7 +164,8 @@ function prozor() {
   else if (!v && S.kraj) v = 'kraj'; else if (!v && S.susret) v = 'susret'; else if (!v && S.kontrola) v = 'kontrola'; else if (!v && S.obavijesti.length) v = 'obavijest';
   const s = $('sloj'); s.hidden = !v; for (const id of ['vrh', 'sadrzaj', 'traka']) $(id).inert = !!v;
   if (!v) { s.innerHTML = ''; return; }
-  const isti = s.firstElementChild && s.firstElementChild.dataset.v === v, pom = isti ? s.firstElementChild.scrollTop : 0;
+  const isti = s.firstElementChild && s.firstElementChild.dataset.v === v; if (!isti) otvoren = performance.now();
+  const pom = isti ? s.firstElementChild.scrollTop : 0;
   s.innerHTML = `<div class="list ${v === 'pocetak' ? 'poc' : ''}" role="dialog" aria-modal="true" data-v="${v}"${isti ? ' style="animation:none"' : ''}>${cvrsto(PROZOR[v](list))}</div>`; s.firstElementChild.scrollTop = pom;
 }
 function postaviIznos(n, upisi = true) {
@@ -185,13 +187,14 @@ const RADNJE = {
   opljackaj(d) { list = null; const g = S.gotovina; if (izvedi({ t: 'pljackaj', id: d.id }) && !S.kraj) Zvuk.sviraj(S.gotovina > g ? 'prodaj' : 'pucanj'); crta(); },
   kontrola(d) { const z = S.zdravlje; izvedi({ t: 'kontrola', izbor: d.id }); if (!S.kraj) Zvuk.sviraj(S.zdravlje < z ? 'lose' : 'dobro'); crta(); },
   procitano() { izvedi({ t: 'procitano' }); S.obavijesti = []; spremi(); crta(); }, zavrsi() { izvedi({ t: 'zavrsi' }); crta(); },
-  zatvori() { list = null; crta(); }, meni() { list = { vrsta: 'pocetak' }; crta(); }, nova() { list = { vrsta: 'pocetak' }; crta(); }, ponovi: () => kreni(S.sjeme),
+  zatvori() { list = null; crta(); }, meni() { list = { vrsta: 'pocetak' }; crta(); }, nova() { list = { vrsta: 'pocetak' }; crta(); }, ponovi() { post.dana = S.dana; post.stednja = S.stednja; kreni(S.sjeme); },
   upute() { list = { vrsta: 'upute', iz: list, sjeme: list.sjeme }; crta(); }, natrag() { list = { vrsta: 'pocetak', sjeme: list.sjeme }; crta(); }, zvuk() { Zvuk.prebaci(); crta(); },
   dana(d) { post.dana = +d.n; spremi(); crta(); }, stednja() { post.stednja = !post.stednja; spremi(); crta(); }, kreni: () => kreni($('sjeme').value.trim()),
 };
 document.addEventListener('click', e => {
   if (e.target.id === 'sloj' && list && list.vrsta !== 'pocetak') return list.vrsta === 'upute' ? RADNJE.natrag() : RADNJE.zatvori();
   const g = e.target.closest('[data-a]'); if (!g || g.disabled) return;
+  if ((g.dataset.a === 'susret' || g.dataset.a === 'kontrola') && performance.now() - otvoren < 350) return;
   if (g.dataset.a === 'zatvori' && list && list.vrsta === 'upute') return RADNJE.natrag();
   RADNJE[g.dataset.a](g.dataset);
 });
