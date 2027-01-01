@@ -82,12 +82,14 @@ async function radi(k,posl){if(zad)return;const s=ses,p=G.t,A=G.a.slice(),O=G.o.
 function dalje(p){if(G.kraj!=null||!G.ziv[0])return zavrsi();if(G.t!=p&&!G.t)tvojRed();else if(G.t!=p&&!p){izg=[];brzo=false;od=-1;pon=null}
  if(G.t){crtaj();if(!brzo)gumbi([['Ubrzaj',ubrzaj]]);const s=ses;ceka(G.t!=p?300:90).then(()=>{if(s==ses&&G.t&&!zad)radi(aiKorak(G))})}else panel()}
 function tvojRed(){brzo=false;pon=null;od=-1;zvuk.red();if(izg.length){const L=[...new Set(izg)].filter(i=>G.o[i]);if(L.length)isp=`Izgubljeno: ${L.length>4?kraja(L.length):L.map(i=>KRAJ[i].n).join(', ')}.`}izg=[]}
-function zavrsi(){const w=G.kraj===0,s=G.s||[0,0];crtaj();gumbi([]);reci('');const kl=G.tez[1],P=st.pob[kl]??=[0,0];P[1]++;if(w)P[0]++;st.run=null;save();w?zvuk.pob():zvuk.por();
+// gotova partija upisuje se jednom, i kad iz nje izađeš prije završne poruke
+function upisi(){if(!G||G.upis||G.kraj==null&&G.ziv[0])return;G.upis=true;const P=st.pob[G.tez[1]]??=[0,0];P[1]++;if(G.kraj===0)P[0]++;st.run=null;save()}
+function zavrsi(){const w=G.kraj===0,s=G.s||[0,0];crtaj();gumbi([]);reci('');upisi();w?zvuk.pob():zvuk.por();
  const z=G.kraj!=null&&G.z?`<p>${w?'Tvoj zadatak':'Pobjednički zadatak'}: ${zadTxt(G.z[G.kraj])}</p>`:'';
  dlg(`<h2>${w?'Pobjeda!':G.kraj!=null?`Pobjednik: ${IG[G.kraj][0]}`:'Ostaješ bez krajeva'}</h2>${z}<p>Kolo ${G.kolo}. Osvojeno: ${kraja(s[0])}, izgubljeno: ${kraja(s[1])}.</p>`,[['Nova igra',nova,1],['Izbornik',izbornik]],izbornik)}
 
 // ---- izbornik ----
-function izbornik(){ses++;G=null;zad=false;$('play').hidden=true;$('menu').hidden=false;$('nast').hidden=!st.run;$('nova').classList.toggle('go',!st.run);
+function izbornik(){upisi();ses++;G=null;zad=false;$('play').hidden=true;$('menu').hidden=false;$('nast').hidden=!st.run;$('nova').classList.toggle('go',!st.run);
  for(const s of document.querySelectorAll('[data-o]'))for(const b of s.children){const on=st[s.dataset.o]==b.dataset.v;b.className=on?'on':'';b.setAttribute('aria-pressed',on)}
  const L=TEZN.map((t,i)=>st.pob[i]&&`${t}: ${st.pob[i][0]} od ${st.pob[i][1]}`).filter(Boolean);$('stat').textContent=L.length?'Pobjede. '+L.join(', ')+'.':''}
 for(const s of document.querySelectorAll('[data-o]'))s.onclick=e=>{const b=e.target.closest('button');if(b){st[s.dataset.o]=+b.dataset.v;save();izbornik()}};
