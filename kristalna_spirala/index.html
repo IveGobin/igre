@@ -127,7 +127,8 @@ function step(g,dt){if(g.over)return;g.t+=dt;
   if(D<=v){s.x=s.tx;s.y=s.ty;s.done=1;impact(g,s,s.e)}else{s.x+=Math.cos(s.ang)*v;s.y+=Math.sin(s.ang)*v}}
  g.shots=g.shots.filter(s=>!s.done);g.en=g.en.filter(e=>e.hp>0);
  if(g.lives<=0){g.over='lose';return}
- if(idle(g)&&g.wave&&g.cleared!=g.wave){g.cleared=g.wave;if(g.wave%4==3){g.crystals++;g.ev.push({e:'crystal'})}g.gold+=4+Math.floor(g.wave/2);g.ev.push({e:'clear'});if(g.wave==LAST&&!g.endless){g.score+=g.lives*200;g.over='win'}}}
+ if(idle(g)&&g.wave&&g.cleared!=g.wave){for(let w=(g.cleared||0)+1;w<=g.wave;w++){if(w%4==3){g.crystals++;g.ev.push({e:'crystal'})}g.gold+=4+Math.floor(w/2)}// i valovi pokrenuti prije vremena donose nagradu
+  g.cleared=g.wave;g.ev.push({e:'clear'});if(g.wave==LAST&&!g.endless){g.score+=g.lives*200;g.over='win'}}}
 /*END*/
 </script>
 <script>{
@@ -279,7 +280,7 @@ function menu(){const o=$('card'),end=g.over;$('over').hidden=false;
  :`<h2>${started?'Nova igra?':'Ne daj im da prođu'}</h2><p>Čudovišta hodaju vijugavom stazom, a svako koje izađe s ekrana odnosi ti život. Gradi tornjeve uz stazu i štedi: na početku svakog vala dobivaš kamatu na zlato.</p>${s?`<button class="go" id="cont">Nastavi od vala ${(s=='now'?g.wave:s.wave+1)||1}</button>`:''}`)
  +`<div class="row" id="diffs">${Object.entries(DIFF).map(([k,d])=>`<button data-d="${k}" style="padding:2px" class="${k==diff?'on':''}">${d.n}</button>`).join('')}</div><button id="start" class="${s?'':'go'}">${s?'Počni ispočetka':'Igraj'}</button>`;
  o.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){diff=b.dataset.d;for(const x of $('diffs').children)x.classList.toggle('on',x==b)}
-  if(b.id=='start'){g=newGame(diff);started=true;paused=false;sel=null;pick='arrow';fx=[];infoKey='';$('over').hidden=true;say('');save()}
+  if(b.id=='start'){if(started&&g.score>best){best=g.score;ls('spirala-best',best)}g=newGame(diff);started=true;paused=false;sel=null;pick='arrow';fx=[];infoKey='';$('over').hidden=true;say('');save()}
   if(b.id=='cont'){if(s=='now'){paused=false;$('over').hidden=true}else load(s)}
   if(b.id=='endless'){g.over=null;g.endless=true;$('over').hidden=true;save()}dirty=true}}
 let last=0,acc=0;const H=1/60;
