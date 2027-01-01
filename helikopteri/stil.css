@@ -18,6 +18,14 @@ input[type=range]{width:100%;accent-color:var(--zu)}
 #bp{position:fixed;top:16px;right:18px;min-height:38px;padding:4px 14px;display:none}.leti #bp{display:block}
 #mob{display:none;color:var(--zu);margin-top:16px}@media(hover:none){#mob{display:block}}
 @media(max-width:700px){#izbornik{background:#0c1715c0}}
-.izb{display:flex;gap:6px;margin-top:12px}.izb button{flex:1;min-height:42px}.izb button[aria-pressed=true]{background:#f3f1e6;color:#16221f;border-color:#f3f1e6}
+.izb{display:flex;gap:6px;margin-top:12px}#mis+.izb{margin-top:6px}.izb button{flex:1;min-height:42px}.izb button[aria-pressed=true]{background:#f3f1e6;color:#16221f;border-color:#f3f1e6}
 select{font:inherit;color:inherit;min-height:38px;padding:4px 10px;border:1px solid var(--ru);border-radius:4px;background:#16221f;grid-column:2/-1}select:focus-visible{outline:3px solid var(--zu);outline-offset:2px}
 #kv{display:grid;grid-template-columns:1fr auto;gap:6px 24px;font-size:18px}#kv span{color:var(--so)}#kv b{font-weight:600;text-align:right}
+/* kampanja */
+#mis{display:flex;gap:6px;margin:6px 0 0}#mis[hidden]{display:none}
+#mis button{flex:1;display:grid;grid-template-columns:auto 1fr;gap:0 9px;align-items:center;text-align:left;padding:8px 11px;height:auto;line-height:1.15}
+#mis b{grid-row:1/3;font-size:28px;font-weight:800}#mis small{font-size:14px;opacity:.75;font-weight:500}#mis button:disabled{opacity:.45;cursor:default}
+.sir>div{width:min(980px,94vw)!important;max-width:none!important}
+#bb{margin:0;color:#ffc53d;font-weight:600}#bg{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;align-items:center;margin:12px 0 18px}
+#bk{width:100%;display:block}#bo p{margin:0 0 10px;line-height:1.5}#bz{list-style:none;margin:16px 0 0;padding:0}#bz li{display:flex;align-items:center;gap:10px;padding:5px 0;font-weight:600}#bz i{width:12px;height:12px;border-radius:50%;flex:none}
+#kr{margin:-4px 0 14px;font-weight:600}#kr:empty{display:none}#kr[data-o="3"]{color:#ffd24a}#kr[data-o="2"]{color:#d5dde0}#kr[data-o="1"]{color:#e0a070}

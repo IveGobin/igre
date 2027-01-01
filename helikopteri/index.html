@@ -6,7 +6,7 @@
 <title>Helikopteri</title>
 <meta name="claude:search" content="Helikopteri su izometrijska vojna igra na hrvatskom za računalo. Igrač tipkovnicom i mišem upravlja borbenim helikopterom iznad otočja, sela, cesta i mora.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Saira:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="stil.css?v=2">
+<link rel="stylesheet" href="stil.css?v=3">
 </head>
 <body>
 <canvas id="c" aria-label="Igra Helikopteri"></canvas>
@@ -16,20 +16,24 @@
 <main class="ploca" id="izbornik" hidden><div>
   <h1>Helikopteri</h1>
   <p id="opis"></p>
-  <div class="izb" id="nac"></div><div class="izb" id="tez"></div>
-  <div class="akc"><button class="go" data-a="kreni">Poleti</button><button data-a="cijeli">Cijeli zaslon</button><button data-a="tiho"></button></div>
+  <div class="izb" id="nac"></div><div id="mis"></div><div class="izb" id="tez"></div>
+  <div class="akc"><button class="go" id="poleti" data-a="dalje">Poleti</button><button data-a="cijeli">Cijeli zaslon</button><button data-a="tiho"></button></div>
   <p id="rek"></p>
   <dl><dt>W A S D</dt><dd>let</dd><dt>Miš</dt><dd>lijevi gumb top, desni rakete</dd><dt>Razmaknica</dt><dd>vođena raketa</dd><dt>Q</dt><dd>mamci protiv raketa</dd><dt>E</dt><dd>slijetanje i uzlet</dd><dt>Esc</dt><dd>pauza</dd></dl>
   <div class="klizaci"></div>
   <p id="mob">Igra je samo za računalo, treba joj tipkovnica i miš.</p>
 </div></main>
 
+<div class="ploca sred sir" id="brifing" hidden><div><p id="bb"></p><h2 id="bn"></h2>
+  <div id="bg"><canvas id="bk" role="img" aria-label="Karta misije s oznakama zadataka"></canvas><div><div id="bo"></div><ul id="bz"></ul></div></div>
+  <div class="akc"><button class="go" data-a="kreni">Poleti</button><button data-a="izbornik">Izbornik</button></div></div></div>
+
 <div class="ploca sred" id="pauza" hidden><div><h2>Pauza</h2><div class="klizaci"></div>
   <div class="akc"><button class="go" data-a="nastavi">Nastavi</button><button data-a="kreni">Ispočetka</button><button data-a="izbornik">Izbornik</button><button data-a="cijeli">Cijeli zaslon</button><button data-a="tiho"></button></div></div></div>
 
-<div class="ploca sred" id="kraj" hidden><div><h2 id="kn"></h2><div id="kv"></div>
-  <div class="akc"><button class="go" data-a="kreni">Leti ponovno</button><button data-a="izbornik">Izbornik</button></div></div></div>
+<div class="ploca sred" id="kraj" hidden><div><h2 id="kn"></h2><p id="kr"></p><div id="kv"></div>
+  <div class="akc"><button class="go" id="ki" data-a="iduca">Sljedeća misija</button><button id="ka" data-a="kreni">Leti ponovno</button><button data-a="izbornik">Izbornik</button></div></div></div>
 
-<script src="mreza.js?v=2"></script><script src="modeli.js?v=2"></script><script src="podaci.js?v=2"></script><script src="krajolici.js?v=2"></script><script src="zvuk.js?v=2"></script><script src="borba.js?v=2"></script><script src="igra.js?v=2"></script><script src="ui.js?v=2"></script>
+<script src="mreza.js?v=3"></script><script src="modeli.js?v=3"></script><script src="podaci.js?v=3"></script><script src="krajolici.js?v=3"></script><script src="zvuk.js?v=3"></script><script src="borba.js?v=3"></script><script src="zadaci.js?v=3"></script><script src="sefovi.js?v=3"></script><script src="igra.js?v=3"></script><script src="ui.js?v=3"></script>
 </body>
 </html>
