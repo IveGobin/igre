@@ -77,7 +77,7 @@ function tik(g,dt){if(g.over)return;const p=g.p,L=g.L,N=g.N,tez=TERETI[g.te].tez
   if(o.t=='carina'){const u=carK(g,o),dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy);let da=Math.atan2(dx,dy)-u;da=Math.atan2(Math.sin(da),Math.cos(da));o.vidi=d<175&&Math.abs(da)<.27;if(o.vidi&&!(o.cd>0)){p.sir+=dt;if(p.sir>.28){p.sir=0;o.cd=3;if(g.mala.length)g.eur=Math.max(0,g.eur-5);else if(g.tn>0)g.tn--;javi(g,'carina',{x:p.x,y:p.y,n:g.tn})}}o.cd=(o.cd||0)-dt}
   if(!o.pog&&Math.abs(o.y-p.y)<80){const d=Math.min(doPr(o,bx,by)-8,doPr(o,p.x,p.y)-10.5,doPr(o,sx,sy)-9);o.naj=Math.min(o.naj??99,d);
    if(d<0){const bio=p.inv>0;if(!bio)o.pog=1;if(steta(g,UD[o.t],(o.x+p.x)/2,(o.y+p.y)/2,o.t=='mina'?'bum':'udar')){const q=Math.sign(p.x-o.x)||1;p.nv+=q*(o.t=='mina'?9:6);if(o.t!='greben'&&o.t!='bova'){p.vx=q*150;p.sp=.35}if(['mina','trupac','bova'].includes(o.t))o.van=1}}
-  }if(!o.pog&&!o.pro&&o.y<p.y-24-o.r){o.pro=1;if(o.naj<15&&!p.inv){g.niz++;g.nizT=6;g.maxNiz=Math.max(g.maxNiz,g.niz);g.eur+=Math.min(5,g.niz);p.top=Math.max(0,p.top-.12);javi(g,'dlaka',{x:p.x+Math.sign(o.x-p.x)*14,y:p.y,n:g.niz})}}
+  }if(!o.pog&&!o.pro&&o.y<p.y-24-o.r){o.pro=1;if(o.naj>0&&o.naj<15&&!p.inv){g.niz++;g.nizT=6;g.maxNiz=Math.max(g.maxNiz,g.niz);g.eur+=Math.min(5,g.niz);p.top=Math.max(0,p.top-.12);javi(g,'dlaka',{x:p.x+Math.sign(o.x-p.x)*14,y:p.y,n:g.niz})}}
   for(const m of g.mala)if(m.ziv&&!m.inv&&m.y>0&&Math.abs(o.y-m.y)<60&&doPr(o,m.x,m.y)<7){m.ziv=false;g.tn=0;javi(g,'mali',{x:m.x,y:m.y})}}
  g.O=g.O.filter(o=>!o.van&&o.y>p.y-260);
  // valovi: prvo crta pjene, pa brijeg
