@@ -1,128 +1,144 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8">
 <title>Okršaj znanjem</title>
-<meta name="claude:search" content="Hrvatska kviz-igra na ploči za dva do četiri igrača, ljude ili računalo, nadahnuta igrom Sraz iz 1993. Figure kmeta, vojnika i viteza kreću se po poljima u boji, a svaki potez traži točan odgovor na pitanje iz sporta, povijesti, zemljopisa, prirode, glazbe, umjetnosti, znanosti ili općeg znanja. Tamnocrvena srednjovjekovna ploča s više od 3000 pitanja.">
+<meta name="claude:search" content="Hrvatska kviz-igra na ploči za dva do četiri igrača, ljude ili računalo, nadahnuta igrom Sraz iz 1993. Staklene figure kmeta, vojnika i viteza kreću se po tamnoj ploči, a svaki potez traži točan odgovor na pitanje iz sporta, povijesti, zemljopisa, prirode, glazbe, umjetnosti, znanosti ili općeg znanja. Više od 3000 pitanja.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@800&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#4a0d24;--deep:#33071a;--pan:#651a37;--ink:#fff3ec;--dim:#f0c4cb;--go:#ffd9a8;--ok:#2f9e5b;--no:#d63a3a}
+:root{--ok:#1f9d57;--no:#d23a3a;--np:2;--g:7px}
+html{color-scheme:dark;--bg:#0c121c;--bg2:#131c2a;--gornja:#1a2230;--s1:#1b2533;--s2:#151d29;--okv:#1a2331;--pl:#1b2432;--dh:#232e3e;--polje:#151d29;--tam:#111824;--cel:#2c3747;--c1:#35414f;--c3:#283343;--btn:#222d3c;--btnh:#2a3748;--rub:#47566a;--rubh:#8ea2bb;--lin:#38465a;--gas:#4a586b;--ink:#f2f5f9;--ink2:#c8d1dc;--dim:#9aa7b8;--zel:#39d97a;--gor:#8fb7a2;--go1:#3d5250;--go2:#2f4546;--goh:#3b5c52;--hi1:#5e3a42;--hi2:#47303b;--hih:#6b3c44}
+html[data-tema=svijetla]{color-scheme:light;--bg:#cfd8e3;--bg2:#eef2f7;--gornja:#f7f9fc;--s1:#f7f9fc;--s2:#e8edf4;--okv:#dbe2eb;--pl:#f7f9fc;--dh:#e6ecf3;--polje:#ffffff;--tam:#cbd4df;--cel:#f3f6fa;--c1:#ffffff;--c3:#e6ecf3;--btn:#ffffff;--btnh:#e9f0f8;--rub:#a3b1c2;--rubh:#5d7088;--lin:#c0cbd8;--gas:#a6b3c2;--ink:#17212e;--ink2:#33435a;--dim:#526278;--zel:#128a49;--gor:#2f9a62;--go1:#d3f0df;--go2:#bfe6cf;--goh:#aee0c3;--hi1:#fbdcd8;--hi2:#f5c9c4;--hih:#f2b7b0}
+html[data-tema=suma]{color-scheme:dark;--bg:#0c1a14;--bg2:#15291f;--gornja:#16291f;--s1:#172c21;--s2:#11221a;--okv:#152a1f;--pl:#172c21;--dh:#1f3a2c;--polje:#10211a;--tam:#0b1712;--cel:#294637;--c1:#335443;--c3:#233d30;--btn:#1f3a2c;--btnh:#294a39;--rub:#4b6d5b;--rubh:#93b8a4;--lin:#345243;--gas:#4b6a5a;--ink:#f1f7f2;--ink2:#cadbd0;--dim:#9cb5a6;--zel:#7ff08a;--gor:#a9d68f;--go1:#4b6b3c;--go2:#3c5933;--goh:#557a45;--hi1:#6a3d38;--hi2:#523230;--hih:#7a443e}
+html[data-tema=bordo]{color-scheme:dark;--bg:#2a0814;--bg2:#43101f;--gornja:#3a0e1c;--s1:#3f1020;--s2:#2d0a17;--okv:#37101d;--pl:#3f1020;--dh:#551a2d;--polje:#2a0814;--tam:#1f060f;--cel:#5a2336;--c1:#6a2c41;--c3:#4c1c2d;--btn:#551a2d;--btnh:#6a2439;--rub:#8a4a60;--rubh:#d09aac;--lin:#6a3044;--gas:#7d4558;--ink:#fff3ee;--ink2:#f2d3d6;--dim:#d5a5b0;--zel:#5fe392;--gor:#a9c79f;--go1:#55573f;--go2:#454a38;--goh:#62694a;--hi1:#a03a30;--hi2:#822c28;--hih:#b5463a}
+html[data-tema=pijesak]{color-scheme:light;--bg:#dcc8a3;--bg2:#f4e8cf;--gornja:#f8efdc;--s1:#f8efdc;--s2:#ecdfc4;--okv:#e3d2b0;--pl:#f8efdc;--dh:#ecdfc4;--polje:#fffaf0;--tam:#d3c09a;--cel:#f8f0de;--c1:#fffaf0;--c3:#eee0c4;--btn:#fffaf0;--btnh:#f6ead1;--rub:#bda57a;--rubh:#806a44;--lin:#cfbb94;--gas:#b7a27c;--ink:#2e2415;--ink2:#54452c;--dim:#6d5c3f;--zel:#2a7f3f;--gor:#4d8f4a;--go1:#dcecc0;--go2:#cae0aa;--goh:#b9d695;--hi1:#f8d6c0;--hi2:#f0c3a9;--hih:#e9ae90}
+
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-h1,h2,h3{font-family:Grenze,Georgia,serif;font-weight:800;line-height:1.05;margin:0}
-button,select,input{font:inherit;color:inherit}
-button{cursor:pointer;border:0}
-:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.btn{min-height:46px;padding:8px 18px;border-radius:10px;background:var(--pan);font-weight:700;box-shadow:inset 0 -3px 0 #0003}
-.btn.main{background:var(--go);color:#3a0b1c}
-.btn:disabled{opacity:.4;cursor:default}
+body{margin:0;background:radial-gradient(ellipse at 40% 40%,var(--bg2),var(--bg) 75%) fixed;color:var(--ink);font:400 16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Orbitron,Inter,sans-serif;font-weight:800;line-height:1.15;margin:0}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--zel);outline-offset:2px}
 [hidden]{display:none!important}
+.btn{min-height:44px;padding:8px 18px;border-radius:8px;background:var(--btn);border:1px solid var(--rub);font-weight:500}
+.btn:hover:not(:disabled){border-color:var(--rubh);background:var(--btnh)}
+.btn.main{background:#1c8f4f;border-color:#4fe08e;color:#fff;font-weight:600}.btn.main:hover:not(:disabled){background:#23a65d}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.e{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-style:normal;line-height:1}
+.kv{position:relative;display:inline-block}.kv::before{content:"";position:absolute;left:50%;top:-.02em;width:.34em;height:.17em;transform:translateX(-50%);background:currentColor;clip-path:polygon(0 0,32% 0,50% 45%,68% 0,100% 0,66% 100%,34% 100%)}
+.kv.ak::before{clip-path:polygon(50% 0,92% 0,52% 100%,22% 100%)}.kv.crt::before{top:.56em;left:.1em;width:.42em;height:.11em;clip-path:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* početni ekran */
+#start{max-width:1180px;margin:0 auto;padding:32px 24px 48px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:center;min-height:100dvh}
+#start h1{font-size:clamp(34px,5vw,58px)}#start h2{font-size:20px;margin-top:28px}#start p{max-width:60ch;margin:12px 0 0;color:var(--ink2)}
+#trio{position:relative;height:min(620px,80vh)}#trio img{position:absolute;bottom:0}
+#trio .a{height:82%;left:22%;filter:drop-shadow(0 0 34px #e0202a80)}#trio .b{height:56%;left:-12%;bottom:2%;filter:drop-shadow(0 0 24px #2c6cff70)}#trio .c{height:54%;right:-10%;bottom:1%;filter:drop-shadow(0 0 24px #ffa02060)}#trio .d{width:62%;left:34%;bottom:auto;top:0;z-index:-1}
+.pl{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:center;margin-top:8px}.pl img{height:50px;justify-self:center}
+.pl input,.pl select,.opt select{width:100%;min-height:44px;font-size:16px;border:1px solid var(--rub);border-radius:8px;background:var(--polje);padding:6px 10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:22px 0}.opt{display:grid;gap:4px}.opt span{font-size:14px;color:var(--dim)}
+#start #info{color:var(--dim);font-size:14px}
+
+/* partija */
+#game{display:grid;grid-template-columns:minmax(0,1fr) 258px;grid-template-rows:55px minmax(0,1fr);height:100dvh;min-height:560px}
+.top{grid-area:1/1;display:flex;align-items:center;gap:10px;padding:0 17px;background:var(--gornja);border-bottom:1px solid var(--lin)}
+.top h1{font-size:clamp(20px,2vw,27px);white-space:nowrap}
+.top .btn{min-height:32px;padding:3px 10px;font-size:15px;color:var(--ink2);display:flex;gap:6px;align-items:center;white-space:nowrap}.top svg{width:19px;height:19px}.tih .val{display:none}.tih{opacity:.65}
+#chips{flex:1;display:flex;gap:6px;justify-content:center}
+.chip{padding:3px 9px;border-radius:7px;border:1px solid transparent;font-size:13px;line-height:1.25;color:var(--ink2);overflow:hidden}.chip.on{border-color:var(--rub);background:var(--btn);color:var(--ink)}.chip.out{opacity:.4;text-decoration:line-through}
+.chip b{display:flex;gap:6px;align-items:center;font-weight:600;white-space:nowrap}.chip b i{flex:none;width:9px;height:9px;border-radius:50%}.chip small{font-size:12px;color:var(--dim);white-space:nowrap}
+#sred{grid-area:2/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px 18px;container-type:size}
+.frame{--vis:calc(100cqh - 78px);--sir:min(100cqw - 36px,var(--vis)*1.49);width:var(--sir);height:min(var(--vis),var(--sir)*1);max-height:var(--vis);padding:9px;border:1px solid var(--rub);border-radius:12px;background:var(--okv);box-shadow:0 14px 40px #0006}
+#board{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr));gap:var(--g);width:100%;height:100%}
+.t{position:relative;padding:0;border:1px solid var(--rub);border-radius:6px;background:linear-gradient(160deg,var(--c1),var(--cel) 55%,var(--c3));box-shadow:inset 0 1px 0 #ffffff12;cursor:default}
+.t.x{visibility:hidden}.t .e{position:absolute;left:6px;top:5px;font-size:clamp(11px,2.6cqmin,20px);pointer-events:none}
+.t.go{cursor:pointer;border-color:var(--gor);background:linear-gradient(160deg,var(--go1),var(--go2));animation:pu 1.1s infinite alternate}.t.go:hover{border-color:var(--zel);background:var(--goh)}
+.t.hit{border-color:#ff6a5c;background:linear-gradient(160deg,var(--hi1),var(--hi2))}.t.hit:hover{border-color:#ff8d80;background:var(--hih)}
+.t.zas:not(.hit) .e{display:none}
+.t.moz{cursor:pointer}.t.moz:hover{border-color:var(--rubh)}
+.t.oda{border:2px solid var(--zel);box-shadow:0 0 14px #39d97a80,inset 0 0 16px #39d97a30;cursor:pointer}
+@keyframes pu{to{filter:brightness(1.16)}}
+.u,.f{position:absolute;left:0;top:0;width:calc((100% - var(--g)*(var(--n) - 1))/var(--n));height:calc((100% - var(--g)*(var(--n) - 1))/var(--n));pointer-events:none;display:grid;place-items:center;transition:transform .34s cubic-bezier(.3,1.2,.6,1),opacity .3s}
+.u img{height:88%;max-width:78%;object-fit:contain;filter:drop-shadow(0 2px 3px #0009);position:absolute;top:6%}.f img{width:100%;height:100%;object-fit:contain;position:absolute;top:2%;filter:drop-shadow(0 3px 4px #0008)}
+.u.can img{filter:drop-shadow(0 0 5px #ffffffa0)}.u.sel img{animation:hop .5s infinite alternate}@keyframes hop{to{transform:translateY(-6%)}}
+.u .b{position:absolute;right:7%;bottom:8%;display:grid;gap:2px}.u .b i{width:5px;height:5px;border-radius:50%;background:#ffd23e}
+#log{margin:0;padding:0;list-style:none;font-size:14px;color:var(--dim);text-align:center;height:42px;overflow:hidden}#log li:first-child{color:var(--ink2)}
+#side{grid-area:1/2/3/3;border-left:1px solid var(--lin);background:linear-gradient(var(--s1),var(--s2));padding:14px 22px 14px;display:flex;flex-direction:column;overflow:auto}
+#hero{flex:1 1 150px;min-height:110px;max-height:345px;display:grid;grid-template-rows:100%;place-items:center;margin-bottom:18px}#hero img{height:100%;max-height:345px;width:100%;object-fit:contain;position:relative}
+#hero{filter:drop-shadow(0 0 22px var(--sj))}
+#ime{font-size:clamp(18px,2.1vw,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cin{font-size:19px;color:var(--dim);line-height:1.3}
+#stanje{display:flex;gap:13px;align-items:center;color:var(--dim);font-size:14px;margin:4px 0 10px}#stanje span{display:flex;gap:5px;align-items:center}#stanje svg{width:15px;height:15px}#stanje i{width:14px;height:6px;border-radius:2px;background:var(--gas)}#stanje i.da{background:var(--ink2)}
+#msg{border:solid var(--lin);border-width:1px 0;padding:9px 0;margin-bottom:10px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;align-items:start;min-height:64px}
+#msg svg{width:27px;color:var(--gas)}#msg.ide svg{color:#33c46e}#msg p{margin:0;font-size:14px;line-height:1.35}#msg .btn{grid-column:1/-1;min-height:36px;padding:4px 12px;font-size:14px;margin-top:4px}
+#side h3{font:600 16px/1.3 Inter,sans-serif;margin-bottom:4px}
+#key{display:grid;gap:0}#key span{display:flex;gap:12px;align-items:center;font-size:15.500px;line-height:20px}#key .e{width:20px;text-align:center;font-size:15px}
+@media(min-width:900px) and (max-height:690px){#key{grid-template-columns:1fr 1fr}#key span{font-size:13px;gap:6px}}
+@media(max-width:899px){:root{--g:4px}
+ #start{grid-template-columns:1fr;gap:20px;padding:20px 16px 40px}#trio{height:210px;max-width:340px;width:100%;margin:0 auto;order:-1}
+ #game{display:flex;flex-direction:column;height:auto;min-height:0}.top{flex-wrap:wrap;padding:8px 12px;gap:8px}.top h1{flex:1;font-size:clamp(12px,3.7vw,19px)}.top .btn{min-height:44px;min-width:40px;padding:3px 8px;justify-content:center}.top .btn span{display:none}#chips{order:5;flex:1 0 100%;justify-content:flex-start}.chip{flex:1}.chip b{overflow:hidden}
+ #sred{container-type:inline-size;padding:10px}.frame{width:min(100%,72vh);height:auto;aspect-ratio:1;max-height:none;padding:6px}.t .e{left:3px;top:3px;font-size:clamp(9px,2.7vw,17px)}.u img{top:8%}
+ #side{border:0;border-top:1px solid var(--lin);display:grid;grid-template-columns:92px minmax(0,1fr);column-gap:14px;padding:14px}#hero{grid-row:1/4;height:150px;margin:0}#msg{grid-column:1/-1;margin-top:10px}#side h3{grid-column:1/-1}#key{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:4px 8px}}
+
+/* prozori */
+dialog{border:1px solid var(--rub);padding:0;color:var(--ink);background:var(--pl);border-radius:12px;width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 24px 70px #000a}
+dialog::backdrop{background:#060a11b8}
+.dh{display:flex;align-items:center;gap:10px;padding:13px 18px;font-weight:600;font-size:18px;background:var(--dh)}.dh .e{font-size:24px}.dh span:nth-of-type(2){margin-left:auto;font-size:14px;font-weight:400;text-align:right;color:var(--ink2)}
+.dh button{flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;border-radius:8px;background:none;color:var(--dim);font-size:18px}.dh button:hover{background:#8884;color:var(--ink)}
+#bar{height:5px;background:var(--tam)}#bar i{display:block;height:100%;background:var(--zel);width:100%}.db{padding:20px 18px 18px}
+#qt{font-size:clamp(19px,4.6vw,23px);line-height:1.32;margin:0 0 18px;font-weight:600;overflow-wrap:anywhere}#ans{display:grid;gap:9px}
+#ans button{display:flex;gap:12px;align-items:center;text-align:left;min-height:52px;padding:8px 14px;border-radius:8px;border:1px solid var(--rub);background:var(--cel);font-weight:500;font-size:17px;line-height:1.25}
+#ans button:hover:not(:disabled){border-color:var(--zel);background:var(--btnh)}
+#ans button::before{content:attr(data-l);flex:none;width:28px;height:28px;border-radius:6px;background:var(--polje);color:var(--ink2);display:grid;place-items:center;font-size:15px}
+#ans button.ok,#ans button.no{color:#fff}#ans button.ok{background:var(--ok);border-color:#5be79b}#ans button.no{background:var(--no);border-color:#ff8d80}#ans button.off{visibility:hidden}#ans button.pick{box-shadow:0 0 0 2px var(--ink)}
+#qf{margin-top:16px;min-height:46px}#qr{flex:1;font-weight:600}
+.rules{padding:22px}.rules h2{font-size:26px;margin-bottom:10px}.rules h3{font:600 18px/1.3 Inter,sans-serif;margin:16px 0 4px}.rules p{margin:0 0 6px;color:var(--ink2)}.rules .sit{color:var(--dim);font-size:14px;margin:14px 0}
+.rk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:10px 0}.rk img{height:110px}
+.win{text-align:center;padding:24px 20px}.win>img{height:210px}.win h2{font-size:clamp(22px,5vw,30px);margin-top:10px}
+.st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;text-align:left;margin:18px 0}.st div{grid-column:1/-1;height:8px;background:var(--tam);border-radius:4px;overflow:hidden;margin-bottom:8px}.st i{display:block;height:100%;background:var(--zel)}
+
+/* izbor pozadine */
+#teme{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#teme button{display:flex;gap:9px;align-items:center;min-height:44px;padding:6px 14px 6px 8px;border-radius:8px;border:1px solid var(--rub);background:var(--btn)}#teme button:hover{border-color:var(--rubh)}#teme button[aria-pressed=true]{border:2px solid var(--zel);padding:5px 13px 5px 7px}#teme i{width:28px;height:28px;border-radius:6px;border:1px solid #8888}
 </style><script src="../dodir.js"></script></head><body>
 
-<style>
-#scene{display:block;width:100%;height:clamp(230px,42vw,400px);background:#e8735a}
-#start .in{max-width:900px;margin:0 auto;padding:22px 16px 48px}
-#start h1{font-size:clamp(40px,9vw,60px)}
-#start p{max-width:62ch;margin:8px 0 0}
-.pl{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1.1fr);gap:10px;align-items:center;margin-top:10px}
-.pl svg{width:52px;height:52px;display:block}
-.pl input,.pl select,.opt select{width:100%;min-height:46px;font-size:16px;border:2px solid #8d3a58;border-radius:10px;background:var(--deep);padding:6px 10px}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
-.opt{display:grid;gap:4px}.opt span{font-size:15px;color:var(--dim)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-#start h2{font-size:26px;margin-top:24px}
-#info{color:var(--dim);font-size:15px}
-</style>
-<main id="start">
-<svg id="scene" viewBox="0 0 900 380" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Kmet, vojnik i vitez pred utvrdom"></svg>
-<div class="in">
-<h1>Okršaj znanjem</h1>
+<main id="start"><div>
+<h1 data-orb="Okršaj znanjem"></h1>
 <p>Osvoji protivničku zastavu. Svaki korak po ploči vrijedi jedan točan odgovor.</p>
 <h2>Tko igra?</h2>
 <div id="pls"></div>
 <div class="opts">
 <label class="opt"><span>Ploča</span><select id="o-size"><option value="6">6 × 6, kratka partija</option><option value="8" selected>8 × 8</option><option value="10">10 × 10, duga partija</option></select></label>
-<label class="opt"><span>Tempo</span><select id="o-tempo"><option value="b">Brzi: jedna figura po potezu</option><option value="k">Klasični: sve figure</option></select></label>
+<label class="opt"><span>Polja</span><select id="o-rupe"><option value="1" selected>S prazninama</option><option value="0">Puna ploča</option></select></label>
+<label class="opt"><span>Tempo</span><select id="o-tempo"><option value="b">Brzi, jedna figura</option><option value="k">Klasični, sve figure</option></select></label>
 <label class="opt"><span>Pitanja</span><select id="o-tez"><option value="1">Lakša</option><option value="0" selected>Miješana</option><option value="2">Teža</option></select></label>
 <label class="opt"><span>Vrijeme za odgovor</span><select id="o-time"><option value="0">Bez ograničenja</option><option value="30" selected>30 sekundi</option><option value="15">15 sekundi</option></select></label>
 </div>
 <div class="row"><button class="btn main" id="b-new" disabled>Započni igru</button><button class="btn" id="b-cont" hidden>Nastavi spremljenu</button><button class="btn" data-rules>Pravila</button><button class="btn" onclick="location.href='../index.html'">Sve igre</button></div>
 <p id="info" role="status">Učitavam pitanja…</p>
-</div></main>
-
-<style>
-#game{max-width:1180px;margin:0 auto;padding:10px 12px 28px;display:grid;gap:12px}
-.top{display:flex;align-items:center;gap:8px}.top h1{font-size:25px;flex:1}
-.top .btn{min-height:44px;padding:4px 12px;font-size:15px}
-#chips{display:grid;grid-template-columns:repeat(var(--np),minmax(0,1fr));gap:6px}
-.chip{border-radius:10px;padding:6px 8px;background:var(--deep);border:3px solid transparent;line-height:1.2}
-.chip.on{border-color:var(--go);background:var(--pan)}
-.chip.out{opacity:.45;text-decoration:line-through}
-.chip b{display:flex;gap:6px;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.chip b i{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid #fff}
-.chip small{font-size:13px;color:var(--dim)}
-.frame{background:#d9d4d6;padding:clamp(5px,1.4vw,12px);border-radius:12px;box-shadow:inset 0 3px 0 #fff,inset 0 -5px 0 #a79fa4,0 8px 0 var(--deep);width:100%;max-width:min(100%,calc(100vh - 150px));min-width:min(100%,340px);margin:0 auto}
-#board{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);aspect-ratio:1;background:#4b4348;gap:2px}
-.t{padding:0;border-radius:3px;position:relative;box-shadow:inset 0 2px 0 #fff5,inset 0 -3px 0 #0003;display:grid;place-items:center}
-.t svg{width:62%;opacity:.6;pointer-events:none}
-.t.go{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #0008;animation:pu 1.2s infinite alternate}
-.t.go svg{opacity:1}
-.t.hit{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px #c00}
-@keyframes pu{to{filter:brightness(1.18)}}
-.u,.f{position:absolute;left:0;top:0;width:calc(100%/var(--n));height:calc(100%/var(--n));pointer-events:none;transition:transform .32s cubic-bezier(.3,1.3,.6,1),opacity .3s}
-.u svg,.f svg{position:absolute;inset:4%;width:92%;height:92%;overflow:visible}
-.u.can::after{content:"";position:absolute;inset:3%;border-radius:50%;border:2px dashed #fff}
-.u.sel svg{animation:hop .5s infinite alternate}
-@keyframes hop{to{transform:translateY(-7%)}}
-#side{display:grid;gap:12px;align-content:start}
-#msg{background:var(--pan);border-radius:12px;padding:12px 14px;min-height:76px}
-#msg p{margin:0}#msg .row{margin-top:8px}
-#key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:14px;font-weight:700}
-#key span{display:flex;align-items:center;gap:6px;overflow:hidden}
-#key i{flex:none;width:24px;height:24px;border-radius:4px;display:grid;place-items:center}#key svg{width:17px}
-#log{margin:0;padding:0;list-style:none;font-size:15px;color:var(--dim);display:grid;gap:3px}
-@media(min-width:900px){#game{grid-template-columns:minmax(0,1fr) 330px}.top,#chips{grid-column:1/-1}}
-</style>
-<main id="game" hidden>
-<div class="top"><h1>Okršaj znanjem</h1><button class="btn" id="b-snd">Zvuk: da</button><button class="btn" data-rules>Pravila</button><button class="btn" id="b-exit">Izlaz</button></div>
-<div id="chips"></div>
-<div class="frame"><div id="board"></div></div>
-<div id="side"><div id="msg"><p id="mt" role="status"></p><div class="row"><button class="btn main" id="b-end">Završi potez</button></div></div>
-<div id="key"></div><ul id="log"></ul></div>
+<h2 id="h-tema">Pozadina</h2>
+<div id="teme" role="group" aria-labelledby="h-tema"></div>
+</div>
+<div id="trio" aria-hidden="true"><img class="d" src="slike/zastava1.webp" alt=""><img class="b" src="slike/vojnik1.webp" alt=""><img class="c" src="slike/vitez3.webp" alt=""><img class="a" src="slike/kmet0.webp" alt=""></div>
 </main>
 
-<style>
-dialog{border:0;padding:0;color:var(--ink);background:var(--bg);border-radius:16px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 0 0 4px #d9d4d6}
-dialog::backdrop{background:#1d0410c9}
-.dh{display:flex;align-items:center;gap:10px;padding:12px 16px;color:#1c0610;font-weight:800;font-size:18px}
-.dh button{flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;border-radius:50%;background:#fff8;color:#1c0610;font-size:20px;line-height:1}.dh span:nth-of-type(2){margin-left:auto;font-size:15px;text-align:right}.dh svg{width:30px;flex:none}
-#bar{height:7px;background:var(--deep)}#bar i{display:block;height:100%;background:var(--go);width:100%}
-.db{padding:16px}
-#qt{font-size:clamp(20px,5vw,25px);line-height:1.22;margin:0 0 14px;font-weight:700;overflow-wrap:anywhere}
-#ans{display:grid;gap:9px}
-#ans button{display:flex;gap:12px;align-items:center;text-align:left;min-height:52px;padding:8px 14px;border-radius:10px;background:#fff3ec;color:#33071a;font-weight:700;font-size:18px;line-height:1.2}
-#ans button::before{content:attr(data-l);flex:none;width:28px;height:28px;border-radius:50%;background:#33071a;color:#fff;display:grid;place-items:center;font-size:15px}
-#ans button.ok{background:var(--ok);color:#fff}#ans button.no{background:var(--no);color:#fff}#ans button.off{visibility:hidden}
-#ans button.pick{box-shadow:0 0 0 4px var(--go)}
-#qf{margin-top:14px;min-height:46px}#qr{flex:1;font-weight:700}
-.rules{padding:20px}.rules h2{font-size:30px}.rules h3{font-size:21px;margin:16px 0 4px}.rules p{margin:0 0 6px}
-.rk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:10px 0}.rk svg{width:72px}
-.win{text-align:center;padding:22px 18px}.win>svg{width:130px}.win h2{font-size:38px}
-.st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;text-align:left;margin:16px 0}
-.st div{grid-column:1/-1;height:12px;background:var(--deep);border-radius:6px;overflow:hidden;margin-bottom:8px}.st i{display:block;height:100%;background:var(--go)}
-</style>
+<main id="game" hidden>
+<div class="top"><h1 data-orb="Okršaj znanjem"></h1><div id="chips"></div><button class="btn" id="b-tema" aria-label="Promijeni pozadinu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c3 0 1-3 2.500-4.500S21 16 21 11c0-5-4-8-9-8z"/><path d="M7.500 11v.1M11 7v.1M16 9v.1" stroke-width="3" stroke-linecap="round"/></svg><span>Pozadina</span></button><button class="btn" id="b-snd" aria-label="Zvuk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="val" d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/></svg><span>Zvuk</span></button><button class="btn" data-rules aria-label="Pravila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="currentColor"/><path d="M8 7h7M8 10.500h7M5 17.500h14" stroke="#1b2432"/></svg><span>Pravila</span></button><button class="btn" id="b-exit" aria-label="Izbornik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Izbornik</span></button></div>
+<div id="sred"><div class="frame"><div id="board"></div></div><ul id="log"></ul></div>
+<aside id="side"><div id="hero"></div><h2 id="ime"></h2><div id="cin"></div><div id="stanje"></div>
+<div id="msg"><svg viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><path d="M11 1l8 2-1 8c3 3 7 3 8.500 6l.5 3H10l-1-6z"/><path d="M10 21h17v2H11zM1 8h7v2H1zM3 12h5v2H3zM0 16h8v2H0z"/></svg><p id="mt" role="status"></p><button class="btn" id="b-end">Završi potez</button></div>
+<h3>Kategorije</h3><div id="key"></div></aside>
+</main>
+
 <dialog id="dq" tabindex="-1" style="outline:0"><div class="dh" id="dh"></div><div id="bar"><i></i></div><div class="db"><p id="qt"></p><div id="ans"></div><div class="row" id="qf"><button class="btn" id="j50">Pola-pola</button><button class="btn" id="jnew">Drugo pitanje</button><span id="qr" role="status"></span><button class="btn main" id="qn">Dalje</button></div></div></dialog>
 <dialog id="dr"><div class="rules"><h2>Pravila</h2>
 <p>Cilj je osvojiti zastave svih protivnika. Zastave stoje u kutovima ploče.</p>
-<h3>Kretanje</h3><p>Odaberi figuru pa susjedno polje, i ukoso. Boja polja određuje područje pitanja, a polje sa zvijezdom donosi bilo koje. Točan odgovor pomiče figuru; netočan je ostavlja na mjestu i završava njezin potez.</p>
+<h3>Kretanje</h3><p>Odaberi figuru pa susjedno polje, i ukoso. Sličica na polju određuje područje pitanja, a kockice donose bilo koje. Preko praznina na ploči nema prolaza. Točan odgovor pomiče figuru; netočan je ostavlja na mjestu i završava njezin potez.</p>
 <h3>Činovi</h3><div class="rk" id="rk"></div><p>Svaki točan odgovor nosi bod. Kad figura skupi dovoljno bodova (3 u brzom, 5 u klasičnom tempu), napreduje u viši čin.</p>
 <h3>Napad</h3><p>Za napad na figuru ili zastavu trebaju dva točna odgovora zaredom. Poraženi gubi čin i odstupa, a kmet ispada iz igre. Ako napadač pogriješi, on gubi čin, a kmet svoje bodove.</p>
 <h3>Pomoć</h3><p>Svaki igrač ima dvaput „Pola-pola” i dvaput „Drugo pitanje” po partiji.</p>
 <h3>Kraj</h3><p>Igrač bez zastave ili bez figura ispada. Pobjeđuje posljednji preostali.</p>
-<p style="color:var(--dim);font-size:15px;margin-top:14px">Nadahnuto igrom Sraz tvrtke 32 bita iz 1993. Grafika, kod i pitanja napisani su iznova; igra nije povezana s izvornim autorima.</p>
+<p class="sit">Nadahnuto igrom Sraz tvrtke 32 bita iz 1993. Grafika, kod i pitanja napisani su iznova; igra nije povezana s izvornim autorima.</p>
 <button class="btn main" id="r-x">Zatvori</button></div></dialog>
 <dialog id="dw"><div class="win" id="win"></div></dialog>
 
-<script src="pitanja.js"></script><script src="sraz.js?v=2"></script>
+<script src="pitanja.js"></script><script src="sraz.js?v=5"></script>
 </body></html>
