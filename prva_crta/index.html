@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Prva crta</title>
+<meta name="claude:search" content="Prva crta je tower defense igra iz Drugog svjetskog rata na hrvatskom, u kosom pogledu. Igrač uz cestu postavlja mitraljeze, protutenkovske topove i minobacače, a na cestu vlastite prepreke: blato, protutenkovske ježeve i zid od vreća, i brani osam bojišta, od Dunkirka do Remagena, kroz kampanju od 40 razina s osam šefova. Samo za računalo. WW2 isometric tower defense with obstacles.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="stil.css?v=22"></head>
+<body data-z="naslov">
+<canvas id="c" aria-label="Bojište"></canvas>
+<div id="gore" class="hud"><dl><div><dt>Novac</dt><dd id="nov"></dd></div><div><dt>Vojnici</dt><dd id="voj"></dd></div><div id="mosto" hidden><dt>Most</dt><dd id="ms"></dd></div><div><dt>Val</dt><dd id="vl"></dd></div></dl><div class="par"><button id="zv" title="Zvuk (M)"></button><button id="brz" aria-label="Brzina 1" title="Brzina (B)">1×</button><button id="cz" title="Cijeli zaslon (F)">Cijeli zaslon</button><button id="pz">Pauza</button></div></div>
+<div id="dolje" class="hud"><div id="karte"></div></div>
+<button id="val" class="go hud"><b></b><span></span><div id="sastav"></div></button>
+<div id="sav" class="hud" hidden></div><div id="nad0" class="hud" hidden></div><div id="sjaj"></div>
+<div id="sefb" class="hud" hidden><b></b><div><i></i></div></div>
+<p id="por" class="hud" role="status" hidden></p>
+<div id="oda" class="hud" hidden><div><b id="on"></b><p id="oo"></p></div><div class="par"><button id="nad" class="go" title="Tipka E"></button><button id="nad2" class="go" hidden></button><button id="pro"></button><button id="zat">Zatvori</button></div></div>
+
+<main class="ploca" id="naslov"><div><h1>Prva crta</h1><div id="mape" role="group" aria-label="Bojište"></div><div id="razi" role="group" aria-label="Razina"></div><p id="uvod"></p><p id="mob" hidden>Igra je samo za računalo, treba joj miš i tipkovnica.</p><p id="rek"></p><div class="par"><button class="go" id="kreni"></button><button id="bupute">Upute</button><button id="polig" title="Vježba sa svim neprijateljima. Rezultat se ne sprema.">Poligon</button><button id="tez"></button><a class="gumb" href="../index.html">Sve igre</a></div></div></main>
+<div class="ploca" id="upute" hidden><div><h2>Upute</h2><p>Oružje postavi uz cestu, a prepreke na nju. Kolona koja stoji pred zaprekom najlakša je meta. Cestu ne možeš zatvoriti zauvijek: neprijatelj će svaku zapreku prije ili poslije srušiti.</p><p>Tri zvjezdice dobiješ kad ne izgubiš nijednog vojnika. Sljedeća mapa otvara se nakon treće razine prethodne.</p>
+<dl id="tipk"><dt>1 do 6</dt><dd>oružja, uz Shift prepreke</dd><dt>Lijevi klik</dt><dd>postavi ili označi</dd><dt>Desni klik, Esc</dt><dd>odustani, pa pauza</dd><dt>W A S D, kotačić</dt><dd>pomak i zum</dd><dt>Razmaknica</dt><dd>pošalji val</dd><dt>E, Delete</dt><dd>pojačaj ili prodaj označeno</dd><dt>B, M, F</dt><dd>brzina, zvuk, cijeli zaslon</dd></dl><div class="par"><button class="go nasl">Natrag</button></div></div></div>
+<div class="ploca" id="stanka" hidden><div><h2>Pauza</h2><div class="par st"><button class="go" id="nast">Nastavi</button><button id="iznova">Počni ispočetka</button><button class="nasl">Naslovnica</button></div></div></div>
+<div class="ploca" id="kraj" hidden><div><h2 id="kn"></h2><p id="kz"></p><p id="ko"></p><div class="par"><button class="go" id="kg"></button><button id="kp">Ponovi razinu</button><button class="nasl">Naslovnica</button></div></div></div>
+<script src="podaci.js?v=22"></script><script src="razine.js?v=22"></script><script src="karta.js?v=22"></script><script src="pravila.js?v=22"></script><script src="crtez.js?v=22"></script><script src="strojevi.js?v=22"></script><script src="neprijatelji.js?v=22"></script><script src="sefovi.js?v=22"></script><script src="mape.js?v=22"></script><script src="zvuk.js?v=22"></script><script src="slika.js?v=22"></script><script src="mape2.js?v=22"></script><script src="igra.js?v=22"></script>
+</body></html>
