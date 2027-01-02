@@ -34,8 +34,9 @@ h1{position:relative;font-size:clamp(52px,19vw,120px);line-height:.9;font-weight
 #msg{position:absolute;inset:14% 6px auto;text-align:center;pointer-events:none}#msg span{display:inline-block;background:#0e1320d9;padding:5px 14px;border-radius:12px;font-weight:800;font-size:clamp(17px,4.6vmin,26px);animation:up .2s ease-out}
 #pads{grid-area:pads;width:100%;max-width:560px;display:grid;grid-template:"ab ab" auto "dp fb" 1fr/1fr 1fr;align-items:center;gap:4px 10px}
 #ab{grid-area:ab;justify-self:center;display:flex;gap:8px;align-items:center;min-height:44px;touch-action:none;background:linear-gradient(90deg,#2f8fe8 var(--p,0%),#ffffff1c var(--p,0%))}#ab svg{width:22px;height:22px}#ab.full{background:#17a860;border-color:#9dffc4;box-shadow:0 0 18px #3dff9a99}
-#dp{grid-area:dp;justify-self:start;position:relative;width:min(178px,26dvh);aspect-ratio:1;touch-action:none;border-radius:50%;background:#0003;border:1px solid var(--line)}#dp::before,#dp::after{content:"";position:absolute;background:#ffffff26;border-radius:12px}#dp::before{left:34%;right:34%;top:5%;bottom:5%}#dp::after{top:34%;bottom:34%;left:5%;right:5%}
+#dp{grid-area:dp;justify-self:start;position:relative;z-index:2;width:min(178px,26dvh);aspect-ratio:1;pointer-events:none;border-radius:50%;background:#0003;border:1px solid var(--line)}#dp::before,#dp::after{content:"";position:absolute;background:#ffffff26;border-radius:12px}#dp::before{left:34%;right:34%;top:5%;bottom:5%}#dp::after{top:34%;bottom:34%;left:5%;right:5%}
 #dp i{position:absolute;z-index:1;width:0;height:0;border:10px solid transparent;opacity:.6}#dp i:nth-child(1){left:calc(50% - 10px);top:5%;border-bottom-color:#fff}#dp i:nth-child(2){right:5%;top:calc(50% - 10px);border-left-color:#fff}#dp i:nth-child(3){left:calc(50% - 10px);bottom:5%;border-top-color:#fff}#dp i:nth-child(4){left:5%;top:calc(50% - 10px);border-right-color:#fff}
+#dp b{position:absolute;z-index:1;inset:31%;border-radius:50%;background:radial-gradient(circle at 50% 32%,#fff,#b9c4d8);box-shadow:0 4px 12px #0008;opacity:.55}#dp.on b{opacity:.95}#dp.on{border-color:#ffffff66}
 #dp[data-d="0"] i:nth-child(1),#dp[data-d="1"] i:nth-child(2),#dp[data-d="2"] i:nth-child(3),#dp[data-d="3"] i:nth-child(4){opacity:1;filter:drop-shadow(0 0 6px #ffd25e)}
 #fire{grid-area:fb;justify-self:end;display:flex;align-items:flex-end;gap:10px}#fb{width:min(118px,17dvh);height:min(118px,17dvh);border-radius:50%;background:linear-gradient(#ff7a45,var(--go));border-color:#ffffff50;font-size:24px;font-weight:800;touch-action:none;padding:0}#fb.on{transform:scale(.93);filter:brightness(1.15)}#mb{width:68px;height:68px;border-radius:50%;padding:0;line-height:1.05;font-size:15px;touch-action:none}#mb b{display:block;font-size:19px}#mb.no{visibility:hidden}
 @media(pointer:fine){#game{--sz:min(100vw - 24px,100dvh - 150px)}#dp,#fb{display:none}#pads{display:flex;justify-content:center}#mb{width:auto;height:44px;border-radius:12px;padding:6px 14px}#mb b{display:inline;margin-left:6px}#mb.no{display:none}
@@ -60,9 +61,9 @@ h1{position:relative;font-size:clamp(52px,19vw,120px);line-height:.9;font-weight
 <main id="game" hidden>
  <div id="hud"><div id="h-m"><span id="h-n"></span><span id="h-t"></span></div><div id="h-g"></div><div id="h-z" aria-label="Tenkovi u pričuvi"></div><div id="h-f"></div><div id="h-w"></div><button id="bp">Pauza</button></div>
  <div id="scr"><canvas id="c" width="208" height="208" aria-label="Bojno polje"></canvas><div id="msg" aria-live="polite"></div></div>
- <div id="pads"><button id="ab" tabindex="-1" hidden></button><div id="dp" aria-label="Smjer"><i></i><i></i><i></i><i></i></div><div id="fire"><button id="mb" class="no" tabindex="-1">Mina</button><button id="fb" tabindex="-1">Pali</button></div></div>
+ <div id="pads"><button id="ab" tabindex="-1" hidden></button><div id="dp" aria-label="Smjer"><i></i><i></i><i></i><i></i><b></b></div><div id="fire"><button id="mb" class="no" tabindex="-1">Mina</button><button id="fb" tabindex="-1">Pali</button></div></div>
 </main>
 <div id="ov" hidden role="dialog"></div>
 <script>const FONT='"Saira Semi Condensed","Segoe UI",system-ui,sans-serif'</script>
-<script src="razine.js?v=1"></script><script src="slika.js?v=1"></script><script src="zvuk.js?v=1"></script><script src="igra.js?v=1"></script>
+<script src="razine.js?v=1"></script><script src="slika.js?v=1"></script><script src="zvuk.js?v=1"></script><script src="igra.js?v=2"></script>
 </body></html>
